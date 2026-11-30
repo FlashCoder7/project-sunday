@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import NavBar from "./components/NavBar";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+// Bundled, not next/font/google: that downloads at build time and failed
+// intermittently on Vercel (see ./fonts/README.md). Same families, weights and variables.
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "300 600",
   display: "swap",
   variable: "--font-inter",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin.woff2",
+  weight: "400 500",
   display: "swap",
   variable: "--font-jetbrains-mono",
 });
