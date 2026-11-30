@@ -1323,11 +1323,18 @@ _missing_tier = sorted(_declared - set(TOOL_TIER_MAP))
 _missing_exec = sorted(_declared - _executors)
 # The reverse: an executor for something the model is never told about is dead
 # weight, and usually means a rename went half-done.
-_orphan_exec = sorted(_executors - _declared)
+# Internal actions are queued by worker code (interview.py), never offered to the
+# model: declaring one would put its description on every request for nothing.
+# They still need an executor and an approval tier, so they are checked below.
+_INTERNAL_ACTIONS = {"interview_group"}
+_orphan_exec = sorted(_executors - _declared - _INTERNAL_ACTIONS)
 
 check("every declared tool has a tier", _missing_tier, [])
 check("every declared tool has an executor", _missing_exec, [])
 check("no executor is unreachable", _orphan_exec, [])
+check_true("internal actions have an executor and an approve tier, and are not model tools",
+           all(a in _executors and TOOL_TIER_MAP.get(a) == "approve" and a not in _declared
+               for a in _INTERNAL_ACTIONS))
 check_true("save_place made it through all three",
            "save_place" in _declared
            and TOOL_TIER_MAP.get("save_place") == "approve"

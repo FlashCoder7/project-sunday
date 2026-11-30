@@ -172,6 +172,9 @@ TOOL_TIER_MAP = {
     # Profile & memory
     "update_profile":       "approve",
     "brain_learn":          "approve",
+    # The owner interview's one card per group. Not a model tool: it is queued by
+    # interview.py and never declared to the model, so it costs no prompt tokens.
+    "interview_group":      "approve",
     # Reminders
     "schedule_reminder":    "approve",
     # Dangerous
