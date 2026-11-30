@@ -8,6 +8,7 @@ const TABS = [
   { href: "/",          label: "Today",    icon: "today"    },
   { href: "/travel",    label: "Travel",   icon: "schedule" },
   { href: "/chat",      label: "Chat",     icon: "chat"     },
+  { href: "/board",     label: "Board",    icon: "board"    },
   { href: "/tasks",     label: "Tasks",    icon: "tasks"    },
   { href: "/more",      label: "More",     icon: "more"     },
 ] as const;
@@ -22,6 +23,15 @@ function TabIcon({ name, active }: { name: string; active: boolean }) {
       return (
         <svg {...props}>
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      );
+    case "board":
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
         </svg>
       );
     case "schedule":
