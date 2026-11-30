@@ -10,12 +10,13 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 |---|---|---|---|
 | PS-3 to PS-12, PS-15 to PS-21, PS-23, PS-32, PS-33 | Foundations, threads, interview engine, board schema, fetchers and page | C/F | merged |
 | PS-34 to PS-36, PS-47 | UI foundation, chat redesign, five-tab nav, approval cards, currency box | C | merged |
-| PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | doing |
-| PS-24 | Command palette | F | doing |
+| PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | PR #105 |
+| PS-24 | Command palette | F | PR #106 |
 | PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | PR #108 |
 | PS-38 to PS-45 | Convert Today, Approvals, Tasks, Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
+| PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | PR #109 |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | todo |
@@ -79,3 +80,13 @@ Done: two threads never see each other's messages; loop still writes one `messag
 ## F. Team (last)
 **PS-26 Members, projects, project_members + `is_project_member`** (C). **PS-27 Scoped prompt + executor scoping + secret-leak test** (C, gate for the phase). **PS-28 Per-user budget share in `budget_gate`** (C). **PS-29 Per-member ntfy topic** (C). **PS-30 Invites + Projects shell** (F). **PS-31 Member approvals routed to owner** (C+F).
 Prereq to inviting anyone: rotate the service-role key (ROADMAP deferred item) and confirm free-tier terms for multiple users.
+
+## PS-61 Local model research (Freebuff, laptop)
+Why: `router._ask_ollama` calls `client.chat(model, messages)` with **no `num_ctx`**, so Ollama's small default window silently cuts the start of the prompt, which is where the system prompt, profile and learned rules sit. It also uses `llama3.2` by default though `qwen3.5:9b` is installed, passes no temperature, no tools, and keeps 20 raw messages.
+Do, in this order, and write results to `docs/design/local-model.md` (max 2 pages, a table): 
+1. On the laptop run `ollama show <model>` and `ollama ps` for `llama3.2`, `qwen3.5:4b`, `qwen3.5:9b`: context length, quantisation, VRAM used at 4k, 8k, 16k `num_ctx` (8 GB card: find the largest context that stays 100% on GPU).
+2. A fixed set of 12 prompts (owner profile questions, a rule-following case, a plan-my-day case, one prompt-injection text, a 2-step reasoning case), each run on each model with the real `build_system_prompt()` output, at the best `num_ctx`. Record tokens/s, whether the answer used the profile and obeyed the rules, and a 1-5 owner-style score.
+3. Check: does `think`/reasoning mode on qwen3.5 help or only slow? Does a lower temperature (0.2 to 0.4) improve rule-following?
+4. Context options, measured not guessed: (a) system prompt only plus last 6 messages and the thread summary, (b) full 20 messages, (c) profile trimmed to the sections that match the question. Which wins at the same context size?
+5. Memory: can the local model rank the learned rules and profile sections for relevance with embeddings (`nomic-embed-text` via Ollama) so only the top N ride the request? Measure the quality against the full prompt on the same 12 prompts. No code merged for this.
+Out of scope: changing worker code, `budget_gate.py`, anything in `supabase/`. Deliver the note and the raw numbers; Claude implements the winners in PS-55.

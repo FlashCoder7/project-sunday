@@ -9,6 +9,7 @@ import Icon, { type IconName } from "../components/Icon";
 import ApprovalCard from "../components/ApprovalCard";
 import { isAction, type Action } from "@/lib/approvals";
 import DriftPrompt from "./DriftPrompt";
+import CommandPalette from "./CommandPalette";
 import ThreadSheet from "./ThreadSheet";
 import "./chat.css";
 import { topicDrift } from "./drift";
@@ -128,6 +129,8 @@ export default function ChatPage() {
   // Topic drift (PS-11): a question, not a move. Cleared by either answer, by
   // sending something on-topic, or by switching thread.
   const [drift, setDrift] = useState(false);
+  // Command palette (PS-24): Ctrl/Cmd-K, or the header button on a phone.
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const searchSeq = useRef(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The polling fallback below runs inside an interval created once, so it
@@ -661,6 +664,33 @@ export default function ChatPage() {
   // A hit is a thread id, not a row: take the thread from the list so the sheet's
   // own rules still apply. An archived hit goes through reopenThread, so the LRU
   // thread is archived only after the same confirm the list uses.
+  // Ctrl/Cmd-K opens the palette wherever focus is in the app shell. The
+  // listener only reads the modifier and the key, so it is safe to keep on
+  // while a sheet is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /** Archive search shared by the thread sheet and the palette: one RPC, one
+   *  limit, one mapping. Throws so the palette can say what went wrong. */
+  const searchArchive = async (raw: string): Promise<ThreadHit[]> => {
+    const q = raw.trim();
+    if (!q) return [];
+    const { data, error: rpcErr } = await supabase.rpc("search_threads", {
+      p_query: q,
+      p_limit: 20,
+    });
+    if (rpcErr) throw new Error(rpcErr.message);
+    return (Array.isArray(data) ? data : []).filter(isThreadHit);
+  };
+
   const selectHit = (hit: ThreadHit) => {
     const known = threads.find((t) => t.id === hit.thread_id);
     applySearch("");
@@ -755,6 +785,9 @@ export default function ChatPage() {
           <Icon name="chevron-down" size={18} />
         </button>
         <span className={`conn-dot ${connClass}`} role="img" aria-label={connLabel} title={connLabel} />
+        <button className="icon-btn" aria-label="Commands" onClick={() => setPaletteOpen(true)}>
+          <Icon name="search" size={20} />
+        </button>
         <button className="icon-btn" aria-label="New thread" onClick={() => { void createThread(); }} disabled={sheetBusy}>
           <Icon name="plus" size={20} />
         </button>
@@ -838,6 +871,18 @@ export default function ChatPage() {
         <DriftPrompt
           onDismiss={() => setDrift(false)}
           onNewThread={() => { setDrift(false); void createThread(); }}
+        />
+      )}
+
+      {paletteOpen && (
+        <CommandPalette
+          threads={threads}
+          activeThreadId={activeThreadId}
+          onNewThread={() => { void createThread(); }}
+          onSelectThread={selectThread}
+          onSearch={searchArchive}
+          onOpenHit={selectHit}
+          onClose={() => setPaletteOpen(false)}
         />
       )}
 

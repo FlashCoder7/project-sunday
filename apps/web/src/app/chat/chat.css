@@ -177,3 +177,78 @@
 .drift-text { font-size: var(--text-sm); color: var(--color-text); }
 .drift-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .drift-actions .btn { flex: 1; }
+
+/* Command palette (PS-24): Ctrl/Cmd-K, or the header's search button. Fixed
+   above the nav so it reads as a layer over the chat, not a fourth sheet. */
+.palette-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh var(--space-4) var(--space-4);
+  background: rgba(0, 0, 0, 0.55);
+}
+.palette {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+.palette-input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 16px; /* 16px so a phone does not zoom in on focus */
+}
+.palette-input:focus { outline: none; }
+.palette-input::placeholder { color: var(--color-text-faint); }
+.palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.palette-item[aria-selected="true"] { background: var(--color-surface-2); }
+.palette-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-hint-text { font-size: var(--text-2xs); white-space: nowrap; }
+.palette-empty {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.palette-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-2xs);
+  color: var(--color-text-faint);
+}
