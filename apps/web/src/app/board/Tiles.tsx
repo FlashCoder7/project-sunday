@@ -18,6 +18,8 @@ import {
   type Item,
   type Tile,
 } from "./board";
+import { FxDetail, FxTileBody } from "./Fx";
+import { ratesFromItems } from "./fx";
 
 export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
   const fresh = freshness(tile.box);
@@ -25,6 +27,7 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
   // A summary is the box's own words; before the first summary lands, the
   // newest headline is the most useful thing the tile can show.
   const lead = summary || tile.items[0]?.title || "";
+  const fxRates = tile.box.kind === "fx" ? ratesFromItems(tile.items) : null;
 
   return (
     <button
@@ -70,19 +73,23 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
         )}
       </span>
 
-      <span
-        style={{
-          fontSize: "var(--text-sm)",
-          lineHeight: 1.45,
-          color: lead ? "var(--color-text)" : "var(--color-text-faint)",
-          display: "-webkit-box",
-          WebkitLineClamp: 4,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-        }}
-      >
-        {lead || "Waiting for the first update"}
-      </span>
+      {fxRates ? (
+        <FxTileBody rates={fxRates} />
+      ) : (
+        <span
+          style={{
+            fontSize: "var(--text-sm)",
+            lineHeight: 1.45,
+            color: lead ? "var(--color-text)" : "var(--color-text-faint)",
+            display: "-webkit-box",
+            WebkitLineClamp: 4,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
+          {lead || "Waiting for the first update"}
+        </span>
+      )}
 
       <span className="row" style={{ marginTop: "auto", gap: "var(--space-2)", flexWrap: "wrap" }}>
         <span className="label">{fresh.label}</span>
@@ -101,6 +108,7 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
 export function Detail({ tile, onClose }: { tile: Tile; onClose: () => void }) {
   const fresh = freshness(tile.box);
   const summary = tile.summary?.summary.trim() ?? "";
+  const fxRates = tile.box.kind === "fx" ? ratesFromItems(tile.items) : null;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -195,7 +203,9 @@ export function Detail({ tile, onClose }: { tile: Tile; onClose: () => void }) {
             </div>
           )}
 
-          {summary ? (
+          {fxRates ? (
+            <FxDetail rates={fxRates} items={tile.items} />
+          ) : summary ? (
             <p style={{ fontSize: "var(--text-md)", lineHeight: 1.65, whiteSpace: "pre-wrap" }}>
               {summary}
             </p>
@@ -207,7 +217,7 @@ export function Detail({ tile, onClose }: { tile: Tile; onClose: () => void }) {
             </p>
           ) : null}
 
-          {tile.items.length > 0 && (
+          {!fxRates && tile.items.length > 0 && (
             <>
               <div
                 className="label"

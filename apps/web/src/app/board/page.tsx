@@ -25,10 +25,11 @@ export default function BoardPage() {
       const [items, summary] = await Promise.all([
         supabase
           .from("board_items")
-          .select("id,source,title,url,published_at,fetched_at")
+          .select("id,source,title,url,published_at,fetched_at,payload")
           .eq("box_id", box.id)
           .order("published_at", { ascending: false, nullsFirst: false })
-          .limit(5),
+          // The currency box needs all of its rows to build the table; the rest show five.
+          .limit(box.kind === "fx" ? 30 : 5),
         supabase
           .from("board_summaries")
           .select("summary,generated_at")

@@ -1,0 +1,48 @@
+/* Currency box (PS-47). */
+.fx-mini { display: flex; flex-direction: column; gap: var(--space-1); }
+.fx-mini-head { font-size: var(--text-sm); color: var(--color-text-muted); }
+.fx-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--space-3); font-size: var(--text-sm); }
+.fx-mini-grid span { display: flex; justify-content: space-between; gap: var(--space-2); }
+.fx-mini-grid b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.fx-mini-grid i { font-style: normal; color: var(--color-text-muted); }
+
+.fx { display: flex; flex-direction: column; gap: var(--space-4); }
+.fx-chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-1); }
+.fx-chip {
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.fx-chip[aria-checked="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.fx-legend { display: flex; flex-wrap: wrap; gap: 2px var(--space-3); margin-top: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); }
+.fx-legend span { white-space: nowrap; }
+.fx-legend b { color: var(--color-text); font-weight: 600; }
+.fx-note { font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+.fx-amount { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.fx-list { list-style: none; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+.fx-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-4);
+}
+.fx-row + .fx-row { border-top: 1px solid var(--color-border); }
+.fx-code { font-weight: 600; }
+.fx-country { font-size: var(--text-xs); color: var(--color-text-muted); }
+.fx-val { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fx-inv { grid-column: 1 / -1; margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+.fx-all summary { min-height: 44px; display: flex; align-items: center; color: var(--color-primary); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.fx-table { border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; min-width: 100%; }
+.fx-table th, .fx-table td { padding: var(--space-2) var(--space-3); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border); }
+.fx-table thead th { color: var(--color-text-muted); font-weight: 600; }
+.fx-table tbody th { position: sticky; left: 0; background: var(--color-surface); text-align: left; font-weight: 600; }
+.fx-table td.fx-self { color: var(--color-text-faint); }
+.fx-table tr.fx-from th, .fx-table tr.fx-from td { background: var(--color-primary-faint); }
