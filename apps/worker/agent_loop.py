@@ -166,6 +166,21 @@ async def fetch_thread_history(
     return list(reversed(rows.data or []))
 
 
+async def fetch_thread_summary(client: Client, thread_id: str | None) -> str:
+    """The thread's rolling summary, or "" . A plain read, never a model call, and
+    never fatal: a turn without its summary is a worse answer, not a failed one."""
+    if not thread_id:
+        return ""
+    try:
+        res = await asyncio.to_thread(
+            lambda: client.table("threads").select("summary").eq("id", thread_id).limit(1).execute()
+        )
+        return ((res.data or [{}])[0].get("summary") or "").strip()
+    except Exception as e:
+        print(f"[loop] could not read the thread summary: {e}", flush=True)
+        return ""
+
+
 # ── Partial answers ────────────────────────────────────────────────────────
 
 _BUDGET_SUFFIX = " [Running in local/low-power mode: budget exhausted]"
@@ -215,7 +230,7 @@ async def run_agent_loop(
     Returns True if the turn produced a reply.
     """
     run_id = str(uuid.uuid4())
-    contents = build_contents(history, message)
+    contents = build_contents(history, message, await fetch_thread_summary(client, thread_id))
 
     async def _trace(step_index: int, turn_type: str, **fields) -> None:
         # Every row of a run belongs to one thread, so the thread is stated

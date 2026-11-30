@@ -812,7 +812,7 @@ async def main():
                         history_list = await fetch_thread_history(client, uid, thread_id)
                         if await handle_message(client, latest, history_list, uid, thread_id):
                             message_count += 1
-                            await maybe_summarise(client, GEMINI_API_KEY, message_count, uid)
+                            await maybe_summarise(client, GEMINI_API_KEY, message_count, uid, thread_id)
                         last_processed_ids[uid] = latest["id"]
 
             _touch_heartbeat()
