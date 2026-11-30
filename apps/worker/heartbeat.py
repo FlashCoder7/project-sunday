@@ -1,4 +1,6 @@
 import asyncio
+import socket
+
 from supabase import Client
 from version import VERSION
 
@@ -12,6 +14,13 @@ async def run_heartbeat(client: Client, interval: int = 60):
             await asyncio.to_thread(
                 lambda: client.table("mac_heartbeat").upsert(
                     {"id": 1, "last_seen": "now()", "status": "online",
+                     # The column is named for the Mac because the worker used
+                     # to live there, and its default is 'MacBook Pro'. It runs
+                     # on the Windows laptop now, so the Health page was the one
+                     # place reporting a host that no longer existed. Standard
+                     # library, no migration: the column is already there, and
+                     # nothing had ever written it.
+                     "mac_name": socket.gethostname(),
                      "version": VERSION}
                 ).execute()
             )

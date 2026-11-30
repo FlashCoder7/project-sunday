@@ -34,6 +34,21 @@ screenshot or a paste into a ticket. All of them are in `.gitignore` and in
 `.dockerignore`; if either list loses one of those lines, the secret ends up in
 an image layer and `docker history --no-trunc` will print it.
 
+**Copying them from a Mac over USB carries junk with them.** macOS writes an
+AppleDouble companion beside every file — `._.env`, `._credentials.json`,
+`._token_calendar.json`. They are mostly binary resource forks, they match no
+rule for the file they shadow, and the build context is `apps/worker`, so
+without the `._*` line in both ignore lists `docker build` keeps them. Delete
+them before the first `up`:
+
+```powershell
+Get-ChildItem -Recurse -Force -Filter '._*' | Remove-Item -Force
+```
+
+Then **delete the USB copy itself**. The originals and the copy are identical
+unless the copy is removed, and the next person to plug the stick in has no way
+to know which is current.
+
 ---
 
 ## 1. One-time install
@@ -42,6 +57,17 @@ an image layer and `docker history --no-trunc` will print it.
    Desktop when you sign in**, and Settings → Resources → WSL integration on.
    Without the first, nothing restarts after a reboot and the worker is silently
    gone until someone opens Docker.
+
+   It installs **per user**, into `%LocalAppData%\Programs\DockerDesktop`, not
+   into `C:\Program Files` — the installer offers no system-wide option, so
+   there is nothing to accept and no admin prompt to expect.
+
+   On this laptop the Run entry that setting writes did not fire, so autostart
+   is backed by a shortcut as well: `Win+R` → `shell:startup`, then put a Docker
+   Desktop shortcut in the folder that opens. Both, not either — the setting has
+   already failed once here, and a container that was never started is
+   indistinguishable from one that crashed until you look.
+
 2. **Git for Windows** — the clone is how you deploy.
 3. **Ollama for Windows** — native install, then pull the models the fallback
    route uses:
@@ -58,17 +84,20 @@ an image layer and `docker history --no-trunc` will print it.
    memory=4GB
    ```
    Then `wsl --shutdown` (this stops Docker; reopen Docker Desktop afterwards).
-5. **Clone** (main only — this is a runtime clone, not a development one):
-   ```
-   mkdir C:\dev
-   git clone https://github.com/abrahama976/project-sunday.git C:\dev\project-sunday
+5. **Clone** (main only — this is a runtime clone, not a development one). The
+   location is up to you; this document uses `D:\dev\project-sunday` throughout,
+   so pick that unless you have a reason not to:
+   ```powershell
+   mkdir D:\dev -Force
+   git clone https://github.com/FlashCoder7/project-sunday.git D:\dev\project-sunday
    ```
 
 ---
 
 ## 2. First start
 
-1. Copy the three Google files and `.env` into `C:\dev\project-sunday\apps\worker\`.
+1. Copy the three Google files and `.env` into `D:\dev\project-sunday\apps\worker\`,
+   and delete any `._*` files the copy brought with it (§0).
    They must exist **before** the first `up`: these are bind mounts, and Docker
    creates a *directory* at the mount point when the source is missing, which
    then fails the container with "is a directory" and is confusing to undo.
@@ -76,11 +105,16 @@ an image layer and `docker history --no-trunc` will print it.
    ```
    curl http://localhost:11434/api/version
    ```
-3. Build and start, from `C:\dev\project-sunday`:
+3. Build and start, from `D:\dev\project-sunday`, in **PowerShell**:
+   ```powershell
+   $env:GIT_SHA = (git rev-parse --short HEAD); docker compose up -d --build
    ```
-   set GIT_SHA=%COMPUTERNAME%
-   docker compose up -d --build
-   ```
+   The first half is not decoration. `docker-compose.yml` passes `GIT_SHA` as a
+   build arg and `version.py` stamps it into the banner and the heartbeat, so
+   this line is what makes "is the deployed code the merged code?" a lookup.
+   The line it replaces was `set GIT_SHA=%COMPUTERNAME%`: `set` is cmd-only, so
+   pasted into PowerShell it set nothing at all, and run in cmd it stamped the
+   PC's name where the commit should be.
 4. Watch the first minute. The startup banner is deliberately loud — it states
    the version, whether Google tokens are valid, whether the ntfy topic is set,
    whether TfNSW and OpenRouteService answer, and which Ollama models exist:
@@ -106,10 +140,10 @@ worker's heartbeat wherever it runs.
 
 ## 3. Update
 
-```
-cd C:\dev\project-sunday
+```powershell
+cd D:\dev\project-sunday
 git pull
-docker compose up -d --build
+$env:GIT_SHA = (git rev-parse --short HEAD); docker compose up -d --build
 docker compose logs --tail 40 worker
 ```
 
