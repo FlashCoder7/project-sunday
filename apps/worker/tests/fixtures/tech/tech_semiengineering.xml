@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Semiconductor Engineering</title>
+	<atom:link href="https://semiengineering.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://semiengineering.com/</link>
+	<description>Deep Insights For Chip Engineers</description>
+	<lastBuildDate>Wed, 25 Nov 2026 01:30:23 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://i0.wp.com/semiengineering.com/wp-content/uploads/2020/03/cropped-SE-Icon-3.jpg?fit=32%2C32&#038;ssl=1</url>
+	<title>Semiconductor Engineering</title>
+	<link>https://semiengineering.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">143345712</site>	<item>
+		<title>Blog Review: Nov. 25</title>
+		<link>https://semiengineering.com/blog-review-nov-25-3/</link>
+					<comments>https://semiengineering.com/blog-review-nov-25-3/#respond</comments>
+		
+		<dc:creator><![CDATA[Jesse Allen]]></dc:creator>
+		<pubDate>Wed, 25 Nov 2026 08:01:39 +0000</pubDate>
+				<category><![CDATA[Blog Reviews]]></category>
+		<category><![CDATA[Business]]></category>
+		<category><![CDATA[News]]></category>
+		<category><![CDATA[System-Level Design]]></category>
+		<category><![CDATA[ARM]]></category>
+		<category><![CDATA[Cadence]]></category>
+		<category><![CDATA[Intel Foundry]]></category>
+		<category><![CDATA[Keysight]]></category>
+		<category><![CDATA[Siemens]]></category>
+		<category><![CDATA[Synopsys]]></category>
+		<guid isPermaLink="false">https://semiengineering.com/?p=24284750</guid>
+
+					<description><![CDATA[<p>PCIe SVC; co-packaged optics; liquid-cooled data center model; LUT-GEMM; automotive traceability.</p>
+<p>The post <a href="https://semiengineering.com/blog-review-nov-25-3/">Blog Review: Nov. 25</a> appeared first on <a href="https://semiengineering.com">Semiconductor Engineering</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://semiengineering.com/blog-review-nov-25-3/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">24284750</post-id>	</item><item>
+		<title>Chip Industry Technical Paper Roundup: Nov. 25</title>
+		<link>https://semiengineering.com/chip-industry-technical-paper-roundup-nov-25-2/</link>
+					<comments>https://semiengineering.com/chip-industry-technical-paper-roundup-nov-25-2/#respond</comments>
+		
+		<dc:creator><![CDATA[Linda Christensen]]></dc:creator>
+		<pubDate>Wed, 25 Nov 2026 08:01:01 +0000</pubDate>
+				<category><![CDATA[Research]]></category>
+		<category><![CDATA[Research: LPHP]]></category>
+		<category><![CDATA[A*Star]]></category>
+		<category><![CDATA[AMO GmbH]]></category>
+		<category><![CDATA[Ampere Computing]]></category>
+		<category><![CDATA[Arizona State University]]></category>
+		<category><![CDATA[EYL Inc.]]></category>
+		<category><![CDATA[Georgia Tech]]></category>
+		<category><![CDATA[IBM Research]]></category>
+		<category><![CDATA[KAIST]]></category>
+		<category><![CDATA[Lucid Motors]]></category>
+		<category><![CDATA[Micron Technology]]></category>
+		<category><![CDATA[National University of Singapore]]></category>
+		<category><![CDATA[NVIDIA Research]]></category>
+		<category><![CDATA[RWTH Aachen University]]></category>
+		<category><![CDATA[semiconductor research]]></category>
+		<category><![CDATA[Singapore University of Technology and Design]]></category>
+		<category><![CDATA[Stanford University]]></category>
+		<category><![CDATA[University of Patras]]></category>
+		<guid isPermaLink="false">https://semiengineering.com/?p=24284651</guid>
+
+					<description><![CDATA[<p>Hybrid-bonded 3D NAND analog IMC; defect-aware chiplet matching for HI yield; HBF latency reduction for GPU systems; backside clock meshes for BSPDN; LLM-agent verification for post-quantum HW; self-supervised CMP virtual metrology; e-beam stitching losses in SOI waveguides.</p>
+<p>The post <a href="https://semiengineering.com/chip-industry-technical-paper-roundup-nov-25-2/">Chip Industry Technical Paper Roundup: Nov. 25</a> appeared first on <a href="https://semiengineering.com">Semiconductor Engineering</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://semiengineering.com/chip-industry-technical-paper-roundup-nov-25-2/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">24284651</post-id>	</item><item>
+		<title>Why AI Struggles To Reuse Chip Designs</title>
+		<link>https://semiengineering.com/why-ai-struggles-to-reuse-chip-designs/</link>
+					<comments>https://semiengineering.com/why-ai-struggles-to-reuse-chip-designs/#comments</comments>
+		
+		<dc:creator><![CDATA[Liz Allan]]></dc:creator>
+		<pubDate>Tue, 24 Nov 2026 08:11:47 +0000</pubDate>
+				<category><![CDATA[System-Level Design]]></category>
+		<category><![CDATA[Top Stories]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[ARM]]></category>
+		<category><![CDATA[Arteris]]></category>
+		<category><![CDATA[Baya Systems]]></category>
+		<category><![CDATA[Cadence]]></category>
+		<category><![CDATA[ChipAgents]]></category>
+		<category><![CDATA[EDA]]></category>
+		<category><![CDATA[Keysight EDA]]></category>
+		<category><![CDATA[Qualcomm]]></category>
+		<category><![CDATA[Siemens EDA]]></category>
+		<category><![CDATA[verification]]></category>
+		<category><![CDATA[Vinci]]></category>
+		<guid isPermaLink="false">https://semiengineering.com/?p=24284523</guid>
+
+					<description><![CDATA[<p>AI can accelerate derivative designs, but physical constraints and incomplete data limit how much can be automated.</p>
+<p>The post <a href="https://semiengineering.com/why-ai-struggles-to-reuse-chip-designs/">Why AI Struggles To Reuse Chip Designs</a> appeared first on <a href="https://semiengineering.com">Semiconductor Engineering</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://semiengineering.com/why-ai-struggles-to-reuse-chip-designs/feed/</wfw:commentRss>
+			<slash:comments>1</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">24284523</post-id>	</item><item>
+		<title>AI Vs. High-Level Synthesis</title>
+		<link>https://semiengineering.com/ai-vs-high-level-synthesis/</link>
+					<comments>https://semiengineering.com/ai-vs-high-level-synthesis/#respond</comments>
+		
+		<dc:creator><![CDATA[Brian Bailey]]></dc:creator>
+		<pubDate>Tue, 24 Nov 2026 08:11:34 +0000</pubDate>
+				<category><![CDATA[System-Level Design]]></category>
+		<category><![CDATA[Top Stories]]></category>
+		<category><![CDATA[agentic AI]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Breker Verification Systems]]></category>
+		<category><![CDATA[ChipAgents]]></category>
+		<category><![CDATA[FPGA]]></category>
+		<category><![CDATA[high-level synthesis]]></category>
+		<category><![CDATA[HLS]]></category>
+		<category><![CDATA[Keysight EDA]]></category>
+		<category><![CDATA[Microchip Technology]]></category>
+		<category><![CDATA[Rise Design Automation]]></category>
+		<category><![CDATA[RTL]]></category>
+		<category><![CDATA[Siemens EDA]]></category>
+		<guid isPermaLink="false">https://semiengineering.com/?p=24284587</guid>
+
+					<description><![CDATA[<p>AI promises to automate chip design from spec to implementation, but can it match HLS in productivity, verification, and quality of results?</p>
+<p>The post <a href="https://semiengineering.com/ai-vs-high-level-synthesis/">AI Vs. High-Level Synthesis</a> appeared first on <a href="https://semiengineering.com">Semiconductor Engineering</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://semiengineering.com/ai-vs-high-level-synthesis/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">24284587</post-id>	</item>
+	</channel>
+</rss>

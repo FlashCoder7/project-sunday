@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Embedded</title>
+	<atom:link href="https://www.embedded.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.embedded.com/</link>
+	<description>Embedded: News &#38; Resources For The Electronics Community</description>
+	<lastBuildDate>Fri, 27 Nov 2026 16:20:30 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+<site xmlns="com-wordpress:feed-additions:1">220677074</site>	<item>
+		<title>Inside Synopsys' AgentEngineer, LLMs Under ISO 26262 Part 8, AI Agents for Engineering Tools: Embedded Week Insights</title>
+		<link>https://www.embedded.com/inside-synopsys-agentengineer-llms-under-iso-26262-part-8-ai-agents-for-engineering-tools-embedded-week-insights/</link>
+					<comments>https://www.embedded.com/inside-synopsys-agentengineer-llms-under-iso-26262-part-8-ai-agents-for-engineering-tools-embedded-week-insights/#respond</comments>
+		
+		<dc:creator><![CDATA[Embedded Staff]]></dc:creator>
+		<pubDate>Fri, 27 Nov 2026 20:00:00 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[EDA]]></category>
+		<category><![CDATA[Industrial & Manufacturing]]></category>
+		<category><![CDATA[Tools/Software]]></category>
+		<guid isPermaLink="false">https://www.embedded.com/?p=4504044</guid>
+
+					<description><![CDATA[<p>Here's a roundup of this week's must-read articles: Inside Synopsys' AgentEngineer, LLMs Under ISO 26262 Part 8, MathWorks Connects AI Agents to Engineering Tools With MCP and Skills, and more. Also, check News Archives - Embedded and Technical Articles Archives - Embedded for the complete list of news and articles from our website. NEWS Arrow and Seco Expand Partnership [...]</p>
+<p>The post <a href="https://www.embedded.com/inside-synopsys-agentengineer-llms-under-iso-26262-part-8-ai-agents-for-engineering-tools-embedded-week-insights/">Inside Synopsys’ AgentEngineer, LLMs Under ISO 26262 Part 8, AI Agents for Engineering Tools: Embedded Week Insights</a> appeared first on <a href="https://www.embedded.com">Embedded</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://www.embedded.com/inside-synopsys-agentengineer-llms-under-iso-26262-part-8-ai-agents-for-engineering-tools-embedded-week-insights/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">4504044</post-id>	</item><item>
+		<title>Quectel Launches SP900BF-AP Edge AI Module with 100 TOPS</title>
+		<link>https://www.embedded.com/quectel-launches-sp900bf-ap-edge-ai-module-with-100-tops/</link>
+					<comments>https://www.embedded.com/quectel-launches-sp900bf-ap-edge-ai-module-with-100-tops/#respond</comments>
+		
+		<dc:creator><![CDATA[Embedded Staff]]></dc:creator>
+		<pubDate>Fri, 27 Nov 2026 15:57:39 +0000</pubDate>
+				<category><![CDATA[Products]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Communications, Networking / Wireless]]></category>
+		<category><![CDATA[Industrial & Manufacturing]]></category>
+		<category><![CDATA[Robotics]]></category>
+		<guid isPermaLink="false">https://www.embedded.com/?p=4504038</guid>
+
+					<description><![CDATA[<p>Quectel Wireless Solutions has introduced the SP900BF-AP smart module, designed to deliver high-performance AI processing for industrial robots, inspection systems, and edge gateways. Based on the Qualcomm Dragonwing IQ-9075 processor, the module delivers up to 100 TOPS of on-device AI computing, letting industrial equipment manufacturers run large AI models locally instead of relying on cloud-based [...]</p>
+<p>The post <a href="https://www.embedded.com/quectel-launches-sp900bf-ap-edge-ai-module-with-100-tops/">Quectel Launches SP900BF-AP Edge AI Module with 100 TOPS</a> appeared first on <a href="https://www.embedded.com">Embedded</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://www.embedded.com/quectel-launches-sp900bf-ap-edge-ai-module-with-100-tops/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">4504038</post-id>	</item><item>
+		<title>Spark Microsystems Unveils Dual-Radio Platform for Wireless Gaming</title>
+		<link>https://www.embedded.com/spark-microsystems-unveils-dual-radio-platform-for-wireless-gaming/</link>
+					<comments>https://www.embedded.com/spark-microsystems-unveils-dual-radio-platform-for-wireless-gaming/#respond</comments>
+		
+		<dc:creator><![CDATA[Embedded Staff]]></dc:creator>
+		<pubDate>Thu, 26 Nov 2026 17:00:00 +0000</pubDate>
+				<category><![CDATA[Products]]></category>
+		<category><![CDATA[Communications, Networking / Wireless]]></category>
+		<category><![CDATA[Development Tools]]></category>
+		<category><![CDATA[RF & Microwave]]></category>
+		<category><![CDATA[SoC]]></category>
+		<guid isPermaLink="false">https://www.embedded.com/?p=4504019</guid>
+
+					<description><![CDATA[<p>Spark Microsystems has launched a new gaming peripherals platform in collaboration with Nordic Semiconductor to accelerate the development of wireless gaming devices. The new ultra-low-power platform combines Nordic Semiconductor's nRF54LM20 wireless SoC, part of the nRF54 Series, with Spark's SR1120 wireless transceiver. The integration of the nRF54LM20 wireless SoC and SR1120 wireless transceiver provides gaming [...]</p>
+<p>The post <a href="https://www.embedded.com/spark-microsystems-unveils-dual-radio-platform-for-wireless-gaming/">Spark Microsystems Unveils Dual-Radio Platform for Wireless Gaming</a> appeared first on <a href="https://www.embedded.com">Embedded</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://www.embedded.com/spark-microsystems-unveils-dual-radio-platform-for-wireless-gaming/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">4504019</post-id>	</item><item>
+		<title>Microchip AVR SD MCUs Achieve UL Recognition</title>
+		<link>https://www.embedded.com/microchip-avr-sd-mcus-achieve-ul-recognition/</link>
+					<comments>https://www.embedded.com/microchip-avr-sd-mcus-achieve-ul-recognition/#respond</comments>
+		
+		<dc:creator><![CDATA[Embedded Staff]]></dc:creator>
+		<pubDate>Thu, 26 Nov 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[Products]]></category>
+		<category><![CDATA[Industrial & Manufacturing]]></category>
+		<category><![CDATA[MCUs]]></category>
+		<guid isPermaLink="false">https://www.embedded.com/?p=4504013</guid>
+
+					<description><![CDATA[<p>The AVR SD family of microcontrollers (MCUs) from Microchip Technology Inc. has achieved UL Recognition for Components to the UL/CSA/IEC 60730-2-5 Class C standards for automatic electrical controls for household appliances and similar use. These UL-recognized MCUs can help simplify system certification efforts when integrated into compliant product designs, reducing compliance risk. IEC 60730 Class [...]</p>
+<p>The post <a href="https://www.embedded.com/microchip-avr-sd-mcus-achieve-ul-recognition/">Microchip AVR SD MCUs Achieve UL Recognition</a> appeared first on <a href="https://www.embedded.com">Embedded</a>.</p>
+]]></description>
+										<content:encoded></content:encoded>
+					
+					<wfw:commentRss>https://www.embedded.com/microchip-avr-sd-mcus-achieve-ul-recognition/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">4504013</post-id>	</item>
+	</channel>
+</rss>

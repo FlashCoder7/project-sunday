@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>MIT Technology Review</title>
+	<atom:link href="https://www.technologyreview.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.technologyreview.com</link>
+	<description></description>
+	<lastBuildDate>Fri, 27 Nov 2026 12:36:37 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://wp.technologyreview.com/wp-content/uploads/2024/09/cropped-TR-Logo-Block-Centered-R.png?w=32</url>
+	<title>MIT Technology Review</title>
+	<link>https://www.technologyreview.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">172986898</site>	<item>
+		<title>The Download: Innovators Under 35 nominations are open, and a bionic window into the mind</title>
+		<link>https://www.technologyreview.com/2026/11/27/1149960/the-download-the-download-innovators-under-35-nominations-bionic-hand/</link>
+		
+		<dc:creator><![CDATA[Thomas Macaulay]]></dc:creator>
+		<pubDate>Fri, 27 Nov 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[The Download]]></category>
+		<guid isPermaLink="false">https://www.technologyreview.com/?p=1149960</guid>
+
+					<description><![CDATA[This is today&#8217;s edition of The Download, our weekday newsletter that provides a daily dose of what&#8217;s going on in the world of technology. Our 2027 Innovators Under 35 competition is now open Every year, MIT Technology Review honors 35 of the world&#8217;s brightest young scientists, entrepreneurs, and inventors in our Innovators Under 35 list.&#8230;]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">1149960</post-id>	</item><item>
+		<title>Our 2027 Innovators Under 35 competition is now open</title>
+		<link>https://www.technologyreview.com/2026/11/27/1149857/2027-innovators-under-35-competition-nominate/</link>
+		
+		<dc:creator><![CDATA[Amy Nordrum]]></dc:creator>
+		<pubDate>Fri, 27 Nov 2026 10:48:47 +0000</pubDate>
+				<category><![CDATA[Culture]]></category>
+		<category><![CDATA[App]]></category>
+		<category><![CDATA[TR35 2027]]></category>
+		<guid isPermaLink="false">https://www.technologyreview.com/?p=1149857</guid>
+
+					<description><![CDATA[Every year, the editors at MIT Technology Review select 35 of the world’s top young scientists, entrepreneurs, and inventors to honor as our newest class of Innovators Under 35. And starting today, our 2027 competition is officially open for nominations.&#160; We’re on the hunt for researchers and founders who are engineering solutions to some of&#8230;]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">1149857</post-id>	</item><item>
+		<title>How cutting-edge prosthetics can help probe the human mind</title>
+		<link>https://www.technologyreview.com/2026/11/27/1149946/cutting-edge-prosthetics-allow-researchers-to-probe-the-human-mind/</link>
+		
+		<dc:creator><![CDATA[Jessica Hamzelou]]></dc:creator>
+		<pubDate>Fri, 27 Nov 2026 10:00:00 +0000</pubDate>
+				<category><![CDATA[Biotechnology and health]]></category>
+		<category><![CDATA[App]]></category>
+		<category><![CDATA[Summary]]></category>
+		<category><![CDATA[The Checkup]]></category>
+		<guid isPermaLink="false">https://www.technologyreview.com/?p=1149946</guid>
+
+					<description><![CDATA[Over the last few weeks, I’ve been talking to Alexander (Avi) Davidson. There are a lot of remarkable things about Avi. He sustained a horrific injury as a teenager, which left him paralyzed and without a left hand. Today, he uses his own experience to guide his practice as a trauma therapist. He’s also taking&#8230;]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">1149946</post-id>	</item><item>
+		<title>The Download: Better bionic hands and AI’s natural-gas boom</title>
+		<link>https://www.technologyreview.com/2026/11/26/1149934/the-download-better-bionic-hands-ai-natural-gas-boom/</link>
+		
+		<dc:creator><![CDATA[Thomas Macaulay]]></dc:creator>
+		<pubDate>Thu, 26 Nov 2026 13:10:00 +0000</pubDate>
+				<category><![CDATA[The Download]]></category>
+		<guid isPermaLink="false">https://www.technologyreview.com/?p=1149934</guid>
+
+					<description><![CDATA[This is today&#8217;s edition of The Download, our weekday newsletter that provides a daily dose of what&#8217;s going on in the world of technology. The next generation of bionic hands is here—and they can feel Avi Davidson lost his left hand as a teenager. Since then, he&#8217;s cycled through a few prosthetics. But his latest&#8230;]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">1149934</post-id>	</item>
+	</channel>
+</rss>
