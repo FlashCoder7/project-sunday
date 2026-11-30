@@ -20,6 +20,12 @@ services:
         GIT_SHA: ${GIT_SHA:-}
     image: sunday-worker:local
     container_name: sunday-worker
+    # What `socket.gethostname()` returns, and therefore what the Health page
+    # shows as the machine running the worker. Left unset, a container's
+    # hostname is its own short id: random hex, and different after every
+    # rebuild. COMPUTERNAME is set by both PowerShell and cmd; the fallback
+    # keeps a Linux engine (and CI) working.
+    hostname: ${COMPUTERNAME:-sunday-worker}
 
     # Supervision parity with the Mac's launchd job: a background task that dies
     # calls sys.exit(1), and this is what brings the worker back.
