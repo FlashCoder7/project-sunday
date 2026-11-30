@@ -14,7 +14,7 @@ Last updated: **2026-11-30** (refreshed with the owner; PS-4)
 | Component | State | Note |
 |---|---|---|
 | Supabase | Up | Project "Project Sunday" (Sydney, Free plan). Migrations through `20261130180000`. Changes go in as a migration file in a merged PR first, then are applied and verified live; **no dashboard edits** (known issue 2). Prod version stamps differ from the repo filenames |
-| `apps/web` | Deployed | Vercel project `project-sunday`, now building from `FlashCoder7/project-sunday` (reconnected 2026-11-30); domain `project-sunday.vercel.app`. Today, Travel, Chat, Tasks, Approvals, Schedule, Health, Profile, Traces, Settings. **Thread list (PS-8) and the Board page (PS-23) are not built yet** |
+| `apps/web` | Deployed | Vercel project `project-sunday`, now building from `FlashCoder7/project-sunday` (reconnected 2026-11-30); domain `project-sunday.vercel.app`. Five tabs (Today, Chat, Travel, Board, More); thread list, archive search, approval cards in the thread, Board page with a currency box (INR/AUD reference), command palette and the interview card are tracked in `docs/design/tickets.md` |
 | `apps/worker` | **Running on the Windows laptop** | Docker, `D:\dev\project-sunday`, container `sunday-worker`, `restart: unless-stopped`; heartbeat host `LAPTOP-9VI2K13A`. The Mac `launchd` job is a **stopped fallback: never run both** (messages and approvals would be handled twice). **Do not write a sha here**; read `mac_heartbeat.version` and compare it with `main` before assuming a merged change is live. Deploy: see [docs/windows-runbook.md](./docs/windows-runbook.md) |
 | Local model | Running | Ollama, native on the Windows laptop (RTX 4070, 8 GB): `llama3.2`, `qwen3.5:4b`, `qwen3.5:9b` |
 | Phone | In use | Galaxy Z Flip 8, PWA installed (main screen; the cover screen is out of scope). ntfy app not installed: not needed for now (owner, 2026-11-30) |
@@ -23,9 +23,9 @@ Last updated: **2026-11-30** (refreshed with the owner; PS-4)
 | Learning brain | Built | `brain_directives`, approve-tier, capped, superseding; facts to `update_profile`, rules to `brain_learn` |
 | Watchdog | **Armed & proven** | Topic set; ntfy returned 200 on a live alert |
 | **Agentic loop** | Built | `agent_loop.py`, 5 rounds max, budget-gated per round; history is per thread (PS-7) |
-| **Threads** | Schema, worker and summary merged; **UI pending** | PS-6: `threads`, hard cap of **3 active** enforced in the database, `open_thread` / `reopen_thread` / `search_threads`, one "General" thread holding all prior messages. PS-7 thread-scoped history, PS-10 rolling summary (no extra model call), PS-33 approvals answer in their own thread. Design: [docs/design/threads.md](./docs/design/threads.md) |
+| **Threads** | Built | PS-6 to PS-11, PS-33: hard cap of 3 active, search, reopen, rolling summary, drift suggestion. Design: [docs/design/threads.md](./docs/design/threads.md) |
 | **Owner interview** | Merged (PS-12) | Say "interview me": 17 questions in 6 groups, **no model call**, one approval card per group; nothing is saved until approved. Design: [docs/design/assistant.md](./docs/design/assistant.md) |
-| **Board** | Schema live; **no data yet** | PS-15: ten boxes seeded (FX, Watchlist, six countries' policies, Tech, Space), read-only to the web. Fetchers (PS-16 to PS-21), the batched summary (PS-22) and the page (PS-23) are next. Design: [docs/design/board.md](./docs/design/board.md) |
+| **Board** | Built, fetching | PS-15 to PS-23 + PS-47: ten boxes fed every 15 minutes with no model (FX, prices, six policy feeds, tech, space). The batched summary (PS-22) is still to come. Design: [docs/design/board.md](./docs/design/board.md) |
 | **Travel** | **Working** | 2026-09-05, Rosebery → Moore Park by 7 PM: leave 6:16, arrive 6:52. Cross-mode planning is real; `nearby_services` holds 93 services across 35 stops. The Artarmon / EFA fix is on `main` (PS-32). Park-and-ride is still unproven end to end |
 
 ---
@@ -666,6 +666,10 @@ and the reason matters more than the list.
   location automatically. Maybe; needs a Shortcut or Tasker job on the phone.
 - **Later, no date:** streaming responses (awkward with intermediate loop steps), voice
   input, the Android app, Tailscale hosting. See Priorities.
+
+**Owner's feature picks (2026-11-30)**, planned as PS-48 to PS-59 in [docs/design/tickets.md](./docs/design/tickets.md): live steps under each answer, private/free mode (local model, 0 of 250 requests), voice memo in, one daily briefing (1 call a day), smart check-ins that skip when idle, thumbs up/down on board items, a "what Sunday knows about me" page, scheduling preferences, export of all data, and later Sunday writing its own skills (approve-tier, never from fetched content). Direction: proactive and personal, voice-first with approvals as the safety net, one brain on every surface (Telegram later), deep memory.
+
+**Who works from what.** ClickUp is out of its daily quota, so the repo is the board: the status table at the top of `docs/design/tickets.md` is the source of truth, and Freebuff follows [docs/freebuff-sunday.md](./docs/freebuff-sunday.md).
 
 ---
 

@@ -1,4 +1,36 @@
-# Ticket plan (draft; nothing is in ClickUp yet)
+# Ticket plan and live board
+
+
+## Live status board (source of truth while ClickUp is out of quota)
+
+Status: `todo` · `doing` · `PR #n` · `merged` · `blocked: why`. **Builder** C = Claude, F = Freebuff.
+Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are `merged`, sets that row to `doing` **in its PR**, then `PR #n` when it opens it. Claude sets `merged` after the owner merges. One ticket per branch `freebuff/ps-<n>-<slug>`; never push to a branch with an open PR. Freebuff prompt: [../freebuff-sunday.md](../freebuff-sunday.md).
+
+| Ticket | What | By | Status |
+|---|---|---|---|
+| PS-3 to PS-12, PS-15 to PS-21, PS-23, PS-32, PS-33 | Foundations, threads, interview engine, board schema, fetchers and page | C/F | merged |
+| PS-34 to PS-36, PS-47 | UI foundation, chat redesign, five-tab nav, approval cards, currency box | C | merged |
+| PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | doing |
+| PS-24 | Command palette | F | doing |
+| PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | todo |
+| PS-38 to PS-45 | Convert Today, Approvals, Tasks, Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
+| PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
+| PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
+| PS-14 | Planning-context audit | C | todo |
+| PS-22 | Batched board summary | C | todo |
+| PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | todo |
+| PS-49 | Live steps under each answer (from `agent_turns`, Realtime). Freebuff builds `LiveSteps.tsx` once C merges the data contract | C then F | todo |
+| PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | todo |
+| PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo |
+| PS-52 | Thumbs up/down on board items (migration, then UI by F), no model ranking call | C then F | todo |
+| PS-53 | Scheduling preferences (plain text in profile, used when suggesting events) | C | todo |
+| PS-54 | Export all my data (user-session client only, never service role) | C | todo |
+| PS-55 | Private/free mode: Ollama model picker and badge, 0 of 250 requests; through `budget_gate.py` | C | todo |
+| PS-56 | Sunday writes its own skills: approve-tier only, never from fetched content; **last** | C | todo |
+| PS-57 | Currency trend lines (needs stored daily rates; decide after PS-22) | C | todo |
+| PS-26 to PS-31 | Team phase | C/F | todo, last |
+
+Send questions or blockers in the PR description under "Needs owner", not in chat; Claude reads the board and open PRs on every session.
 
 Numbering starts at PS-3. Each ticket = one PR, under ~300 lines, testable alone.
 Builder: **F** = Freebuff, **C** = Claude (migrations, RLS, security, `budget_gate.py`).
