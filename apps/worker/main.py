@@ -29,6 +29,8 @@ from executors.notify_ops import push_approval, push
 from executors.file_ops import file_read, file_list, file_write
 from executors.profile_ops import update_profile
 from executors.brain_ops import brain_learn
+from executors.interview_ops import interview_group
+from interview import handle_interview
 from executors.web_fetch import web_fetch
 from utils import generate_with_retry, resolve_user
 from executors.web_search_ops import web_search
@@ -83,6 +85,7 @@ def _make_registry(client_ref: list, user_id_ref: list) -> dict:
         "gmail_priority_scan": gmail_priority_scan,
         "update_profile":      lambda **kw: update_profile(client_ref[0], user_id_ref[0], **kw),
         "brain_learn":         lambda **kw: brain_learn(client_ref[0], user_id_ref[0], **kw),
+        "interview_group":     lambda **kw: interview_group(client_ref[0], user_id_ref[0], **kw),
         "task_create":         lambda **kw: task_create(client_ref[0], user_id=user_id_ref[0], **kw),
         "task_update":         lambda **kw: task_update(client_ref[0], user_id=user_id_ref[0], **kw),
         "task_list":           lambda **kw: task_list(client_ref[0], user_id=user_id_ref[0], **kw),
@@ -101,6 +104,7 @@ def _action_result_message(tool: str, args: dict, result) -> str:
         # Uses the executor's own return: it reports whether this superseded an
         # existing rule, which is the part worth seeing.
         "brain_learn":       lambda a, r: f"🧠 {r}",
+        "interview_group":   lambda a, r: f"🧠 {r}",
         "schedule_reminder": lambda a, r: f"✓ Reminder set for {a.get('remind_at_iso', '')}.",
     }
     fn = templates.get(tool)
@@ -238,6 +242,14 @@ async def handle_message(client: Client, message: dict, history: list, user_id: 
         # the loop. Everything else goes to think → act → observe, whose first
         # round doubles as the routing call — so a message needing no tool
         # still costs exactly one model call.
+        # The scripted owner interview answers from state alone: no model call.
+        interview_reply = await handle_interview(
+            client, user_id, content,
+            lambda payload: _queue_write_tier(client, user_id, "interview_group", payload))
+        if interview_reply is not None:
+            await _insert_reply(interview_reply, "interview")
+            return True
+
         special = await route_special(client, content, history, GEMINI_API_KEY, user_id)
         if special is None:
             registry = _make_registry([client], [user_id])
