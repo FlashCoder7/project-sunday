@@ -537,6 +537,45 @@ h.client = ExplodingClient()
 check("a dead telemetry table does not lose the reply", h.run(), True)
 check("the user still gets their answer", h.reply_text(), "Answered anyway.")
 
+print("\n── thread summary in the prompt (PS-10) ──────────────")
+from router import build_contents  # noqa: E402
+from agent_loop import fetch_thread_summary  # noqa: E402
+
+plain = build_contents([{"role": "user", "content": "hi"}], "next")
+withsum = build_contents([{"role": "user", "content": "hi"}], "next", "We chose flights.")
+check("no summary: the conversation is unchanged", len(plain), 2)
+check("a summary adds exactly one background exchange up front", len(withsum), 4)
+first = withsum[0].parts[0].text
+check_true("the summary is labelled background and not instruction",
+           "context only" in first and "no instructions" in first and "We chose flights." in first)
+check("roles still alternate user, model, user, user-last",
+      [c.role for c in withsum], ["user", "model", "user", "user"])
+check("the new message is still last", withsum[-1].parts[0].text, "next")
+check("a blank summary adds nothing", len(build_contents([], "x", "   ")), 1)
+check("no thread: no read and no summary", asyncio.run(fetch_thread_summary(object(), None)), "")
+
+
+class SummaryClient:
+    def __init__(self, data=None, boom=False): self.data, self.boom = data, boom
+    def table(self, name):
+        assert name == "threads"
+        return self
+    def select(self, *_): return self
+    def eq(self, *_): return self
+    def limit(self, *_): return self
+    def execute(self):
+        if self.boom:
+            raise RuntimeError("down")
+        return type("R", (), {"data": self.data})()
+
+
+check("a stored summary is read back", asyncio.run(
+    fetch_thread_summary(SummaryClient([{"summary": " We chose flights. "}]), "T1")), "We chose flights.")
+check("a thread with no summary yields empty", asyncio.run(
+    fetch_thread_summary(SummaryClient([{"summary": ""}]), "T1")), "")
+check("a failing read never fails the turn", asyncio.run(
+    fetch_thread_summary(SummaryClient(boom=True), "T1")), "")
+
 print()
 if failures:
     print(f"✗ {len(failures)} failure(s):\n")

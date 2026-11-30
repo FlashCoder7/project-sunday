@@ -51,6 +51,13 @@ BRAIN_MAX_CHARS = 6000
 # single chatty conversation cannot flood the approvals queue.
 BRAIN_MAX_PROPOSALS_PER_RUN = 2
 
+# The rolling summary of one chat thread rides every request in that thread, like
+# the brain, so it is capped the same way: a hard character limit, not a goal.
+THREAD_SUMMARY_MAX_CHARS = 1200
+# How much unfolded history one summariser run may fold in (it is one model call).
+THREAD_FOLD_MAX_MESSAGES = 40
+THREAD_FOLD_MAX_CHARS_PER_MESSAGE = 500
+
 # Minutes of slack built into a leave-by time. Your choice; some people want
 # 15. It is the difference between a calm walk to the stop and a run.
 TRAVEL_BUFFER_MINUTES = 5
