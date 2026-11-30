@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <!-- This is a rebuild of News RSS. If you notice any issues please contact DG-NewsWeb@abc.net.au -->
+  <channel>
+    <title>Just In</title>
+    <category>Australian Broadcasting Corporation: All content</category>
+    <link>https://www.abc.net.au/news/justin/</link>
+    <atom:link href="https://www.abc.net.au/news/justin/" rel="self" type="application/rss+xml" />
+    <description>
+    </description>
+    <language>en-AU</language>
+    <copyright>Copyright 2026, Australian Broadcasting Corporation. All Rights Reserved.</copyright>
+    <pubDate>Mon, 30 Nov 2026 07:17:04 +0000</pubDate>
+    <lastBuildDate>Mon, 30 Nov 2026 07:17:04 +0000</lastBuildDate>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <managingEditor>Newson1ine@abc.net.au (ABC News)</managingEditor>
+    <image>
+      <title>Just In</title>
+      <url>https://live-production.wcms.abc-cdn.net.au/6f61ef606af0bbbcbdaa7c6173a677e2?impolicy=wcms_crop_resize&amp;cropH=144&amp;cropW=144&amp;xPos=0&amp;yPos=0&amp;width=862&amp;height=862</url>
+      <link>https://www.abc.net.au/news/justin/</link>
+    </image>
+    <item>
+      <title>Government imposes new $1,500 fee for visa applicants in Australia</title>
+      <link>https://www.abc.net.au/news/2026-11-30/federal-government-new-visa-fee-1500-for-onshore-applicants/107441992</link>
+      <description>
+        <![CDATA[The government has quietly imposed an additional $1,500 fee on onshore applications for a range of visas, in a bid to push applicants offshore and clamp down on "visa-hopping". ]]>
+      </description>
+      <dc:creator>Erin Handley and Erwin Renaldi</dc:creator>
+      <pubDate>Mon, 30 Nov 2026 07:17:04 +0000</pubDate>
+      <guid isPermaLink="true">https://www.abc.net.au/news/2026-11-30/federal-government-new-visa-fee-1500-for-onshore-applicants/107441992</guid>
+      <category>Immigration</category>
+      <category>Federal Government</category>
+      <category>Migration Policy</category>
+      <category>Human Interest</category>
+      <category>Community and Society</category>
+      <media:group>
+        <media:description>Scott Clark, right, hopes his fiancee Leidy Samira Mendoza (centre) and her daughter Paula can live in Australia permanently.</media:description>
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/99e5d5d9ef3d15dbb3e1e7f100e7f153?impolicy=wcms_crop_resize&amp;cropH=576&amp;cropW=1024&amp;xPos=0&amp;yPos=132&amp;width=862&amp;height=485"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="485"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/99e5d5d9ef3d15dbb3e1e7f100e7f153?impolicy=wcms_crop_resize&amp;cropH=768&amp;cropW=768&amp;xPos=137&amp;yPos=0&amp;width=862&amp;height=862"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="862"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/99e5d5d9ef3d15dbb3e1e7f100e7f153?impolicy=wcms_crop_resize&amp;cropH=683&amp;cropW=1024&amp;xPos=0&amp;yPos=85&amp;width=862&amp;height=575"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="575"
+            isDefault="true"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/99e5d5d9ef3d15dbb3e1e7f100e7f153?impolicy=wcms_crop_resize&amp;cropH=768&amp;cropW=576&amp;xPos=395&amp;yPos=0&amp;width=862&amp;height=1149"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1149"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/99e5d5d9ef3d15dbb3e1e7f100e7f153?impolicy=wcms_crop_resize&amp;cropH=768&amp;cropW=1024&amp;xPos=0&amp;yPos=0&amp;width=862&amp;height=647"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="647"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/99e5d5d9ef3d15dbb3e1e7f100e7f153?impolicy=wcms_crop_resize&amp;cropH=768&amp;cropW=432&amp;xPos=423&amp;yPos=0&amp;width=862&amp;height=1533"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1533"
+          />
+        <media:thumbnail
+            url="https://live-production.wcms.abc-cdn.net.au/99e5d5d9ef3d15dbb3e1e7f100e7f153?impolicy=wcms_crop_resize&amp;cropH=768&amp;cropW=576&amp;xPos=395&amp;yPos=0&amp;width=862&amp;height=1149"
+            width="862"
+            height="1149"
+          />
+      </media:group>
+    </item><item>
+      <title>Ex-Philippines president Rodrigo Duterte on trial for alleged crimes against humanity</title>
+      <link>https://www.abc.net.au/news/2026-11-30/former-philippine-leader-rodrigo-duterte-on-trial/107435994</link>
+      <description>
+        <![CDATA[Former Philippines president Rodrigo Duterte is standing trial at the International Criminal Court accused of crimes against humanity related to his war on drugs.]]>
+      </description>
+      <dc:creator>Tim Swanston</dc:creator>
+      <pubDate>Mon, 30 Nov 2026 07:03:47 +0000</pubDate>
+      <guid isPermaLink="true">https://www.abc.net.au/news/2026-11-30/former-philippine-leader-rodrigo-duterte-on-trial/107435994</guid>
+      <category>Crime</category>
+      <category>World Politics</category>
+      <media:group>
+        <media:description>Rodrigo Duterte faces murder charges related to his war on drugs in the Philippines.</media:description>
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/a8e34b4d9c7a039a4e1600677214c8b4?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=5000&amp;xPos=0&amp;yPos=164&amp;width=862&amp;height=485"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="485"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/a8e34b4d9c7a039a4e1600677214c8b4?impolicy=wcms_crop_resize&amp;cropH=3267&amp;cropW=3267&amp;xPos=1085&amp;yPos=0&amp;width=862&amp;height=862"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="862"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/a8e34b4d9c7a039a4e1600677214c8b4?impolicy=wcms_crop_resize&amp;cropH=3267&amp;cropW=4901&amp;xPos=100&amp;yPos=0&amp;width=862&amp;height=575"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="575"
+            isDefault="true"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/a8e34b4d9c7a039a4e1600677214c8b4?impolicy=wcms_crop_resize&amp;cropH=3267&amp;cropW=2450&amp;xPos=1493&amp;yPos=0&amp;width=862&amp;height=1149"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1149"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/a8e34b4d9c7a039a4e1600677214c8b4?impolicy=wcms_crop_resize&amp;cropH=3267&amp;cropW=4356&amp;xPos=540&amp;yPos=0&amp;width=862&amp;height=647"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="647"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/a8e34b4d9c7a039a4e1600677214c8b4?impolicy=wcms_crop_resize&amp;cropH=3267&amp;cropW=1838&amp;xPos=1799&amp;yPos=0&amp;width=862&amp;height=1533"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1533"
+          />
+        <media:thumbnail
+            url="https://live-production.wcms.abc-cdn.net.au/a8e34b4d9c7a039a4e1600677214c8b4?impolicy=wcms_crop_resize&amp;cropH=3267&amp;cropW=2450&amp;xPos=1493&amp;yPos=0&amp;width=862&amp;height=1149"
+            width="862"
+            height="1149"
+          />
+      </media:group>
+    </item><item>
+      <title>Authorities apologise after patient waits a week in emergency</title>
+      <link>https://www.abc.net.au/news/2026-11-30/mental-health-patient-waits-a-week-westmead-hospital-emergency/107442928</link>
+      <description>
+        <![CDATA[The NSW ministers for mental health and health are demanding answers from the local health district's leadership team after ballooning wait times at Westmead Hospital.]]>
+      </description>
+      <dc:creator>Emily Baker</dc:creator>
+      <pubDate>Mon, 30 Nov 2026 06:44:14 +0000</pubDate>
+      <guid isPermaLink="true">https://www.abc.net.au/news/2026-11-30/mental-health-patient-waits-a-week-westmead-hospital-emergency/107442928</guid>
+      <category>Healthcare Facilities</category>
+      <category>Mental Health</category>
+      <category>State and Territory Government</category>
+      <media:group>
+        <media:description>A mental health patient waited more than 169 hours in the emergency department at Westmead Hospital.</media:description>
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/4e434c1a2677da2f021b732b5c6e1b23?impolicy=wcms_crop_resize&amp;cropH=969&amp;cropW=1723&amp;xPos=0&amp;yPos=0&amp;width=862&amp;height=485"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="485"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/4e434c1a2677da2f021b732b5c6e1b23?impolicy=wcms_crop_resize&amp;cropH=969&amp;cropW=969&amp;xPos=403&amp;yPos=0&amp;width=862&amp;height=862"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="862"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/4e434c1a2677da2f021b732b5c6e1b23?impolicy=wcms_crop_resize&amp;cropH=969&amp;cropW=1454&amp;xPos=153&amp;yPos=0&amp;width=862&amp;height=575"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="575"
+            isDefault="true"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/4e434c1a2677da2f021b732b5c6e1b23?impolicy=wcms_crop_resize&amp;cropH=969&amp;cropW=727&amp;xPos=548&amp;yPos=0&amp;width=862&amp;height=1149"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1149"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/4e434c1a2677da2f021b732b5c6e1b23?impolicy=wcms_crop_resize&amp;cropH=969&amp;cropW=1292&amp;xPos=251&amp;yPos=0&amp;width=862&amp;height=647"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="647"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/4e434c1a2677da2f021b732b5c6e1b23?impolicy=wcms_crop_resize&amp;cropH=969&amp;cropW=545&amp;xPos=697&amp;yPos=0&amp;width=862&amp;height=1533"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1533"
+          />
+        <media:thumbnail
+            url="https://live-production.wcms.abc-cdn.net.au/4e434c1a2677da2f021b732b5c6e1b23?impolicy=wcms_crop_resize&amp;cropH=969&amp;cropW=727&amp;xPos=548&amp;yPos=0&amp;width=862&amp;height=1149"
+            width="862"
+            height="1149"
+          />
+      </media:group>
+    </item><item>
+      <title>Alice Springs mall traders gain $60k support package amid upgrade delays </title>
+      <link>https://www.abc.net.au/news/2026-11-30/alice-springs-council-todd-mall-businesses-support-package/107443104</link>
+      <description>
+        <![CDATA[The Alice Springs Town Council has approved more support for traders struggling amid ongoing construction on upgrades to the Todd Mall, with businesses welcoming the move as " a step in the right direction".
+ ]]>
+      </description>
+      <dc:creator>Emma Masters</dc:creator>
+      <pubDate>Mon, 30 Nov 2026 06:43:26 +0000</pubDate>
+      <guid isPermaLink="true">https://www.abc.net.au/news/2026-11-30/alice-springs-council-todd-mall-businesses-support-package/107443104</guid>
+      <category>Retail Industry</category>
+      <category>Local Government</category>
+      <category>Regional Communities</category>
+      <media:group>
+        <media:description>A Todd Mall business owner says delays to the redevelopment project are having a "huge impact" on traders.</media:description>
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/3b7917013692701136fa23fb29d0770c?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=5000&amp;xPos=0&amp;yPos=0&amp;width=862&amp;height=485"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="485"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/3b7917013692701136fa23fb29d0770c?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=2813&amp;xPos=622&amp;yPos=0&amp;width=862&amp;height=862"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="862"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/3b7917013692701136fa23fb29d0770c?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=4220&amp;xPos=520&amp;yPos=0&amp;width=862&amp;height=575"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="575"
+            isDefault="true"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/3b7917013692701136fa23fb29d0770c?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=2110&amp;xPos=455&amp;yPos=0&amp;width=862&amp;height=1149"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1149"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/3b7917013692701136fa23fb29d0770c?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=3751&amp;xPos=625&amp;yPos=0&amp;width=862&amp;height=647"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="647"
+          />
+        <media:content
+            url="https://live-production.wcms.abc-cdn.net.au/3b7917013692701136fa23fb29d0770c?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=1582&amp;xPos=2857&amp;yPos=0&amp;width=862&amp;height=1533"
+            medium="image"
+            type="image/jpeg"
+            width="862"
+            height="1533"
+          />
+        <media:thumbnail
+            url="https://live-production.wcms.abc-cdn.net.au/3b7917013692701136fa23fb29d0770c?impolicy=wcms_crop_resize&amp;cropH=2813&amp;cropW=2110&amp;xPos=455&amp;yPos=0&amp;width=862&amp;height=1149"
+            width="862"
+            height="1149"
+          />
+      </media:group>
+    </item></channel>
+</rss>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Federal Register Documents published on or after 10/31/2026 and of type Rule</title>
+    <link>https://www.federalregister.gov/api/v1/documents.rss?conditions%5Btype%5D%5B%5D=RULE</link>
+    <pubDate>Mon, 30 Nov 2026 05:00:00 GMT</pubDate>
+    <description>The documents in this feed originate from FederalRegister.gov which displays an unofficial web version of the daily Federal Register. The official electronic version in PDF format is also available as a link from the FederalRegister.gov website. For more information, please see https://www.federalregister.gov/reader-aids/policy/legal-status.</description>
+    <item>
+      <title>Truth in Lending (Regulation Z)</title>
+      <link>https://www.federalregister.gov/documents/2026/11/30/2026-24346/truth-in-lending-regulation-z</link>
+      <description>The Board and the Bureau (collectively, Agencies) are publishing final rules amending the official interpretations for the Agencies&amp;#39; regulations that implement the Truth in Lending Act (TILA). The Dodd-Frank Wall Street Reform and Consumer Protection Act (Dodd- Frank Act) amended TILA to require that the dollar threshold for exempt consumer credit transactions be adjusted annually by the annual percentage increase in the Consumer Price Index for Urban Wage Earners and Clerical Workers (CPI-W). Based on the annual percentage increase in the CPI-W as of June 1, 2026, the exemption threshold will increase from $73,400 to $76,300 effective January 1, 2027. Because the Dodd- Frank Act also requires similar adjustments in the Consumer Leasing Act&amp;#39;s threshold for exempt consumer leases, the Agencies are making similar amendments to each of their respective regulations implementing the Consumer Leasing Act elsewhere in the Rules section of this issue of the Federal Register.</description>
+      <pubDate>Mon, 30 Nov 2026 05:00:00 GMT</pubDate>
+      <guid>https://www.federalregister.gov/documents/2026/11/30/2026-24346/truth-in-lending-regulation-z</guid>
+      <dc:creator>Federal Reserve System, Consumer Financial Protection Bureau</dc:creator>
+      <category>Advertising</category>
+      <category>Banks, banking</category>
+      <category>Consumer protection</category>
+      <category>Credit</category>
+      <category>Credit unions</category>
+      <category>Mortgages</category>
+      <category>Reporting and recordkeeping requirements</category>
+      <category>Savings associations</category>
+    </item><item>
+      <title>Consumer Leasing (Regulation M)</title>
+      <link>https://www.federalregister.gov/documents/2026/11/30/2026-24345/consumer-leasing-regulation-m</link>
+      <description>The Board and the Bureau (collectively, Agencies) are finalizing amendments to the official interpretations for the Agencies&amp;#39; regulations that implement the Consumer Leasing Act (CLA). The Dodd- Frank Wall Street Reform and Consumer Protection Act (Dodd-Frank Act) amended the CLA to require that the dollar threshold for exempt consumer leases be adjusted annually by the annual percentage increase in the Consumer Price Index for Urban Wage Earners and Clerical Workers (CPI-W). Based on the annual percentage increase in the CPI-W as of June 1, 2026, the exemption threshold will increase from $73,400 to $76,300, effective January 1, 2027. Because the Dodd-Frank Act also requires similar adjustments in the Truth in Lending Act&amp;#39;s threshold for exempt consumer credit transactions, the Agencies are making similar amendments to each of their respective regulations implementing the Truth in Lending Act elsewhere in the Rules section of this issue of the Federal Register.</description>
+      <pubDate>Mon, 30 Nov 2026 05:00:00 GMT</pubDate>
+      <guid>https://www.federalregister.gov/documents/2026/11/30/2026-24345/consumer-leasing-regulation-m</guid>
+      <dc:creator>Federal Reserve System, Consumer Financial Protection Bureau</dc:creator>
+      <category>Administrative practice and procedure</category>
+      <category>Advertising</category>
+      <category>Consumer protection</category>
+      <category>Reporting and recordkeeping requirements</category>
+    </item><item>
+      <title>Appraisals for Higher-Priced Mortgage Loans Exemption Threshold</title>
+      <link>https://www.federalregister.gov/documents/2026/11/30/2026-24344/appraisals-for-higher-priced-mortgage-loans-exemption-threshold</link>
+      <description>The OCC, the Board, and the Bureau are finalizing amendments to the official interpretations for their regulations that implement section 129H of the Truth in Lending Act (TILA). Section 129H of TILA establishes special appraisal requirements for &amp;quot;higher-risk mortgages,&amp;quot; termed &amp;quot;higher-priced mortgage loans&amp;quot; or &amp;quot;HPMLs&amp;quot; in the agencies&amp;#39; regulations. The regulations provide that transactions of $25,000 or less are exempt from these requirements, adjusted annually based on any annual percentage increase in the Consumer Price Index for Urban Wage Earners and Clerical Workers (CPI-W). Based on the CPI-W in effect as of June 1, 2026, the exemption threshold will increase from $34,200 to $35,500, effective January 1, 2027.</description>
+      <pubDate>Mon, 30 Nov 2026 05:00:00 GMT</pubDate>
+      <guid>https://www.federalregister.gov/documents/2026/11/30/2026-24344/appraisals-for-higher-priced-mortgage-loans-exemption-threshold</guid>
+      <dc:creator>Treasury Department, Comptroller of the Currency, Federal Reserve System, Consumer Financial Protection Bureau</dc:creator>
+      <category>Accounting</category>
+      <category>Advertising</category>
+      <category>Banks, banking</category>
+      <category>Consumer protection</category>
+      <category>Credit</category>
+      <category>Credit unions</category>
+      <category>Mortgages</category>
+      <category>Reporting and recordkeeping requirements</category>
+      <category>Savings associations</category>
+    </item><item>
+      <title>International Competitive Services Product and Price Changes</title>
+      <link>https://www.federalregister.gov/documents/2026/11/30/2026-24269/international-competitive-services-product-and-price-changes</link>
+      <description>The Postal Service is revising Mailing Standards of the United States Postal Service, International Mail Manual (IMM[supreg]), and Notice 123, Price List, to reflect prices, product features, and classification changes to Competitive Services and other changes, as established by the Governors of the Postal Service.</description>
+      <pubDate>Mon, 30 Nov 2026 05:00:00 GMT</pubDate>
+      <guid>https://www.federalregister.gov/documents/2026/11/30/2026-24269/international-competitive-services-product-and-price-changes</guid>
+      <dc:creator>Postal Service</dc:creator>
+      <category>Foreign relations</category>
+    </item></channel>
+</rss>

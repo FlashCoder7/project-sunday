@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Z-Connect by Zerodha</title>
+	<atom:link href="https://zerodha.com/z-connect/feed" rel="self" type="application/rss+xml" />
+	<link>https://zerodha.com/z-connect/</link>
+	<description>Z-Connect is Zerodha&#039;s official blog. Get the latest updates, product announcements news, and insights all in one place.</description>
+	<lastBuildDate>Fri, 13 Nov 2026 12:59:33 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.3</generator>
+
+<image>
+	<url>https://zerodha.com/z-connect/wp-content/uploads/2025/10/favicon.png</url>
+	<title>Z-Connect by Zerodha</title>
+	<link>https://zerodha.com/z-connect/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">60462422</site>	<item>
+		<title>Introducing FarmWatt Innovations</title>
+		<link>https://zerodha.com/z-connect/rainmatter/introducing-farmwatt-innovations</link>
+					<comments>https://zerodha.com/z-connect/rainmatter/introducing-farmwatt-innovations#respond</comments>
+		
+		<dc:creator><![CDATA[Abhinav Singh Negi]]></dc:creator>
+		<pubDate>Fri, 13 Nov 2026 12:09:32 +0000</pubDate>
+				<category><![CDATA[Rainmatter]]></category>
+		<guid isPermaLink="false">https://zerodha.com/z-connect/?p=462962</guid>
+
+					<description><![CDATA[<p>Every winter North Indian skies turn grey. Millions of tonnes of paddy straw are set on fire across the fields of Punjab, Haryana, and Uttar Pradesh as farmers clear their land for the winter crop. This contributes significantly to the deterioration of air quality. Why do the farmers do that?  It&#8217;s not an act of [&#8230;]</p>
+<p>The post <a href="https://zerodha.com/z-connect/rainmatter/introducing-farmwatt-innovations">Introducing FarmWatt Innovations</a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p><span style="font-weight: 400;">Every winter North Indian skies turn grey. Millions of tonnes of paddy straw are set on fire across the fields of Punjab, Haryana, and Uttar Pradesh as farmers clear their land for the winter crop. This contributes significantly to the deterioration of air quality.</span></p>
+<p><span style="font-weight: 400;">Why do the farmers do that? </span></p>
+<p><span style="font-weight: 400;">It&#8217;s not an act of malice. If he doesn&#8217;t burn the stubble he has to spend money on machines and labour to clear the fields in a short window before sowing the winter crops. If you are a farmer who doesn&#8217;t have the resources or machinery to clear the stubble, lighting a match is your best option. </span></p>
+<p><span style="font-weight: 400;">So a way to stop this practice would be to ascribe an economic value to this waste. </span></p>
+<p><span style="font-weight: 400;">Here are some numbers to put the scale of this waste in perspective:</span></p>
+<ul>
+	<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">We generate over 500 million tonnes of crop residue every year. Around 120 million tonnes of it is burnt in the fields.</span></li>
+	<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">By weight, we burn crop residue equal to 50% of India&#8217;s total petroleum consumption.</span></li>
+	<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Our surplus crop residue has a power generation potential of 28-30 GW which is around 12% of India&#8217;s current peak electricity demand (~250 GW). Out of this mix, rice and wheat straw, if collected properly, can supply nearly 20 GW (around 8–10% of peak power demand)</span></li>
+</ul>
+<p><span style="font-weight: 400;">We have been thinking closely about biogas and its role in India&#8217;s energy mix. We wrote about our thesis in detail</span><a href="https://zerodha.com/z-connect/rainmatter/biogas-and-indias-energy-mix-a-long-term-bet-we-are-making"> <span style="font-weight: 400;">here</span></a><span style="font-weight: 400;">.</span></p>
+<p><span style="font-weight: 400;">The short version: India can potentially produce 62 MMT of Compressed Biogas (CBG) annually from domestic organic waste. Right now, we produce less than 1% of that. The policy framework; through the SATAT scheme (which aims for 5,000 CBG plants), the National Bioenergy Programme and the CBG Blending Obligation is now in place. Large capital is also moving in. Companies like Reliance, IOCL, and BPCL are setting up hundreds of plants across the country.</span></p>
+<p><span style="font-weight: 400;">But the bottleneck in Indian biogas isn&#8217;t capital or policy anymore. It is feedstock.</span></p>
+<p><span style="font-weight: 400;">Since farm waste is seasonal, bulky, and scattered across millions of small plots, building a perennial  supply chain is operationally hard. But this supply chain is absolutely essential for any of these plants to operate at optimum efficiency.  </span></p>
+<p><span style="font-weight: 400;">That is why we are investing in</span><a href="https://www.farmwatt.co.in/"> <span style="font-weight: 400;">FarmWatt Innovations</span></a><span style="font-weight: 400;">.</span></p>
+<h3><b>What does FarmWatt do?</b></h3>
+<p><span style="font-weight: 400;">Founded in 2023 by Kumar Neelendu (Founder and CMD) and Dr. Sachin Sakalle (Co-founder and Head of Projects), FarmWatt is building an agri-waste supply chain and circular economy platform.</span></p>
+<p><span style="font-weight: 400;">They work directly with farmers and Farmer Producer Organisations (FPOs) to collect crop residues along with energy crops like Napier grass, and supply them to CBG, bio-char, and bio-pellet plants.</span></p>
+<p><span style="font-weight: 400;">Their functional unit on the ground is the </span><b>Farm Urja Kendra</b><span style="font-weight: 400;">. A 10-acre rural collection and processing centre with a capacity of 10,000 to 15,000 tonnes per annum (TPA). Each centre has weighbridges, slashers, rakers, balers, shredders, and storage space. These centers also safely store the feedstock all year round where they have to track moisture levels and prevent fire hazards. </span></p>
+<p><img decoding="async" src="http://zerodha.com/z-connect/wp-content/uploads/2026/11/image1-5.png" /></p>
+<p><span style="font-weight: 400;">They supply this feedstock under long-term offtake contracts to plant operators like Reliance, IOCL-GPS, and BPCL. Starting with pilots in Prayagraj and Sitapur, FarmWatt now operates across Uttar Pradesh, Madhya Pradesh, Chhattisgarh, Odisha, Haryana, and Rajasthan.</span></p>
+<p><span style="font-weight: 400;">It&#8217;s not just about the fuel for these plants. There are other benefits that arise from this supply chain. </span></p>
+<ul>
+	<li style="font-weight: 400;" aria-level="1"><b>Farmer income:</b><span style="font-weight: 400;"> Farmers earn around ₹1.5/kg for crop residue they used to burn.</span></li>
+	<li style="font-weight: 400;" aria-level="1"><b>Local jobs:</b><span style="font-weight: 400;"> Each Farm Urja Kendra employs 50 to 60 locals in tractor operations, baling, logistics, and storage.</span></li>
+	<li style="font-weight: 400;" aria-level="1"><b>Soil health:</b><span style="font-weight: 400;"> The fermented organic manure left over after biogas digestion are channelled back to the same farmer networks cutting down their need for chemical fertilisers and putting organic carbon back into the soil.</span></li>
+</ul>
+<h3><b>A note from the founders</b></h3>
+<p><i><span style="font-weight: 400;">&#8220;Every winter, North India breathes the cost of a broken agricultural supply chain. Farmers don&#8217;t want to burn straw. After all, their families breathe that same air first, and their own topsoil takes the hit. They burn it because nobody built the logistics to take it off their hands in time for the next sowing.</span></i></p>
+<p><i><span style="font-weight: 400;">You cannot fix this problem solely through a digital app. You have to put balers, shredders, and 10-acre storage hubs right next to the villages, work through local FPOs, pay the farmer on the spot, and give biogas plants clean, graded feedstock 365 days a year. With Rainmatter backing us, we have patient capital that understands both energy infrastructure and rural livelihoods. Over the next few years, we plan to scale to 40+ Farm Urja Kendras and manage a million tonnes of agri-waste annually.&#8221;</span></i></p>
+<p><span style="font-weight: 400;">— </span><b>Kumar Neelendu </b></p>
+<h3><b>Why did we decide to invest?</b></h3>
+<p><span style="font-weight: 400;">The stubble burning problem is obvious. What is missing is the will and wherewithal to go into the villages, set up collection centres, aggregate the waste, and deliver it to plants on time. </span></p>
+<p><span style="font-weight: 400;">When we visited Unnao in Uttar Pradesh to see FarmWatt’s collection and processing hubs first-hand, we saw how operationally tough and unglamorous this work is.</span></p>
+<p><span style="font-weight: 400;">With CBG plants getting commissioned across India, feedstock availability will determine which plants thrive and which perish. </span></p>
+<p><span style="font-weight: 400;">What gave us confidence in FarmWatt is the team&#8217;s mix of technical depth and rural execution. </span></p>
+<p><b>Kumar Neelendu</b><span style="font-weight: 400;"> has spent years working with biogas technology companies (Rika Biotech, Lehmann-UMT, Weber Entec) and served on the UN FAO Project Audit team in 2023. That is a lot of relevant experience.</span></p>
+<p><b>Dr. Sachin Sakalle</b><span style="font-weight: 400;"> holds a PhD in Agronomy with 23 years of field experience in rural development and value chains.</span></p>
+<p><span style="font-weight: 400;">FarmWatt is taking crop waste that would otherwise choke our cities, paying farmers for it, turning it into clean fuel, and returning organic manure to the soil. That is the kind of practical, ground up work we are happy to back.</span></p>
+<p>The post <a href="https://zerodha.com/z-connect/rainmatter/introducing-farmwatt-innovations">Introducing FarmWatt Innovations</a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://zerodha.com/z-connect/rainmatter/introducing-farmwatt-innovations/feed</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">462962</post-id>	</item><item>
+		<title>Helping children understand money better</title>
+		<link>https://zerodha.com/z-connect/business-updates/helping-children-understand-money-better</link>
+					<comments>https://zerodha.com/z-connect/business-updates/helping-children-understand-money-better#respond</comments>
+		
+		<dc:creator><![CDATA[Team Zerodha]]></dc:creator>
+		<pubDate>Fri, 13 Nov 2026 12:03:27 +0000</pubDate>
+				<category><![CDATA[Business Updates]]></category>
+		<category><![CDATA[General]]></category>
+		<guid isPermaLink="false">https://zerodha.com/z-connect/?p=462963</guid>
+
+					<description><![CDATA[<p>We all learn how to manage money only once we actually start to earn. By that stage, we&#8217;re already making decisions about how we spend, save, borrow, or invest, and we&#8217;re generally not too well informed about any of it. We shouldn&#8217;t have to wait that long. Kids don&#8217;t necessarily need to know how the [&#8230;]</p>
+<p>The post <a href="https://zerodha.com/z-connect/business-updates/helping-children-understand-money-better">Helping children understand money better</a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>We all learn how to manage money only once we actually start to earn. By that stage, we&#8217;re already making decisions about how we spend, save, borrow, or invest, and we&#8217;re generally not too well informed about any of it.</p>
+<p>We shouldn&#8217;t have to wait that long. Kids don&#8217;t necessarily need to know how the stock market works, but they can absolutely learn about saving, the difference between needs and wants, and how money works in the real world.</p>
+<p>At Zerodha, we&#8217;ve been trying to make it easier for kids to learn about money, and we&#8217;ve done that in a number of ways over the years:</p>
+<p>Rupee Tales: A series of five illustrated storybooks we&#8217;ve put together to introduce kids to the world of money. They cover saving and banking right through to inflation, insurance, taxation, and the stock market. <a href="https://rupeetales.com/">Read them for free here</a>.</p>
+<p>Varsity Junior: A series of animated stories that take the concepts of budgeting, inflation, and compounding and explain them in the context of situations that children can relate to. Watch it <a href="https://youtube.com/playlist?list=PLX2SHiKfualHCnKlJ8eaPeVkZ-cyvmff6&amp;si=blAV61tT-lurkheS">here in English</a> and <a href="https://www.youtube.com/playlist?list=PLX2SHiKfualF-SttTwLvqnMViSbfxOHCY">here in Hindi</a>.</p>
+<p>We&#8217;ve also been working with schools to bring financial education into the classroom in the form of financial literacy programs and quizzes to help students get a grasp of money and how to manage it.</p>
+<p><a href="http://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png.png"><img fetchpriority="high" decoding="async" class="aligncenter size-full wp-image-462979" src="http://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png.png" alt="" width="1080" height="1080" srcset="https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png.png 1080w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-300x300.png 300w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-1024x1024.png 1024w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-150x150.png 150w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-768x768.png 768w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-24x24.png 24w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-48x48.png 48w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-96x96.png 96w, https://zerodha.com/z-connect/wp-content/uploads/2026/11/photo-collage.png-400x400.png 400w" sizes="(max-width: 1080px) 100vw, 1080px" /></a></p>
+<p>Along with this, we also run summer bootcamps for kids through <a href="https://varsitylive.zerodha.com/">Varsity Live</a>, where they learn about saving, spending, and making everyday decisions about money.</p>
+<p>Minor accounts: For parents who want to get their kids into investing, we have minor accounts which can be <a href="https://zerodha.com/open-account/minor/">opened completely online</a> with no account opening or annual maintenance fees. Parents can invest in mutual funds, set up SIPs, and gift them stocks and ETFs. Learn more about minor accounts here:</p>
+<p><iframe title="Minor demat accounts: 10 common questions answered" width="500" height="281" src="https://www.youtube.com/embed/e0X4OLhdKlw?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></p>
+<p>All of this comes from the belief that learning about money shouldn&#8217;t begin only when you start earning it.</p>
+<p>You don&#8217;t need to teach kids how to pick stocks or how to build an investment portfolio. Something as simple as helping them to understand where money comes from, why we save, and how we make spending decisions can make a huge difference.</p>
+<p>And those are lessons they&#8217;ll carry with them for the rest of their lives.</p>
+<p>The post <a href="https://zerodha.com/z-connect/business-updates/helping-children-understand-money-better">Helping children understand money better</a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://zerodha.com/z-connect/business-updates/helping-children-understand-money-better/feed</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">462963</post-id>	</item><item>
+		<title>Introducing Venttup </title>
+		<link>https://zerodha.com/z-connect/rainmatter/introducing-venttup</link>
+					<comments>https://zerodha.com/z-connect/rainmatter/introducing-venttup#respond</comments>
+		
+		<dc:creator><![CDATA[Abhinav Singh Negi]]></dc:creator>
+		<pubDate>Wed, 11 Nov 2026 06:53:44 +0000</pubDate>
+				<category><![CDATA[Rainmatter]]></category>
+		<guid isPermaLink="false">https://zerodha.com/z-connect/?p=462761</guid>
+
+					<description><![CDATA[<p>Deepening the Engineering Stack for Indian Hardware While speaking to our climate and deeptech portfolio companies we learnt about a  very specific problem: Designing a product is no longer the hard part. The pain point is in translating design into production. It is tough to find a reliable domestic partner who can take the engineering [&#8230;]</p>
+<p>The post <a href="https://zerodha.com/z-connect/rainmatter/introducing-venttup">Introducing Venttup </a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<h3>Deepening the Engineering Stack for Indian Hardware</h3>
+<p><span style="font-weight: 400;">While speaking to our climate and deeptech portfolio companies we learnt about a  very specific problem: Designing a product is no longer the hard part. The pain point is in translating design into production. It is tough to find a reliable domestic partner who can take the engineering drawings and deliver a small number of certified and high tolerance components at a reasonable price and within a reasonable time. </span></p>
+<p><span style="font-weight: 400;">A parallel story is true in massive engineering conglomerates like Reliance, L&amp;T, Siemens and Hitachi etc. A large chunk of mechanical, electrical and electronic components for our strategic manufacturing sectors like renewable energy, grid infrastructure, aerospace and electric mobility are still imported. </span><span style="font-weight: 400;"><br />
+</span><span style="font-weight: 400;"><br />
+</span><span style="font-weight: 400;">Even if you visit any shop floor in India today, the CNC machines or laser cutters that make most of the “made in India parts” are still imported from Germany or the US. </span></p>
+<p><span style="font-weight: 400;">India can’t just assemble imported kits on imported machines. We need to own our manufacturing, it&#8217;s the only way to deepen our engineering and deep tech capabilities.</span></p>
+<p><span style="font-weight: 400;">For this. We have invested in </span><a href="https://venttup.com/">Venttup</a><span style="font-weight: 400;">, a Bengaluru-based engineering and manufacturing company that is building the operational bridge between component development, indigenisation and scalable domestic production.</span></p>
+<h3>Why Marketplaces Alone Don&#8217;t Solve Hardware</h3>
+<p><span style="font-weight: 400;">One common assumption as to why we import so many precision components is that we lack workshop capacity. That&#8217;s not entirely true. </span></p>
+<p><span style="font-weight: 400;">Thousands of Micro, Small, and Medium Enterprises (MSMEs) run CNC machines, foundries, forging presses and sheet-metal shops across India’s industrial clusters.</span></p>
+<p><span style="font-weight: 400;">Indigenisation and domestic content requirement is creating unprecedented demand for sure but it&#8217;s still hard to fulfil this demand. </span></p>
+<p><span style="font-weight: 400;">The missing link is the </span><b>engineering translation layer</b><span style="font-weight: 400;"> between the buyer and MSMEs.</span></p>
+<p><span style="font-weight: 400;">Imagine a power-grid company, aiming to increase the domestic content or localise an imported part, or imagine a space-tech startup that needs some precision-machined or aerospace-grade components. They can’t simply WhatsApp a CAD file to a local machine shop who can then manufacture it. </span></p>
+<p><span style="font-weight: 400;">There is a layer in between this. </span></p>
+<p><span style="font-weight: 400;">This layer includes reverse engineering, metallurgy validation, design-for-manufacturability (DFM, re-engineering a part so it can be produced reliably at scale), vendor qualification, and multi-stage quality documentation; all in equal measures to ship out a viable product. </span><b>This is the missing link. </b></p>
+<p><span style="font-weight: 400;">We tried solving B2B manufacturing through horizontal marketplaces and pass-through trading platforms in the past. It has its merits and serves its purpose. It worked for high-volume commodity procurement, but breaks down when applied to deep tech and complex localisation. This won&#8217;t work going forward as we deepen our manufacturing stack. </span></p>
+<p><span style="font-weight: 400;">Whenever an engineering team develops or tests a new part they just need a single digit number of units initially, and that too quickly. Doing this through a standard pass-through trading model, doesn’t make sense on timelines and margins for a small custom order for 3rd party workshops. Someone needs to build a rapid prototyping service for this. </span></p>
+<p><span style="font-weight: 400;">Even when you move to larger orders without owning the engineering problem, the gross margins are in low single digits.</span></p>
+<p><span style="font-weight: 400;">We think B2B manufacturing localisation cannot scale with razor thin brokerage margins. It scales when someone owns the engineering stack from the drawing board to the final quality sign-off, and that&#8217;s what Venttup aims to do. </span></p>
+<h3>In-House Precision Meets Distributed MSME Scale</h3>
+<p><span style="font-weight: 400;">Founded in 2023 by </span><b>Sandeep Nair</b><span style="font-weight: 400;"> (CEO), </span><b>M. Wasim Ankli</b><span style="font-weight: 400;"> (COO), and </span><b>Joseph Panakkal</b><span style="font-weight: 400;"> (CMO), people who saw this problem up close in their previous dealings with procurement, tendering, and localisation programs at heavy-engineering giants like Hitachi, Siemens, and L&amp;T. They know exactly what engineering teams and hardware founders actually need.</span></p>
+<p><img decoding="async" src="http://zerodha.com/z-connect/wp-content/uploads/2026/11/image1.jpg" /></p>
+<p><span style="font-weight: 400;">Their idea of Venttup is an engineering-first </span><b>Manufacturing-as-a-Service (MaaS)</b><span style="font-weight: 400;"> company that operates across 3 complementary layers :</span></p>
+<h4>1. End-to-End Indigenisation via the GATE Process</h4>
+<p><span style="font-weight: 400;">Rather than treating manufacturing as a procurement transaction, it runs every project through a structured, eight-stage workflow they call the </span><b>GATE process</b><span style="font-weight: 400;">, covering feasibility checks, dedicated project team formation, risk and ESG assessment, pilot sample production, prototype validation, technical reporting, mass production and then a final sign-off.</span></p>
+<p><span style="font-weight: 400;">We saw this in action as a part of our diligence exercise when they reverse-engineered an imported industrial chain, for a large conglomerate. Interestingly, as that project was completed the same conglomerate gave them a bunch of other indigenisation projects. </span></p>
+<h4>2. A Dedicated Rapid Prototyping and Precision Hub in Bengaluru</h4>
+<p><span style="font-weight: 400;">This funding round enables them to set up their dedicated R&amp;D and rapid prototyping facility in Bangalore. It will be equipped with in-house multi-axis CNC turning, vertical machining centres, and precision sheet-metal fabrication under one roof and will be optimised for speed and complex early runs.</span></p>
+<p><span style="font-weight: 400;">When a deep-tech startup (including our portfolio companies working on electric motors, space tech and 3D printing) will need a prototype validated fast, Venttup won’t have to haggle with third-party shops over a two-unit order. They can machine, test, and validate the part in-house, cutting lead times drastically before moving the part to mass production.</span></p>
+<h4>3. A Curated Network of 100+ MSME Partners for Mass Production</h4>
+<p><span style="font-weight: 400;">Once the prototypes are validated, quality and tooling parameters are locked in, Venttup relies on a partner network of 100+ MSMEs for mass production. While doing that Venttup ensures quality, on time delivery giving the large buyers an accountable single entity to deal with. At the same time it brings high value orders and increases the quality of India&#8217;s small manufacturers.</span></p>
+<p><span style="font-weight: 400;">To stay focused as they scale, the team will focus on 4 dedicated verticals: </span></p>
+<ol>
+	<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Energy Transition and Data Centres </span></li>
+	<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Aerospace, Defence and Space Systems </span></li>
+	<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Smart Infrastructure and Future Mobility </span></li>
+	<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Electronics, Automation and Smart Manufacturing.</span></li>
+</ol>
+<h3>Why We Invested</h3>
+<p><span style="font-weight: 400;">At Rainmatter, we are investing in deeptech because we want to help deepen the country&#8217;s engineering and deep-tech foundation. Software is one part of it but we also need the unglamorous manufacturing infrastructure that converts  blueprints into working industrial hardware .</span></p>
+<p><span style="font-weight: 400;">We think Venttup will act as a force multiplier for the entire ecosystem. </span></p>
+<p><span style="font-weight: 400;">The headlines in India&#8217;s manufacturing story usually go to the rocket launch, the clean-energy target, or the final assembly line. Rarely do we talk about the precision-machined bracket, the localised cooling valve, or the rapid-prototyping shop that makes those systems possible. It is what it is.</span></p>
+<p><span style="font-weight: 400;">We are glad to partner with Venttup and support Sandeep, Wasim, Joseph, and their team as they build out this critical engineering infrastructure under their mission of </span><i><span style="font-weight: 400;">&#8220;India for India, India for the World&#8221;</span></i><span style="font-weight: 400;">.</span></p>
+<p>The post <a href="https://zerodha.com/z-connect/rainmatter/introducing-venttup">Introducing Venttup </a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://zerodha.com/z-connect/rainmatter/introducing-venttup/feed</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">462761</post-id>	</item><item>
+		<title>Opening an investment account in India is getting easier for NRIs</title>
+		<link>https://zerodha.com/z-connect/business-updates/opening-an-investment-account-in-india-is-getting-easier-for-nris</link>
+					<comments>https://zerodha.com/z-connect/business-updates/opening-an-investment-account-in-india-is-getting-easier-for-nris#comments</comments>
+		
+		<dc:creator><![CDATA[Team Zerodha]]></dc:creator>
+		<pubDate>Thu, 05 Nov 2026 07:05:59 +0000</pubDate>
+				<category><![CDATA[Business Updates]]></category>
+		<category><![CDATA[General]]></category>
+		<guid isPermaLink="false">https://zerodha.com/z-connect/?p=462495</guid>
+
+					<description><![CDATA[<p>Opening a trading and demat account in India has become much simpler over the years. Resident Indians can complete the entire process online, from submitting documents and verifying their identity to signing the application, without visiting a branch or sending physical documents. For non-resident Indians (NRIs), however, the process has remained complicated. One of the [&#8230;]</p>
+<p>The post <a href="https://zerodha.com/z-connect/business-updates/opening-an-investment-account-in-india-is-getting-easier-for-nris">Opening an investment account in India is getting easier for NRIs</a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Opening a trading and demat account in India has become much simpler over the years. Resident Indians can complete the entire process online, from submitting documents and verifying their identity to signing the application, without visiting a branch or sending physical documents.</p>
+<p>For non-resident Indians (NRIs), however, the process has remained complicated.</p>
+<p>One of the biggest hurdles has been the Know Your Customer (KYC) requirements. Under SEBI&#8217;s existing rules, investors must be physically present in India to complete digital KYC.</p>
+<p>For NRIs living abroad who need fresh KYC verification, this has meant getting documents attested by authorised entities, such as notaries or Indian embassies, and couriering physical copies to their broker.</p>
+<p>Apart from the additional paperwork and costs, the process can take several days or even weeks.</p>
+<p>SEBI has now <a href="https://www.sebi.gov.in/legal/circulars/nov-2026/review-of-know-your-client-process-for-individual-person-resident-outside-india-clients_105603.html">introduced changes</a> that should make account opening significantly easier for NRIs.</p>
+<h2>What&#8217;s changing?</h2>
+<p>On November 4, 2026, SEBI issued a circular relaxing KYC requirements for individuals residing outside India, including NRIs, Overseas Citizens of India (OCIs), and foreign nationals.</p>
+<p>The biggest change is that eligible individuals residing in countries compliant with the Financial Action Task Force (FATF) will no longer need to be physically present in India to complete digital KYC.</p>
+<p>The new rules will come into effect on December 3, 2026.</p>
+<p>Apart from removing the requirement to be physically present in India, SEBI has introduced a few other changes.</p>
+<h3>Documents can be submitted digitally</h3>
+<p>Eligible investors can submit their KYC details and supporting documents online from abroad.</p>
+<p>The new framework also allows electronically signed KYC forms and provides ways to verify documents digitally. This should reduce the need to sign and courier physical documents.</p>
+<p>Identity verification can be completed through video</p>
+<p>Instead of physical in-person verification, brokers can verify investors through a video call. The process will include safeguards such as location verification, identity checks, and the presence of an authorised representative of the broker.</p>
+<p>This will allow eligible NRIs to complete identity verification without travelling to India.</p>
+<h3>Existing KYC records can be reused more easily</h3>
+<p>SEBI has also simplified how brokers can use KYC information already available with other financial institutions.</p>
+<p>Brokers can retrieve existing records from KRAs and the Central KYC Records Registry (CKYCRR), reducing the need for investors to repeatedly submit the same information.</p>
+<p>Additional verification may still be required if records are incomplete, outdated, or need further checks.</p>
+<p>These changes will make it easier to complete NRI KYC online, without having to travel to India or courier physical documents.</p>
+<h2>Making investing easier for NRIs at Zerodha</h2>
+<p>Over the last year, we&#8217;ve made several changes to simplify investing and trading for NRIs at Zerodha.</p>
+<p>Some of these improvements became possible because of regulatory changes, while others involved simplifying our own processes.</p>
+<h3>Simpler account opening</h3>
+<p>In August 2025, we introduced a <a href="https://zerodha.com/open-account/nri/">new online account-opening flow</a> for NRIs.</p>
+<p>Earlier, opening an account involved filling out multiple forms and submitting considerable paperwork. With the new flow, NRIs can enter their details online, upload the required documents, and generate pre-filled application forms.</p>
+<p>NRIs visiting India can complete the process digitally using Aadhaar-based e-signatures. Those living abroad whose KYC is already verified with a KRA can also complete account opening online.</p>
+<p>With SEBI&#8217;s latest changes, we will be able to simplify this further for NRIs who need fresh KYC verification.</p>
+<p>If your friends or family members want to open an account, you can <a href="https://account.zerodha.com/login/kite/?next=/refer">refer them to Zerodha.</a></p>
+<p>Need help with NRI account opening? <a href="https://wa.me/919731612020?text=Hi%2C%20I%20need%20help%20with%20NRI%20account%20opening">Chat with us on WhatsApp</a>.</p>
+<h3>Easier access to F&amp;O trading</h3>
+<p>Earlier, NRIs wanting to trade futures and options had to obtain a Custodial Participant (CP) code and trade through a custodian. This involved additional documentation, costs, and operational complexity.</p>
+<p>In July 2025, SEBI removed the mandatory CP code requirement for NRIs.</p>
+<p>Following this change, eligible NRIs can trade F&amp;O directly through their NRO Non-PIS accounts at Zerodha without the earlier CP code setup.</p>
+<h3>Equity intraday and BTST trading</h3>
+<p>We&#8217;ve also enabled equity intraday and Buy Today, Sell Tomorrow (BTST) trading for NRO Non-PIS accounts. This means eligible NRIs can now invest in stocks for the long term, trade intraday, and trade F&amp;O through the same account.</p>
+<h3>Lower brokerage</h3>
+<p>In September 2025, we reduced brokerage for NRI Non-PIS accounts from ₹100 or 0.5% per executed order, whichever is lower, to ₹50 or 0.5%, whichever is lower. The revised brokerage applies to equity delivery, intraday, and F&amp;O trades.</p>
+<p>Brokerage for NRE-PIS accounts remains unchanged at ₹200 or 0.5% per executed order, whichever is lower.</p>
+<h3>Pledging holdings for collateral margin</h3>
+<p>NRIs with NRO Non-PIS accounts can now pledge eligible securities, including stocks, ETFs, mutual funds, bonds, and treasury bills, to obtain collateral margin for F&amp;O trading.</p>
+<p>This facility wasn&#8217;t available to NRI Non-PIS clients earlier.</p>
+<h3>More banking options</h3>
+<p>We&#8217;ve also added ICICI Bank as a partner bank for NRE-PIS accounts. NRIs can now open and link NRE-PIS accounts with Zerodha through six banks: HDFC Bank, IndusInd Bank, IDFC FIRST Bank, Yes Bank, Axis Bank, and ICICI Bank.</p>
+<p>The post <a href="https://zerodha.com/z-connect/business-updates/opening-an-investment-account-in-india-is-getting-easier-for-nris">Opening an investment account in India is getting easier for NRIs</a> appeared first on <a href="https://zerodha.com/z-connect">Z-Connect by Zerodha</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://zerodha.com/z-connect/business-updates/opening-an-investment-account-in-india-is-getting-easier-for-nris/feed</wfw:commentRss>
+			<slash:comments>60</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">462495</post-id>	</item></channel>
+</rss>
