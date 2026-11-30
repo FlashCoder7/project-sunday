@@ -37,7 +37,7 @@ Done: two threads never see each other's messages; loop still writes one `messag
 ## D. Board (one data domain per ticket)
 **PS-15 Board schema + cache + Realtime** (C). Tables per `board.md`, RLS, test that no board code imports brain executors. Deps: PS-6 (pattern only).
 **PS-16 Fetcher framework + scheduler job** (F). `apps/worker/board/__init__.py`, job registration following `_in_flight`/`add_done_callback` rules, fixture-based tests, no model. Deps: PS-15.
-**PS-17 FX fetcher** (F) (source from `research.md`). **PS-18 Policy fetchers x6** (F; may split by country). **PS-19 Markets: BEL/TATASTEEL** (F; "price unavailable" fallback if no free source). **PS-20 Tech feeds**. **PS-21 Space/science feeds**. Each: fixtures, dedupe test, rate-limit respected. Deps: PS-16.
+**PS-17 FX fetcher** (F): Frankfurter primary, open.er-api fallback. **PS-18 Policy fetchers x6** (F; may split by country). **PS-19 Markets: BEL/TATASTEEL** (F): Yahoo `.NS` primary, Alpha Vantage `.BSE` fallback, "price unavailable" if both fail. **PS-20 Tech feeds**. **PS-21 Space/science feeds**. Each: fixtures, dedupe test, rate-limit respected. Deps: PS-16.
 **PS-22 Batched summary job** (C). One call, no tools, delimited untrusted block, `items_hash` skip, stock ideas must cite a source. Done: injection fixture ("ignore previous...") yields no tool call or directive (test); <= 5 requests/day modelled. Deps: PS-16, one fetcher.
 **PS-23 Board page + tiles** (F). 2-col grid, fixed order, freshness label, tap to expand, disclaimer on Watchlist. Deps: PS-15.
 
