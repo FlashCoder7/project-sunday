@@ -69,10 +69,13 @@ cp "$MIGRATIONS/20260603000001_create_user_profile.sql"     "$WORK/user_profile.
 cp "$MIGRATIONS/20260905140000_health_logs_upsert_key.sql"   "$WORK/health_fix.sql"
 cp "$MIGRATIONS/20260606200000_create_agent_turns.sql"     "$WORK/agent_turns.sql"
 cp "$MIGRATIONS/20260903180000_agent_turns_keep_traces.sql" "$WORK/agent_turns_retention.sql"
+cp "$MIGRATIONS/20261130120000_threads.sql" "$WORK/threads.sql"
 cp "$DIR"/_stubs.sql "$DIR"/test_watchdog.sql "$DIR"/test_brain_schema.sql \
    "$DIR"/test_travel_alerts.sql "$DIR"/test_nearby_services.sql \
    "$DIR"/test_function_grants.sql "$DIR"/test_agent_turns_retention.sql \
-   "$DIR"/seed_health_legacy.sql "$DIR"/test_health_logs.sql "$WORK/"
+   "$DIR"/seed_health_legacy.sql "$DIR"/test_health_logs.sql \
+   "$DIR"/seed_messages_legacy.sql "$DIR"/seed_threads_legacy.sql \
+   "$DIR"/test_threads.sql "$WORK/"
 chmod -R a+r "$WORK"
 
 psql_run() {
@@ -127,6 +130,16 @@ psql_run test_function_grants.sql 2>&1 | grep -E "  ok |FAIL|passed|ERROR" | sed
 echo
 echo "── trace retention ───────────────────────────────────"
 psql_run test_agent_turns_retention.sql 2>&1 | grep -E "  ok |FAIL|passed|ERROR" | sed 's/^.*NOTICE: //'
+
+echo
+echo "── threads ───────────────────────────────────────────"
+# Applied here, after every other suite: some of them wipe `messages`, and the
+# backfill must be tested against seeded history. The stub `messages` gets its
+# real columns first; then history is seeded; then the migration runs over it.
+psql_run seed_messages_legacy.sql >/dev/null
+psql_run seed_threads_legacy.sql  >/dev/null
+psql_run threads.sql              >/dev/null
+psql_run test_threads.sql 2>&1 | grep -E "  ok |FAIL|passed|ERROR" | sed 's/^.*NOTICE: //'
 
 echo
 echo "✓ SQL suites passed"
