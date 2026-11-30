@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+	<channel>
+		<title>Space &amp; Time News -- ScienceDaily</title>
+		<link>https://www.sciencedaily.com/news/space_time/</link>
+		<description>Black Holes in Space. Read science articles on colliding supermassive black holes, simulated gravitational waves of a black hole, black hole theory and more. Astronomy images.</description>
+		<language>en-us</language>
+		<pubDate>Sun, 29 Nov 2026 22:07:57 EST</pubDate>
+		<lastBuildDate>Sun, 29 Nov 2026 22:07:57 EST</lastBuildDate>
+		<ttl>60</ttl>
+		<image>
+			<title>Space &amp; Time News -- ScienceDaily</title>
+			<url>https://www.sciencedaily.com/images/scidaily-logo-rss.png</url>
+			<link>https://www.sciencedaily.com/news/space_time/</link>
+			<description>For more science news, visit ScienceDaily.</description>
+		</image>
+		<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="self" href="https://www.sciencedaily.com/rss/space_time.xml" type="application/rss+xml" />
+		<item>
+			<title>Ice at Mars’ north pole is far cleaner than scientists thought</title>
+			<link>https://www.sciencedaily.com/releases/2026/11/261127203631.htm</link>
+			<description>The ice at Mars’ north pole contains far less dust than scientists previously believed, potentially revealing new clues about the planet’s ancient climate. Researchers discovered layers of relatively clean ice separated by dustier layers, with dust concentrations closer to 3% rather than 25% in exposed older ice. These frozen deposits could hold valuable records of dramatic Martian ice ages.</description>
+			<pubDate>Sun, 29 Nov 2026 07:55:28 EST</pubDate>
+			<guid isPermaLink="true">https://www.sciencedaily.com/releases/2026/11/261127203631.htm</guid>
+		</item><item>
+			<title>Black hole collisions may obey a surprisingly simple law of nature</title>
+			<link>https://www.sciencedaily.com/releases/2026/11/261126063330.htm</link>
+			<description>Physicists may have uncovered a surprisingly simple rule governing one of the universe’s most violent phenomena: black hole collisions. Instead of relying on enormously complex calculations, researchers found that the principle of maximizing entropy could predict the mass and spin of the resulting black hole with remarkable accuracy.</description>
+			<pubDate>Sun, 29 Nov 2026 06:03:12 EST</pubDate>
+			<guid isPermaLink="true">https://www.sciencedaily.com/releases/2026/11/261126063330.htm</guid>
+		</item><item>
+			<title>James Webb discovers a nearly pristine galaxy from 13 billion years ago</title>
+			<link>https://www.sciencedaily.com/releases/2026/11/261126063322.htm</link>
+			<description>Astronomers have discovered an extraordinarily primitive galaxy from 13 billion years ago that may carry the chemical fingerprints of the universe’s first stars. The discovery could solve a decades-old mystery surrounding ancient galaxies near the Milky Way and reveal how the building blocks of life first spread across the cosmos.</description>
+			<pubDate>Fri, 27 Nov 2026 20:30:16 EST</pubDate>
+			<guid isPermaLink="true">https://www.sciencedaily.com/releases/2026/11/261126063322.htm</guid>
+		</item><item>
+			<title>Deep beneath Australia, hidden caves could unlock the secrets of alien worlds</title>
+			<link>https://www.sciencedaily.com/releases/2026/11/261124055901.htm</link>
+			<description>Scientists have solved the mystery of strange trenches scattered across Australia’s vast Nullarbor Plain, revealing an extensive hidden world beneath the surface. These subtle landscape features are created as deeply buried cave systems slowly collapse upward over millions of years. The discovery could help researchers locate unexplored caves containing ancient environmental records and unusual life forms.</description>
+			<pubDate>Thu, 26 Nov 2026 06:06:15 EST</pubDate>
+			<guid isPermaLink="true">https://www.sciencedaily.com/releases/2026/11/261124055901.htm</guid>
+		</item>
+	</channel>
+</rss>
+<!-- cached Sun, 29 Nov 2026 21:54:42 EST -->
