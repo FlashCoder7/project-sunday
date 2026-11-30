@@ -43,6 +43,7 @@ def fixture(name):
 class _StubResponse:
     def __init__(self, text, status_error=None):
         self.text = text
+        self.content = text.encode("utf-8") if isinstance(text, str) else b""
         self._status_error = status_error
 
     def raise_for_status(self):
@@ -153,6 +154,65 @@ async def scenario_box_filters():
     check_eq("the box is the item's source", items[0].source, "ABC News")
     check_eq("the feed is recorded in the payload", items[0].payload["feed"], au.feeds[0])
     check("no unfiltered flag when something matched", "unfiltered" not in items[0].payload)
+
+
+def scenario_filter_noise():
+    print("\n── words that are not policy do not pass the filter ──")
+    for noise in ("Arabian Business launches Luminaries 2027 awards",
+                  "Bill Gates visits Mumbai", "Law enforcement officers honoured",
+                  "Rule Britannia returns to the Proms"):
+        check(f"not policy: {noise!r}", not policy._matches(noise))
+    for real in ("ROP sets fees for security certificates in Oman",
+                 "New rules for foreign investors announced",
+                 "Parliament passes the new tax laws",
+                 "UAE extends the golden visa to more professions"):
+        check(f"policy: {real!r}", policy._matches(real))
+
+
+def scenario_untrusted_xml():
+    print("\n── a hostile feed cannot hurt the worker ─────────────")
+
+    bomb = ('<?xml version="1.0"?><!DOCTYPE l [<!ENTITY a "aaaaaaaaaa">'
+            '<!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
+            '<!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">'
+            '<!ENTITY d "&c;&c;&c;&c;&c;&c;&c;&c;&c;&c;">]>'
+            '<rss><channel><item><title>&d;</title><link>https://x.test/1</link></item></channel></rss>')
+    try:
+        policy._entries(bomb)
+        check("an entity bomb is refused, not expanded", False)
+    except ValueError as e:
+        check("an entity bomb is refused, not expanded", "entities" in str(e), str(e))
+    check_eq("an ordinary feed is untouched by the guard",
+             len(policy._entries(fixture("policy_au_abc"))) > 0, True)
+
+    big = _StubResponse("<rss>" + "x" * (policy.MAX_FEED_BYTES + 1) + "</rss>")
+    try:
+        asyncio.run(policy._get("https://x.test/feed", client=_StubClient({"https://x.test/feed": big})))
+        check("an oversize feed is refused", False)
+    except ValueError as e:
+        check("an oversize feed is refused", "bytes" in str(e), str(e))
+
+
+async def scenario_publisher_names():
+    print("\n── each headline names its own publisher ─────────────")
+
+    check_eq("Business Standard is not 'Economic Times'",
+             policy._publisher("https://www.business-standard.com/rss/economy-102.rss"), "Business Standard")
+    check_eq("a subdomain still resolves", policy._publisher("https://economictimes.indiatimes.com/x.cms"), "Economic Times")
+    check_eq("an unknown feed shows its host rather than a wrong name",
+             policy._publisher("https://example.org/feed"), "example.org")
+    check("a lookalike domain is not mistaken for a known one",
+          policy._publisher("https://notabc.net.au/feed") != "ABC News")
+    ind = policy.BOXES["policy-in"]
+    client = _StubClient({
+        ind.feeds[0]: _StubResponse(fixture("policy_in_economic_times")),
+        ind.feeds[1]: _StubResponse(fixture("policy_in_business_standard")),
+        ind.feeds[2]: _StubResponse(fixture("policy_in_zerodha")),
+    })
+    items = await ind.fetch(client=client)
+    names = {i.source for i in items}
+    check("a box with three feeds shows more than one publisher", len(names) > 1, str(names))
+    check("and every one is a real publisher name", names <= set(policy._PUBLISHERS.values()), str(names))
 
 
 async def scenario_nothing_matches():
@@ -362,6 +422,9 @@ scenario_namespace_quirk()
 scenario_title_cleanup()
 scenario_keyword_filter()
 asyncio.run(scenario_box_filters())
+scenario_filter_noise()
+scenario_untrusted_xml()
+asyncio.run(scenario_publisher_names())
 asyncio.run(scenario_nothing_matches())
 asyncio.run(scenario_one_dead_feed())
 asyncio.run(scenario_whole_box_down())

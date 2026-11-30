@@ -29,7 +29,7 @@ summary, not this fetcher.
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
@@ -42,6 +42,28 @@ BOX_SLUG = "watchlist"
 #: Prices are fifteen minutes delayed and the job ticks every fifteen minutes,
 #: so this is the floor rather than a preference: two requests per cycle.
 MIN_INTERVAL_SECONDS = 15 * 60
+
+#: Outside NSE hours nothing changes, and Yahoo's terms bar automated access, so
+#: it is asked rarely: a handful of times a day instead of 192. The owner's rule
+#: was "during NSE hours, and once at the close". The tile keeps the last price
+#: and its own timestamp, which is what "market closed, last close" is read from.
+OFF_HOURS_INTERVAL_SECONDS = 6 * 60 * 60
+
+#: The session is 09:15 to 15:30 IST, Monday to Friday. The window runs 09:00 to
+#: 16:00 so the closing price is fetched after the bell, not before it.
+#: shortcut: NSE holidays are not modelled, so a weekday holiday is polled like
+#: a trading day (about 50 requests); add a holiday list if that ever matters.
+_IST = timezone(timedelta(hours=5, minutes=30))
+_OPEN, _CLOSE = (9, 0), (16, 0)
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def nse_open(now: datetime) -> bool:
+    ist = now.astimezone(_IST)
+    return ist.weekday() < 5 and _OPEN <= (ist.hour, ist.minute) < _CLOSE
 
 #: (Yahoo symbol, the name on the tile, the company the row belongs to)
 SYMBOLS = (
@@ -212,7 +234,11 @@ def _unavailable(symbol: str, name: str) -> Item:
 
 class _MarketsFetcher:
     SOURCE = SOURCE
-    MIN_INTERVAL_SECONDS = MIN_INTERVAL_SECONDS
+
+    @property
+    def MIN_INTERVAL_SECONDS(self) -> int:
+        """Read by the framework on every call, so it follows the clock."""
+        return MIN_INTERVAL_SECONDS if nse_open(_now()) else OFF_HOURS_INTERVAL_SECONDS
 
     async def fetch(self, *, client: httpx.AsyncClient | None = None,
                     key: str | None = None) -> list[Item]:

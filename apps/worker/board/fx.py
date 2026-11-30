@@ -20,6 +20,7 @@ article text, no links a human did not get from the source itself.
 """
 from __future__ import annotations
 
+import itertools
 import math
 from typing import Any
 
@@ -68,7 +69,7 @@ def _title(base: str, quote: str, rate: float) -> str:
 
 
 def _row(*, provider: str, site: str, base: str, quote: str, rate: float,
-         date: str | None) -> Item:
+         date: str | None, derived: bool = False) -> Item:
     return Item(
         source=SOURCE,
         external_id=f"{base}/{quote}",
@@ -81,8 +82,34 @@ def _row(*, provider: str, site: str, base: str, quote: str, rate: float,
             "quote": quote,
             "rate": rate,
             "date": date,
+            **({"derived": True, "via": BASE} if derived else {}),
         },
     )
+
+
+def _crosses(direct: list[Item]) -> list[Item]:
+    """The rates BETWEEN the five quote currencies, derived through USD.
+
+    The owner wants rates between Oman, India, Australia, UAE and Singapore, not
+    only each against the dollar. Each pair is stated with the stronger currency
+    first ("1 OMR = 241 INR", never "1 INR = 0.004 OMR"), so every number on the
+    tile is readable. Derived rows are marked in the payload; they inherit the
+    provider, date and attribution of the direct rows they come from.
+    """
+    if not direct:
+        return []
+    rates = {i.payload["quote"]: i.payload["rate"] for i in direct}
+    first = direct[0]
+    crosses = []
+    for a, b in itertools.combinations(QUOTES, 2):
+        if a not in rates or b not in rates:
+            continue
+        strong, weak = (a, b) if rates[a] < rates[b] else (b, a)  # fewer per USD = stronger
+        crosses.append(_row(
+            provider=first.payload["provider"], site=first.url, base=strong, quote=weak,
+            rate=rates[weak] / rates[strong], date=first.published_at, derived=True,
+        ))
+    return crosses
 
 
 def _from_frankfurter(payload: Any, site: str) -> list[Item]:
@@ -174,6 +201,7 @@ async def _fetch(*, client: httpx.AsyncClient | None = None) -> list[Item]:
                 raise ValueError(
                     f"no rates for {', '.join(QUOTES)} in the response"
                 )
+            items = items + _crosses(items)
             print(f"[board] fx: {len(items)} rate(s) from {name}")
             return items
         except Exception as e:  # a dead provider is the next one's turn

@@ -28,6 +28,12 @@ BOX = {"id": "box-wl", "slug": "watchlist", "enabled": True, "sort_order": 20}
 
 failures = []
 
+# The cooldown follows the NSE clock, so the clock is pinned: a test must not pass
+# or fail depending on when it runs. Monday 06:00 UTC is 11:30 in Mumbai.
+from datetime import datetime, timezone  # noqa: E402
+TRADING = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
+markets._now = lambda: TRADING
+
 
 def check(label, cond, detail=""):
     if cond:
@@ -293,6 +299,41 @@ async def scenario_cooldown():
         board._LAST_CALL.pop(markets.SOURCE, None)
 
 
+def scenario_market_hours():
+    print("\n── prices are polled in NSE hours and rarely outside ─")
+
+    def at(y, m, d, hh, mm):
+        return datetime(y, m, d, hh, mm, tzinfo=timezone.utc)
+
+    # NSE session 09:15-15:30 IST; window 09:00-16:00 IST = 03:30-10:30 UTC.
+    cases = [
+        ("Monday 11:30 IST", at(2026, 11, 30, 6, 0), True),
+        ("Monday 09:00 IST, the window opens", at(2026, 11, 30, 3, 30), True),
+        ("Monday 15:59 IST, the last minute", at(2026, 11, 30, 10, 29), True),
+        ("Monday 16:00 IST, closed", at(2026, 11, 30, 10, 30), False),
+        ("Monday 08:59 IST, not yet", at(2026, 11, 30, 3, 29), False),
+        ("Monday 02:00 IST, overnight", at(2026, 11, 29, 20, 30), False),
+        ("Saturday midday", at(2026, 11, 28, 6, 0), False),
+        ("Sunday midday", at(2026, 11, 29, 6, 0), False),
+        ("Friday 15:00 IST", at(2026, 12, 4, 9, 30), True),
+    ]
+    original = markets._now
+    try:
+        for label, when, expected in cases:
+            markets._now = lambda w=when: w
+            check_eq(f"{label}: open={expected}", markets.nse_open(when), expected)
+            check_eq(f"{label}: interval", markets.FETCHER.MIN_INTERVAL_SECONDS,
+                     markets.MIN_INTERVAL_SECONDS if expected else markets.OFF_HOURS_INTERVAL_SECONDS)
+    finally:
+        markets._now = original
+
+    # What it saves: requests a day to a source whose terms bar automated access.
+    ticks_per_day = 24 * 60 // 15
+    open_ticks = sum(1 for k in range(ticks_per_day)
+                     if markets.nse_open(datetime(2026, 11, 30, 0, 0, tzinfo=timezone.utc) + __import__("datetime").timedelta(minutes=15 * k)))
+    check("a weekday asks Yahoo for about a quarter of the old 96 cycles a day", open_ticks <= 28, str(open_ticks))
+
+
 def scenario_registration():
     print("\n── the framework can find it ─────────────────────────")
 
@@ -375,6 +416,7 @@ asyncio.run(scenario_both_down())
 asyncio.run(scenario_key_not_leaked())
 asyncio.run(scenario_bad_payloads())
 asyncio.run(scenario_cooldown())
+scenario_market_hours()
 scenario_registration()
 
 print()
