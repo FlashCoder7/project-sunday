@@ -5,6 +5,14 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_MESSAGES_LOADED } from "@/lib/constants";
+import ThreadSheet from "./ThreadSheet";
+import {
+  defaultThread,
+  isThread,
+  partition,
+  threadErrorMessage,
+  type Thread,
+} from "./threads";
 
 type Message = {
   id: string;
@@ -12,6 +20,7 @@ type Message = {
   content: string;
   model_used: string | null;
   created_at: string;
+  thread_id?: string | null;
 };
 
 function isMessage(x: unknown): x is Message {
@@ -22,6 +31,7 @@ function isMessage(x: unknown): x is Message {
     (o.role === "user" || o.role === "assistant") &&
     typeof o.content === "string" &&
     (o.model_used === null || typeof o.model_used === "string") &&
+    (o.thread_id === undefined || o.thread_id === null || typeof o.thread_id === "string") &&
     typeof o.created_at === "string"
   );
 }
@@ -165,6 +175,13 @@ export default function ChatPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [workerOffline, setWorkerOffline] = useState(false);
   const [connStatus, setConnStatus] = useState<"connected" | "reconnecting" | "error">("reconnecting");
+  const [threads, setThreads] = useState<Thread[]>([]);
+  // Which thread the user picked. The open one is derived below rather than
+  // stored, so archiving or deleting the open thread falls back by itself.
+  const [pickedThreadId, setPickedThreadId] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetBusy, setSheetBusy] = useState(false);
+  const [sheetError, setSheetError] = useState<string | null>(null);
   // The polling fallback below runs inside an interval created once, so it
   // cannot read `connStatus` — it would close over "reconnecting" forever and
   // poll for the life of the page. The ref is what the interval actually reads.
@@ -199,10 +216,46 @@ export default function ChatPage() {
       if (user?.email) setUserName(user.email.split("@")[0]);
     })();
   }, [supabase]);
+
+  // The thread list, read once on mount. The 3-active cap lives in the
+  // database, not here: this only shows what the database returns, and the
+  // writes below keep this list in step without refetching.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data, error: loadErr } = await supabase
+        .from("threads")
+        .select("id,title,status,pinned,is_general,last_active_at")
+        // Soft-deleted threads stay in the table and must not show up here.
+        .is("deleted_at", null)
+        .order("last_active_at", { ascending: false });
+      if (cancelled) return;
+      if (loadErr) {
+        setSheetError(threadErrorMessage(loadErr.message));
+        return;
+      }
+      setThreads((data ?? []).filter(isThread));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase]);
+
+  // Derived, not stored: a mutation that changes the list also changes which
+  // thread is open, and that should not be a second write.
+  const activeThreads = partition(threads).active;
+  const activeThreadId =
+    pickedThreadId && activeThreads.some((t) => t.id === pickedThreadId)
+      ? pickedThreadId
+      : (defaultThread(activeThreads)?.id ?? null);
+
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const threadId = activeThreadId;
+
   useEffect(() => {
+    if (!threadId) return;
     let cancelled = false;
     const seen = new Set<string>();
 
@@ -248,6 +301,7 @@ export default function ChatPage() {
         // Without this, soft-deleted messages come straight back — which is why
         // Settings → Clear history looked like it did nothing at all.
         .eq("is_deleted", false)
+        .eq("thread_id", threadId)
         // Descending, so the limit takes the NEWEST hundred. Ascending + limit
         // returns the OLDEST hundred, which is why the chat was showing June's
         // briefings and nothing since. mergeMessages sorts, so order in is free.
@@ -298,6 +352,9 @@ export default function ChatPage() {
           { event: "INSERT", schema: "public", table: "messages" },
           (payload) => {
             const row = payload.new;
+            // The channel is per user, not per thread, so a reply in another
+            // thread would otherwise land in this conversation.
+            if (row?.thread_id && row.thread_id !== threadId) return;
             if (!isMessage(row)) return;
             appendMessage(row);
             if (row.role === "assistant") clearOfflineTimer();
@@ -348,7 +405,7 @@ export default function ChatPage() {
       authListener.subscription.unsubscribe();
       if (channelRef.current) supabase.removeChannel(channelRef.current);
     };
-  }, [supabase]);
+  }, [supabase, threadId]);
 
   // Keyed on the last message's id, not on the array. Scrolling belongs to "a
   // new message arrived", not to "state was set" — otherwise loading older
@@ -376,9 +433,10 @@ export default function ChatPage() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
+      if (!activeThreadId) throw new Error("No thread is open");
       const { data, error: insertErr } = await supabase
         .from("messages")
-        .insert({ role: "user", content: text, model_used: "user", user_id: user.id })
+        .insert({ role: "user", content: text, model_used: "user", user_id: user.id, thread_id: activeThreadId })
         .select()
         .single();
 
@@ -401,6 +459,144 @@ export default function ChatPage() {
     }
   };
 
+  const activeThread = threads.find((t) => t.id === activeThreadId) ?? null;
+
+  // New thread. The cap is in the database: with 3 active, open_thread refuses
+  // and names the thread it would archive in `details`. Confirming is a second
+  // call with that id — a stale tab that confirmed a different thread is
+  // refused rather than archiving something the user never saw.
+  const createThread = async (confirmArchiveId?: string | null) => {
+    setSheetBusy(true);
+    setSheetError(null);
+    const { data, error: rpcErr } = await supabase.rpc("open_thread", {
+      p_title: "New thread",
+      p_confirm_archive_id: confirmArchiveId ?? null,
+    });
+    setSheetBusy(false);
+
+    if (rpcErr) {
+      if (rpcErr.message?.includes("archive_confirmation_required")) {
+        const victim = threads.find((t) => t.id === rpcErr.details);
+        const archive = window.confirm(
+          `Archive “${victim?.title ?? "the oldest thread"}”?\n\nOnly 3 threads can be active at once. You can reopen it from this sheet later.`
+        );
+        if (archive) await createThread(rpcErr.details);
+        return;
+      }
+      setSheetError(threadErrorMessage(rpcErr.message ?? "Could not create a thread."));
+      return;
+    }
+
+    const created: unknown = data;
+    if (!isThread(created)) {
+      setSheetError("The thread was created, but the reply could not be read. Reopen this sheet.");
+      return;
+    }
+    // open_thread returns the new row, so the list stays right without a
+    // refetch — and the thread it archived, if any, is the one just confirmed.
+    setThreads((prev) => [
+      created,
+      ...prev.map((x) => (x.id === confirmArchiveId ? ({ ...x, status: "archived" } as Thread) : x)),
+    ]);
+    setPickedThreadId(created.id);
+    setMessages([]);
+    setSheetOpen(false);
+  };
+
+  const selectThread = (id: string) => {
+    if (id !== activeThreadId) setMessages([]);
+    setPickedThreadId(id);
+    setSheetError(null);
+    setSheetOpen(false);
+  };
+
+  const renameThread = async (id: string, title: string) => {
+    const { error: updErr } = await supabase.from("threads").update({ title }).eq("id", id);
+    if (updErr) {
+      setSheetError(threadErrorMessage(updErr.message));
+      return;
+    }
+    setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, title } : t)));
+  };
+
+  const togglePin = async (t: Thread) => {
+    const { error: updErr } = await supabase
+      .from("threads")
+      .update({ pinned: !t.pinned })
+      .eq("id", t.id);
+    if (updErr) {
+      setSheetError(threadErrorMessage(updErr.message));
+      return;
+    }
+    setThreads((prev) => prev.map((x) => (x.id === t.id ? { ...x, pinned: !x.pinned } : x)));
+  };
+
+  const archiveThread = async (t: Thread) => {
+    if (!window.confirm(`Archive “${t.title}”?\n\nYou can reopen it from this sheet later.`)) return;
+    const { error: updErr } = await supabase
+      .from("threads")
+      .update({ status: "archived" })
+      .eq("id", t.id);
+    if (updErr) {
+      setSheetError(threadErrorMessage(updErr.message));
+      return;
+    }
+    // The open thread is derived, so archiving it falls back to the newest
+    // active one by itself; only the messages need clearing.
+    if (activeThreadId === t.id) setMessages([]);
+    setThreads((prev) =>
+      prev.map((x) => (x.id === t.id ? ({ ...x, status: "archived" } as Thread) : x))
+    );
+  };
+
+  const reopenThread = async (t: Thread, confirmArchiveId?: string | null) => {
+    setSheetError(null);
+    const { error: rpcErr } = await supabase.rpc("reopen_thread", {
+      p_id: t.id,
+      p_confirm_archive_id: confirmArchiveId ?? null,
+    });
+    if (rpcErr) {
+      if (rpcErr.message?.includes("archive_confirmation_required")) {
+        const victim = threads.find((x) => x.id === rpcErr.details);
+        const archive = window.confirm(
+          `Archive “${victim?.title ?? "the oldest thread"}” to reopen “${t.title}”?`
+        );
+        if (archive) await reopenThread(t, rpcErr.details);
+        return;
+      }
+      setSheetError(threadErrorMessage(rpcErr.message ?? "Could not reopen that thread."));
+      return;
+    }
+    setThreads((prev) =>
+      prev.map((x) => {
+        if (x.id === confirmArchiveId) return { ...x, status: "archived" } as Thread;
+        if (x.id === t.id) return { ...x, status: "active" } as Thread;
+        return x;
+      })
+    );
+    setPickedThreadId(t.id);
+    setMessages([]);
+    setSheetOpen(false);
+  };
+
+  const deleteThread = async (t: Thread) => {
+    if (!window.confirm(`Delete “${t.title}”?\n\nIts messages are kept; the thread leaves this list.`)) return;
+    // Soft delete only. CLAUDE.md forbids hard deletes of threads or messages.
+    const { error: updErr } = await supabase
+      .from("threads")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", t.id);
+    if (updErr) {
+      setSheetError(threadErrorMessage(updErr.message));
+      return;
+    }
+    if (activeThreadId === t.id) {
+      setMessages([]);
+      setPickedThreadId(null);
+    }
+    setThreads((prev) => prev.filter((x) => x.id !== t.id));
+  };
+
   return (
     <div style={{
       display: "flex",
@@ -408,13 +604,61 @@ export default function ChatPage() {
       height: "calc(100dvh - var(--nav-top-h))",
       paddingBottom: "calc(var(--nav-bottom-h) + var(--safe-area-bottom))",
     }}>
-      {/* Header with status */}
+      {sheetOpen && (
+        <ThreadSheet
+          threads={threads}
+          activeId={activeThreadId}
+          error={sheetError}
+          busy={sheetBusy}
+          onClose={() => { setSheetOpen(false); setSheetError(null); }}
+          onSelect={selectThread}
+          onNew={() => { void createThread(); }}
+          onRename={(id, title) => { void renameThread(id, title); }}
+          onTogglePin={(t) => { void togglePin(t); }}
+          onArchive={(t) => { void archiveThread(t); }}
+          onDelete={(t) => { void deleteThread(t); }}
+          onReopen={(t) => { void reopenThread(t); }}
+        />
+      )}
+      {/* Header: the open thread (tap = thread sheet), clear, connection */}
       <div style={{
         display: "flex",
-        justifyContent: "space-between",
         alignItems: "center",
+        gap: "var(--space-2)",
         padding: "var(--space-2) var(--space-4)",
       }}>
+        <button
+          onClick={() => { setSheetError(null); setSheetOpen(true); }}
+          aria-haspopup="dialog"
+          aria-label={`Threads — ${activeThread?.title ?? "none open"}`}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            background: "transparent",
+            border: "none",
+            padding: "var(--space-1) 0",
+            color: "var(--color-text)",
+            textAlign: "left",
+          }}
+        >
+          <span style={{
+            fontSize: "var(--text-md)",
+            fontWeight: 500,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}>
+            {activeThread?.title ?? "Threads"}
+          </span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+            style={{ flexShrink: 0, color: "var(--color-text-faint)" }}>
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
         <button
           onClick={async () => {
             console.log("[clear chat] clicked, userId:", userId);
@@ -422,7 +666,8 @@ export default function ChatPage() {
               console.log("[clear chat] userId not ready, aborting");
               return;
             }
-            const confirmed = window.confirm("Clear all chat history?");
+            if (!activeThreadId) return;
+            const confirmed = window.confirm("Clear this thread's messages?");
             if (!confirmed) return;
             // Soft delete. This was a hard DELETE, and it took the user's
             // whole history with it — plus every agent_turns row, because
@@ -432,7 +677,8 @@ export default function ChatPage() {
             await supabase
               .from("messages")
               .update({ is_deleted: true })
-              .eq("user_id", userId);
+              .eq("user_id", userId)
+              .eq("thread_id", activeThreadId);
             setMessages([]);
             console.log("[clear chat] done");
           }}
@@ -548,6 +794,7 @@ export default function ChatPage() {
       }}>
         <textarea
           ref={textareaRef}
+          disabled={!activeThreadId}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -557,7 +804,7 @@ export default function ChatPage() {
               send();
             }
           }}
-          placeholder="Message Sunday…"
+          placeholder={activeThreadId ? "Message Sunday…" : "Start a thread first…"}
           rows={1}
           style={{
             flex: 1,
