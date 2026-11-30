@@ -46,6 +46,31 @@ MAX_ITEMS_PER_BOX = 25
 UNFILTERED_FALLBACK = 5
 
 TIMEOUT_SECONDS = 12.0
+
+#: A feed larger than this is refused. Real feeds here are well under 1 MB.
+#: shortcut: the body is read before it is measured, so a hostile server could
+#: still send a lot inside the 12 s timeout; stream and count if one ever does.
+MAX_FEED_BYTES = 3_000_000
+
+#: Python's XML parser expands nested entities without limit ("billion laughs"):
+#: a 500-byte feed became a 1,000,000-character title in 0.02 s. An RSS or Atom
+#: feed never needs to define an entity, so one that does is refused outright.
+_ENTITY_DECL = re.compile(r"<!ENTITY", re.I)
+
+#: Publisher names for the tile. The fetcher's own SOURCE names the box (and keys
+#: the cooldown); each headline must name the publisher it actually came from, or
+#: a Business Standard story would be labelled "Economic Times".
+_PUBLISHERS = {
+    "timesofoman.com": "Times of Oman",
+    "federalregister.gov": "Federal Register",
+    "economictimes.indiatimes.com": "Economic Times",
+    "business-standard.com": "Business Standard",
+    "zerodha.com": "Zerodha Z-Connect",
+    "abc.net.au": "ABC News",
+    "smh.com.au": "Sydney Morning Herald",
+    "arabianbusiness.com": "Arabian Business",
+    "straitstimes.com": "The Straits Times",
+}
 #: Arabian Business answers 403 to a bare bot string and 200 to this one; the
 #: other seven feeds accept both. Checked live on 30/11.
 _USER_AGENT = "Mozilla/5.0 (compatible; ProjectSunday/1.0)"
@@ -59,18 +84,21 @@ _TAG_PREFIX = re.compile(r"<(/?)([A-Za-z_][\w.-]*):([A-Za-z_][\w.-]*)")
 _ATTR_PREFIX = re.compile(r'(\s)([A-Za-z_][\w.-]*):([A-Za-z_][\w.-]*)(=")')
 
 #: Deterministic policy filter. Whole words only: "taxi" must not match "tax".
+#: Left out on purpose after a live run on 30/11: bare "business" (a business
+#: publisher's own name matched), "bill" (Bill Gates), "law" and "rule" (law
+#: enforcement, Rule Britannia). "laws" and "rules" stay, as does "rule change".
 KEYWORDS = (
     "tax", "taxes", "taxation", "gst", "vat", "levy", "tariff", "tariffs",
     "visa", "visas", "residency", "resident", "immigration", "migrant",
     "migrants", "expat", "expatriate",
     "labour", "labor", "employment", "wage", "wages", "workforce", "quota",
     "trade", "export", "exports", "import", "imports", "customs", "investment",
-    "business", "startup", "entrepreneur", "licence", "license", "permit",
-    "regulation", "regulations", "regulator", "policy", "policies", "law",
-    "laws", "bill", "parliament", "cabinet", "ministry", "minister", "budget",
+    "startup", "entrepreneur", "licence", "license", "permit",
+    "regulation", "regulations", "regulator", "policy", "policies",
+    "laws", "parliament", "cabinet", "ministry", "minister", "budget",
     "subsidy", "subsidies", "incentive", "incentives", "fee", "fees",
     "privatisation", "privatization", "free zone", "central bank",
-    "interest rate", "inflation", "rule", "rules", "rule change",
+    "interest rate", "inflation", "rules", "rule change",
 )
 
 _KEYWORD_RE = re.compile(r"\b(?:" + "|".join(re.escape(k) for k in KEYWORDS) + r")\b", re.I)
@@ -117,6 +145,8 @@ def _link_of(el: ET.Element) -> str:
 
 def _entries(xml_text: str) -> list[dict]:
     """RSS <item> and Atom <entry>, as plain dicts. A broken feed raises."""
+    if _ENTITY_DECL.search(xml_text):
+        raise ValueError("feed defines entities; refusing to parse it")
     try:
         root = ET.fromstring(_plain(xml_text))
     except ET.ParseError as e:
@@ -153,6 +183,8 @@ async def _get(url: str, *, client: httpx.AsyncClient | None = None) -> str:
         ) as hc:
             res = await hc.get(url)
     res.raise_for_status()
+    if len(res.content) > MAX_FEED_BYTES:
+        raise ValueError(f"feed is {len(res.content):,} bytes (limit {MAX_FEED_BYTES:,})")
     return res.text
 
 
@@ -194,7 +226,7 @@ class _PolicyFetcher:
             reason = "; ".join(problems) or "no items in any feed"
             raise RuntimeError(f"{self.SOURCE}: {reason}"[:400])
 
-        items = [_item(self.SOURCE, url, entry, fell_back) for url, entry in matched]
+        items = [_item(_publisher(url), url, entry, fell_back) for url, entry in matched]
         print(f"[board] {self.slug}: {len(items)} item(s) from {len(self.feeds) - len(problems)} feed(s)")
         return items[:MAX_ITEMS_PER_BOX]
 
@@ -211,6 +243,14 @@ def _item(source: str, feed: str, entry: dict, unfiltered: bool) -> Item:
         published_at=entry["date"],
         payload=payload,
     )
+
+
+def _publisher(url: str) -> str:
+    host = _host(url)
+    for domain, name in _PUBLISHERS.items():
+        if host == domain or host.endswith("." + domain):
+            return name
+    return host
 
 
 def _host(url: str) -> str:

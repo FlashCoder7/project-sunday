@@ -27,6 +27,11 @@ BOX = {"id": "box-1", "slug": "fx", "enabled": True, "sort_order": 10}
 failures = []
 
 
+def direct(items):
+    """The rows the provider actually sent, without the derived crosses."""
+    return [i for i in items if not i.payload.get("derived")]
+
+
 def check(label, cond, detail=""):
     if cond:
         print(f"  ok  {label}")
@@ -139,9 +144,11 @@ async def scenario_frankfurter():
 
     payload = fixture("fx_frankfurter.json")
     client = _StubClient({fx.PRIMARY_URL: _StubResponse(payload)})
-    items = await fx._fetch(client=client)
+    everything = await fx._fetch(client=client)
+    items = direct(everything)
+    crosses = [i for i in everything if i.payload.get("derived")]
 
-    check_eq("one row per quote", len(items), 5)
+    check_eq("one direct row per quote", len(items), 5)
     check_eq("the owner's five quotes", sorted(i.payload["quote"] for i in items),
              ["AED", "AUD", "INR", "OMR", "SGD"])
     check_eq("only the primary was asked", client.asked, [fx.PRIMARY_URL])
@@ -155,8 +162,25 @@ async def scenario_frankfurter():
     check_eq("attribution is a url", by_quote["OMR"].url, fx.PRIMARY_SITE)
     check("every row is the box's source", all(i.source == "FX" for i in items))
 
-    rows = clean(items)
-    check_eq("the database gets five rows", len(rows), 5)
+    # The rates BETWEEN the owner's currencies, derived through USD.
+    check_eq("ten crosses among five currencies", len(crosses), 10)
+    pairs = {i.external_id: i for i in crosses}
+    rate = {e["quote"]: e["rate"] for e in fixture("fx_frankfurter.json")}
+    ranking = sorted(rate, key=rate.get)          # fewest units per USD first = strongest first
+    expected = sorted(f"{ranking[i]}/{ranking[j]}" for i in range(5) for j in range(i + 1, 5))
+    check_eq("each pair is stated once, stronger currency first", sorted(pairs), expected)
+    check_eq("1 OMR in INR is INR-per-USD over OMR-per-USD", pairs["OMR/INR"].payload["rate"],
+             rate["INR"] / rate["OMR"])
+    check("every cross reads as a number of at least one (never 1 INR = 0.004 OMR)",
+          all(i.payload["rate"] >= 1 for i in crosses))
+    check("crosses are marked as derived, with the provider's date and attribution",
+          all(i.payload["derived"] and i.payload["via"] == "USD"
+              and i.published_at == items[0].published_at and i.url == fx.PRIMARY_SITE for i in crosses))
+    check_eq("a cross reads like a direct rate", pairs["OMR/INR"].title,
+             "1 OMR = " + f"{rate['INR'] / rate['OMR']:.4f}".rstrip("0").rstrip(".") + " INR")
+
+    rows = clean(everything)
+    check_eq("the database gets fifteen rows", len(rows), 15)
     check_eq("dates are normalised for Postgres", rows[0]["published_at"],
              "2026-11-30T00:00:00+00:00")
     check("the stored url is https", all(r["url"].startswith("https://") for r in rows))
@@ -175,7 +199,7 @@ async def scenario_fallback():
         fx.PRIMARY_URL: _StubResponse(status_error="Client error '500 Internal Server Error'"),
         fx.FALLBACK_URL: _StubResponse(payload),
     })
-    items = await fx._fetch(client=client)
+    items = direct(await fx._fetch(client=client))
 
     check_eq("both providers were tried, in order", client.asked, [fx.PRIMARY_URL, fx.FALLBACK_URL])
     check_eq("the fallback fills the box", len(items), 5)
@@ -194,7 +218,7 @@ async def scenario_fallback():
         fx.PRIMARY_URL: _StubResponse([]),
         fx.FALLBACK_URL: _StubResponse(payload),
     })
-    items = await fx._fetch(client=empty)
+    items = direct(await fx._fetch(client=empty))
     check_eq("an empty primary response still falls back", len(items), 5)
 
 
@@ -202,7 +226,7 @@ async def scenario_partial():
     print("\n── a source that drops one quote still fills the rest ─")
 
     payload = [e for e in fixture("fx_frankfurter.json") if e["quote"] != "OMR"]
-    items = await fx._fetch(client=_StubClient({fx.PRIMARY_URL: _StubResponse(payload)}))
+    items = direct(await fx._fetch(client=_StubClient({fx.PRIMARY_URL: _StubResponse(payload)})))
     check_eq("the four it did send are kept", len(items), 4)
     check("the missing quote is simply absent", "OMR" not in {i.payload["quote"] for i in items})
 
