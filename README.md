@@ -1,16 +1,16 @@
 # Project Sunday
 
 A personal AI assistant. Next.js PWA on Vercel for the interface, a Python
-worker on a Mac for the actions, Supabase in between holding all state.
+worker on an always-on Windows laptop (Docker) for the actions, Supabase in between holding all state.
 
 Built to run at zero recurring cost: Gemini's free tier as the primary brain,
 with a cascade down through Groq to local Ollama when the daily budget runs out.
 
-> **Status.** The consent screen is published and the watchdog is armed and
-> proven. The worker is **running, on an old checkout** — `agent_turns` and
-> `brain_directives` are both empty, so neither the agentic loop nor the
-> learning brain has ever executed. It needs a `git pull` and one Google
-> re-authorisation. See [ROADMAP.md](./ROADMAP.md).
+> **Status (2026-11-30).** The worker runs in Docker on the Windows laptop; the
+> agentic loop and the learning brain are live. Chat threads (hard cap of three
+> active), the owner interview and the board's database are in; the thread list
+> screen and the Board page are being built. Read `mac_heartbeat.version` to see
+> which commit is actually running. See [ROADMAP.md](./ROADMAP.md) for the plan.
 
 ---
 
@@ -19,7 +19,7 @@ with a cascade down through Groq to local Ollama when the daily budget runs out.
 ```
 ┌──────────────────┐      ┌──────────────┐      ┌──────────────────┐
 │  Next.js PWA     │─────▶│  Supabase    │◀─────│  Python worker   │
-│  (Vercel)        │      │  (Postgres)  │      │  (local Mac)     │
+│  (Vercel)        │      │  (Postgres)  │      │  (Windows PC)    │
 │                  │      │              │      │                  │
 │  Today · Chat    │      │  messages    │      │  LLM router      │
 │  Tasks · Schedule│      │  action_queue│      │  20 executors    │
@@ -32,9 +32,9 @@ with a cascade down through Groq to local Ollama when the daily budget runs out.
 ```
 
 The two halves never talk directly. The web app writes rows; the worker polls
-for them, acts, and writes rows back. That means the UI stays up when the Mac
-is asleep — and it also means nothing happens while the Mac is asleep, which
-the watchdog exists to tell you about.
+for them, acts, and writes rows back. That means the UI stays up when the worker's
+machine is off or asleep — and it also means nothing happens until it is back,
+which the watchdog exists to tell you about.
 
 ---
 
@@ -128,7 +128,7 @@ apps/
       profile/          Profile editor + the learned-rules panel
       traces/           How each answer was reached, from agent_turns
       tasks/ schedule/ health/ settings/ more/
-  worker/               Python 3.13 asyncio worker — local Mac only
+  worker/               Python 3.13 asyncio worker — Windows laptop (Docker)
     main.py             Entry point, poll loops, action dispatch
     auth_setup.py       The ONLY place the browser OAuth flow may run
     agent_loop.py       think → act → observe; the only writer of agent_turns

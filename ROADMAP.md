@@ -5,7 +5,7 @@ the Antigravity handover, all of which disagreed with each other and with the
 code. If something here is wrong, fix it here rather than starting a new
 document.
 
-Last updated: **2026-09-06**
+Last updated: **2026-11-30** (refreshed with the owner; PS-4)
 
 ---
 
@@ -13,17 +13,40 @@ Last updated: **2026-09-06**
 
 | Component | State | Note |
 |---|---|---|
-| Supabase | Up | Migrations through `20260906100000`. Every one since `travel_alerts` was applied **directly** — the `Supabase Preview` check is `skipped` on merge, so nothing deploys itself. Prod version stamps therefore differ from the repo filenames |
-| `apps/web` | Deployed | Today, **Travel**, Chat, Tasks, Approvals, Schedule, Health, Profile, Traces, Settings. Travel took the Schedule tab; the full week view stays at `/schedule`, linked from Travel |
-| `apps/worker` | **Behind `main`, and dirty** | `mac_heartbeat.version` reports the running sha, so this row is a lookup rather than an inference — which is the whole reason it exists. **Do not write a sha here**; read it. At the last check it said `fc17d67+dirty`, i.e. PR #47 plus uncommitted local edits, so a plain `git pull` may conflict — `git status` first |
-| Google OAuth | **In production** | Re-authorised 2026-09-02 via a Desktop-app client; all services report authorised |
-| LLM router | Built | Flash → Flash-Lite → NVIDIA → Groq → Ollama, budget-gated. IDs verified live 2026-11-17 and overridable from `.env` |
-| Learning brain | Built | `brain_directives`, approve-tier, capped, superseding |
+| Supabase | Up | Project "Project Sunday" (Sydney, Free plan). Migrations through `20261130180000`. Changes go in as a migration file in a merged PR first, then are applied and verified live; **no dashboard edits** (known issue 2). Prod version stamps differ from the repo filenames |
+| `apps/web` | Deployed | Vercel project `project-sunday`, now building from `FlashCoder7/project-sunday` (reconnected 2026-11-30); domain `project-sunday.vercel.app`. Today, Travel, Chat, Tasks, Approvals, Schedule, Health, Profile, Traces, Settings. **Thread list (PS-8) and the Board page (PS-23) are not built yet** |
+| `apps/worker` | **Running on the Windows laptop** | Docker, `D:\dev\project-sunday`, container `sunday-worker`, `restart: unless-stopped`; heartbeat host `LAPTOP-9VI2K13A`. The Mac `launchd` job is a **stopped fallback: never run both** (messages and approvals would be handled twice). **Do not write a sha here**; read `mac_heartbeat.version` and compare it with `main` before assuming a merged change is live. Deploy: see [docs/windows-runbook.md](./docs/windows-runbook.md) |
+| Local model | Running | Ollama, native on the Windows laptop (RTX 4070, 8 GB): `llama3.2`, `qwen3.5:4b`, `qwen3.5:9b` |
+| Phone | In use | Galaxy Z Flip 8, PWA installed (main screen; the cover screen is out of scope). ntfy app not installed: not needed for now (owner, 2026-11-30) |
+| Google OAuth | **In production** | Re-authorised 2026-09-02 via a Desktop-app client; background code never opens a browser (`ReauthRequired`) |
+| LLM router | Built | Flash → Flash-Lite → NVIDIA → Groq → Ollama, budget-gated, IDs verified 2026-11-17. **Real usage is small:** 4, 2, 2, 3 and 7 requests a day over 26–30 Nov, against the ~250 cap |
+| Learning brain | Built | `brain_directives`, approve-tier, capped, superseding; facts to `update_profile`, rules to `brain_learn` |
 | Watchdog | **Armed & proven** | Topic set; ntfy returned 200 on a live alert |
-| **Agentic loop** | Built | `agent_loop.py`, 5 rounds max, budget-gated per round |
-| `agent_turns` | Written | thought / tool_call / tool_result / final / loop_break |
-| Agent trace UI | Built | `/traces` — run list, steps in order, termination reason |
-| **Travel** | **Working** | 2026-09-05, Rosebery → Moore Park by 7 PM: leave 6:16, arrive 6:52 — eight minutes of slack, not two hours. Bus 358 → Light Rail L2, so cross-mode planning is real. `nearby_services` holds **93 services across 35 stops** including T8 at Green Square. Park-and-ride still unproven end to end. Ambiguous names are now offered as tappable choices with map pins; a web search rewrites the query for venue names, never the coordinate |
+| **Agentic loop** | Built | `agent_loop.py`, 5 rounds max, budget-gated per round; history is per thread (PS-7) |
+| **Threads** | Schema, worker and summary merged; **UI pending** | PS-6: `threads`, hard cap of **3 active** enforced in the database, `open_thread` / `reopen_thread` / `search_threads`, one "General" thread holding all prior messages. PS-7 thread-scoped history, PS-10 rolling summary (no extra model call), PS-33 approvals answer in their own thread. Design: [docs/design/threads.md](./docs/design/threads.md) |
+| **Owner interview** | Merged (PS-12) | Say "interview me": 17 questions in 6 groups, **no model call**, one approval card per group; nothing is saved until approved. Design: [docs/design/assistant.md](./docs/design/assistant.md) |
+| **Board** | Schema live; **no data yet** | PS-15: ten boxes seeded (FX, Watchlist, six countries' policies, Tech, Space), read-only to the web. Fetchers (PS-16 to PS-21), the batched summary (PS-22) and the page (PS-23) are next. Design: [docs/design/board.md](./docs/design/board.md) |
+| **Travel** | **Working** | 2026-09-05, Rosebery → Moore Park by 7 PM: leave 6:16, arrive 6:52. Cross-mode planning is real; `nearby_services` holds 93 services across 35 stops. The Artarmon / EFA fix is on `main` (PS-32). Park-and-ride is still unproven end to end |
+
+---
+
+## Priorities (owner, 2026-11-30)
+
+The test the owner set: **Sunday should take work off the owner's plate and make things easier.** Travel, the news feed and chat are the three that matter most. Nothing here is pushed to the owner; the board is something he opens when he likes.
+
+Order of work, as decided:
+
+1. **Research and planning: done.** [docs/design/](./docs/design/) holds the notes and `tickets.md` (PS-3 to PS-33).
+2. **Chat threads** (PS-6 to PS-11, PS-33). Schema, worker, summary and approvals merged; the thread list UI (PS-8) is being built, then archive search (PS-9) and the "start a new thread?" suggestion (PS-11).
+3. **The assistant knows the owner** (PS-12 to PS-14). The interview is merged; its approval card (PS-13) and the planning-context audit (PS-14) follow. **PS-14's scope shrinks**: the morning briefing is switched off for now (below), so the audit covers planning context only.
+4. **The news feed, as a live board of boxes** (PS-15 to PS-23): fetched on a schedule with no model, one batched summary per refresh, fetched text never an instruction. Sources are in [docs/design/research.md](./docs/design/research.md); Indian prices use the free, unofficial Yahoo `.NS` endpoint (a terms-of-service grey area, falling back to "price unavailable"). Policy tiles are media and broker headlines, not government statements; UAE has no working feed yet.
+5. **A UI track** (owner's list): chat page enhancement, overall UI cleanup, simplification, experience improvement, iconization. Not ticketed yet beyond the command palette and inline cards (PS-24, PS-25); the tickets are written once the thread list (PS-8) shows what the new chat page looks like.
+6. **Travel enhancements**, "a little later". Park-and-ride is not a priority now.
+7. **The team** (owner as admin, up to 5 members, access by project; [docs/design/team.md](./docs/design/team.md), PS-26 to PS-31). Last, but threads and the board already carry `user_id` and a nullable `project_id`, so nothing is rebuilt.
+
+**Later** (kept on the plan, no date): Android app (Capacitor around the PWA); local hosting over Tailscale once the laptop has run reliably for a week or two; voice input; streaming replies; proving park-and-ride; a health and meals tool; phone GPS as a live origin (the owner said "maybe"); ntfy on the phone (the owner arranges it if it is needed).
+
+**Switched off for now** (owner, 2026-11-30): the `morning_briefing` and `meal_checkin` jobs, neither of which was ever seen to fire. `meal_checkin` also leaves a `meal_checkin_retry` row with no handler. Switching them off is a one-line migration, the same way `news_fetch` was retired in Phase 3, and is still to do. They come back once the interview has taught Sunday the owner's routines.
 
 ---
 
@@ -96,8 +119,11 @@ added. Per-minute guard at 40 requests, plus its own ledger tier.
       application*, and `run_local_server` needs a **Desktop app** client. A new
       Desktop client fixed it and the worker now reports all services
       authorised.
-- [ ] Set `NTFY_TOPIC` in `apps/worker/.env`, and start Ollama
-- [ ] Watch one full scheduler cycle
+- [x] Start Ollama: running natively on the Windows laptop.
+- [ ] Set `NTFY_TOPIC` in `apps/worker/.env`: not needed for now (owner, 2026-11-30);
+      the owner arranges it if it is required.
+- [ ] Watch one full scheduler cycle: superseded. The briefing and meal jobs are being
+      switched off (see Priorities), and the heartbeat is the live health signal.
 - [x] **The worker reports its commit.** Four fixes were merged, the answers in
       chat did not change, and the obvious reading — that the fixes were wrong —
       was wrong: the worker was running older code and nothing could say so. It
@@ -192,12 +218,19 @@ so the scheduler logs "no handler for job" whenever it matches. Left alone
 rather than silently disabled — the row is a symptom, and `meal_checkin` is
 staying, so the fix is a decision about what that retry should do.
 
+**Decided 2026-11-30:** `meal_checkin` and `morning_briefing` are switched off for
+now, which also retires the orphaned retry row. They return when the interview has
+taught Sunday the owner's routines.
+
 ---
 
 ## Phase 4 — Travel · *built, unproven*
 
 *"Suggest better routes than Maps alone, using public transport to travel faster
 and cut waiting."* Four sub-phases; all code has landed on `main`.
+
+> **Owner, 2026-11-30:** travel stays important and gets enhanced, but later than
+> the thread, board and UI work. Park-and-ride is not a priority.
 
 **4a — TfNSW.** `trip_plan` and `transit_departures` against the Transport for
 NSW Open Data trip planner. Real-time where the feed has it:
@@ -606,49 +639,53 @@ silently, because an empty list also looks like "no station nearby".
 Winding up here rather than pretending. Each of these was considered and left,
 and the reason matters more than the list.
 
-- **Park-and-ride is unproven.** It has never produced a single option. The
-  `type_sf=coord` bug that caused that is fixed, but nothing has confirmed the
-  fix against the live API, because no environment that could run the code had a
-  TfNSW key. **This is the one item most likely to be quietly broken.** To
-  settle it: ask for a trip somewhere with parking, with the car available, and
-  see whether a `park_ride` strategy appears.
-- **Health and meals have no tool.** The Health page writes rows; the agent
-  cannot. `meal_checkin` used to offer "let me log it for you" and now points at
-  the page instead, which is honest but not the same as being able to.
-- ~~**No container.**~~ The worker now runs in Docker on the Windows laptop,
-  which stays on; the Mac's `launchd` job is the fallback. Docker was originally
-  set aside as more moving parts than one machine needs, and that reasoning was
-  right until the machine that was always on stopped being the Mac. See
+- **Park-and-ride is unproven, and not a priority now** (owner, 2026-11-30). It has
+  never produced a single option. The `type_sf=coord` bug that caused that is fixed,
+  but nothing has confirmed the fix against the live API. To settle it: ask for a trip
+  somewhere with parking, with the car available, and see whether a `park_ride`
+  strategy appears. Travel enhancements as a whole wait until after the UI track.
+- **Health and meals have no tool.** The Health page writes rows; the agent cannot.
+  Later. (`meal_checkin` is switched off; see Priorities.)
+- ~~**No container.**~~ The worker now runs in Docker on the Windows laptop, which
+  stays on; the Mac's `launchd` job is the fallback. See
   [docs/windows-runbook.md](./docs/windows-runbook.md).
-- **Two security items were deprioritised, twice, explicitly.** The Google OAuth
-  client whose secret was pasted into a chat is still live, and the Supabase
-  **service-role key** — which bypasses RLS entirely — appeared in a screenshot
-  and has not been rotated. Recorded here because a decision to accept a risk
-  should be written down, not because it is being reopened.
-- **The ntfy topic is public.** Anyone who knows `sunday-…` can read every push.
-  This is why the travel learning loop asks in-app rather than by notification.
-- Streaming responses — complex to reconcile with intermediate loop steps
-- Voice input
-- Multi-user context isolation (Sprint 5, and see Phase 3 above)
-- Per-user ntfy channels — `poll_reminders` currently uses one global topic
-- Phone GPS as a live origin — the API and table exist and work; nothing
-  automatically posts a location yet, so "start from where I am now" needs a
-  Shortcut or Tasker job at the phone end
+- **Two security items are deferred, with no deadline** (owner, 2026-11-30). The Google
+  OAuth client whose secret was pasted into a chat is still live, and the Supabase
+  **service-role key**, which bypasses RLS entirely, appeared in a screenshot and has
+  not been rotated. Recorded here because a decision to accept a risk should be
+  written down. The team phase widens who could be affected, so the question is
+  asked again when that phase is scheduled, not before.
+- **The ntfy topic is public.** Anyone who knows `sunday-…` can read every push. This is
+  why the travel learning loop asks in-app rather than by notification. Per-user,
+  unguessable topics are PS-29 in the team phase.
+- **Multi-user context isolation** is no longer just deferred: it is designed
+  ([docs/design/team.md](./docs/design/team.md)) and scheduled last. The one rule that
+  carries the whole design: a member's prompt is built in worker code without the
+  owner's profile or rules, because the worker's service-role key bypasses RLS.
+- **Phone GPS as a live origin**: the API and table exist and work; nothing posts a
+  location automatically. Maybe; needs a Shortcut or Tasker job on the phone.
+- **Later, no date:** streaming responses (awkward with intermediate loop steps), voice
+  input, the Android app, Tailscale hosting. See Priorities.
 
 ---
 
-## What to do first, next time
+## What to do next
 
-1. **Pull the worker.** It reports `fc17d67+dirty`; `main` is far ahead. Every
-   travel fix below is inert until it catches up, and `+dirty` means there are
-   uncommitted edits in the checkout — run `git status` before pulling rather
-   than discovering the conflict mid-merge. `mac_heartbeat.version` is the
-   check afterwards, and it updates on the next heartbeat.
-2. **Prove park-and-ride**, per the note above.
-3. **Watch `travel_learn` for a week.** It needs a destination planned on three
-   different days before it asks anything, and there is one plan row in the
-   table today, so it will be silent for a while. Silence is expected; an
-   *unwanted* suggestion is the bug worth reporting.
+1. **Merge, then deploy.** After any merge that touches `apps/worker`, rebuild the
+   worker on the laptop and confirm `mac_heartbeat.version` equals `main`'s short sha.
+   After any merge with a migration, apply it **before** the rebuild: a worker that
+   expects a table the database does not have fails on every chat message.
+2. **Freebuff builds the visible parts**: the thread list (PS-8), then the Board page
+   (PS-23), then the fetcher framework and the data sources (PS-16 onward).
+3. **Claude finishes the assistant side**: PS-13's contract, PS-14 (planning context),
+   then PS-22 once a fetcher exists.
+4. **Switch off `morning_briefing` and `meal_checkin`** (a small migration), then write
+   the UI-track tickets once the new chat page exists.
+5. **Watch `travel_learn`** for a week. It needs a destination planned on three
+   different days before it asks anything, so silence is expected; an *unwanted*
+   suggestion is the bug worth reporting.
+6. **Prove the interview on the phone**: say "interview me", answer one group, approve
+   the card, and check the profile and brain pages show what was learned.
 
 ---
 
@@ -662,7 +699,7 @@ and the reason matters more than the list.
    migration closed the drift for anyone rebuilding from scratch. Prefer
    migrations over dashboard edits — this one cost an afternoon of uncertainty.
 3. **Global ntfy topic.** `poll_reminders` pushes to one topic for all users.
-4. **Traces are still destroyable.** `agent_turns.message_id` is
+4. ~~**Traces are still destroyable.**~~ **Fixed.** The migration `20260903180000_agent_turns_keep_traces.sql` had already been applied: checked 2026-11-30, `agent_turns_message_id_fkey` is `ON DELETE SET NULL`. The original note follows. `agent_turns.message_id` is
    `ON DELETE CASCADE` and `cold_storage_archive` hard-deletes, so clearing the
    chat wipes the telemetry with it — which already happened once, taking every
    trace from before 2026-09-02. `ON DELETE SET NULL` is a one-line migration
@@ -695,3 +732,11 @@ and the reason matters more than the list.
    2026-06-06 but `mac_heartbeat.last_seen` reads 2026-07-01 — the worker ran
    for three and a half weeks after the code went quiet. Worth remembering when
    reasoning about what "still worked" at the end.
+
+8. **The summariser read the oldest messages, not the newest.** `_fetch_transcript`
+   ordered by `created_at` ascending with `limit(20)`, so fact and rule extraction
+   ran on the owner's first 20 messages (17–24 Nov) while the newest was 30 Nov.
+   Fixed in PS-10 (2026-11-30); expect the next runs to propose from current talk.
+9. **ClickUp's MCP allows 100 calls a day on the current plan.** It was exhausted on
+   2026-11-30 by one day of ticket work, after which agents could not comment on or
+   move tickets. Batch updates; work continues from the PR list when it is spent.
