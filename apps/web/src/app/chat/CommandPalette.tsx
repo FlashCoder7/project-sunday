@@ -110,14 +110,18 @@ export default function Palette({
         icon: "chat" as IconName,
         run: () => onSelectThread(t.id),
       })),
+      // A thread that is both in the list and in the search results would appear
+      // twice; the list row already switches to it.
       ...(q.length >= MIN_QUERY
-        ? hits.map((h) => ({
-            key: `hit:${h.thread_id}`,
-            label: h.title,
-            hint: "in the archive · reopen",
-            icon: "archive" as IconName,
-            run: () => onOpenHit(h),
-          }))
+        ? hits
+            .filter((h) => !threads.some((t) => t.id === h.thread_id))
+            .map((h) => ({
+              key: `hit:${h.thread_id}`,
+              label: h.title,
+              hint: "in the archive · reopen",
+              icon: "archive" as IconName,
+              run: () => onOpenHit(h),
+            }))
         : []),
     ];
     return q ? rank(base, (e) => e.label, q) : base;
