@@ -16,7 +16,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-38 to PS-45 | Convert Today, Approvals, Tasks, Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
-| PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | todo |
+| PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | PR #109 |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | todo |
