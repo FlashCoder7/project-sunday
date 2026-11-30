@@ -1,0 +1,46 @@
+/* PS-13: the interview card on Profile.
+   The page around it is still Tailwind zinc (PS-45 converts it), so anything
+   this card needs beyond .card/.chip/.btn lives here rather than in globals. */
+
+.interview-section {
+  margin-bottom: var(--space-6);
+}
+
+.interview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.interview-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.interview-bar-fill {
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.interview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Reads as a link, taps like a button. */
+.interview-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.interview-link:hover { color: var(--color-text); }

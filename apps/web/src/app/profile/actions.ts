@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
+import { isInterviewState, type InterviewState } from "./interview";
+
 export async function getProfileContent(): Promise<string> {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -16,6 +18,24 @@ export async function getProfileContent(): Promise<string> {
 
   if (error || !data) return "";
   return data.content;
+}
+
+/** Where the owner is in the scripted interview, or null if it was never
+ *  started. The web app may only read this table (PS-12's policy), so the card
+ *  links to chat rather than writing a pause itself. */
+export async function getInterviewState(): Promise<InterviewState | null> {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) return null;
+
+  const { data, error } = await supabase
+    .from("interview_state")
+    .select("status,group_idx,q_idx,updated_at")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+
+  if (error || !data || !isInterviewState(data)) return null;
+  return data;
 }
 
 export type Directive = {
