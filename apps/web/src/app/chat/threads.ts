@@ -14,6 +14,9 @@ export type Thread = {
   pinned: boolean;
   is_general: boolean;
   last_active_at: string;
+  /** The worker's rolling summary; empty until PS-10 has folded anything. It
+   *  is read (never written) here as part of the drift context. */
+  summary: string;
 };
 
 /** Mirrors the cap in the threads_cap trigger. Display only — never enforced here. */
@@ -28,7 +31,8 @@ export function isThread(x: unknown): x is Thread {
     (o.status === "active" || o.status === "archived") &&
     typeof o.pinned === "boolean" &&
     typeof o.is_general === "boolean" &&
-    typeof o.last_active_at === "string"
+    typeof o.last_active_at === "string" &&
+    typeof o.summary === "string"
   );
 }
 

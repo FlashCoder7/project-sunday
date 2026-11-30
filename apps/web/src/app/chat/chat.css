@@ -165,3 +165,15 @@
   color: var(--color-text-muted);
 }
 .thread-note { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--text-sm); }
+
+/* A new-topic suggestion (PS-11): a question above the composer, two exits. */
+.drift {
+  margin: 0 var(--space-4) var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.drift-text { font-size: var(--text-sm); color: var(--color-text); }
+.drift-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.drift-actions .btn { flex: 1; }

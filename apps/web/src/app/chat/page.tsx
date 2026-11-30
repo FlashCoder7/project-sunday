@@ -8,8 +8,10 @@ import { MAX_MESSAGES_LOADED } from "@/lib/constants";
 import Icon, { type IconName } from "../components/Icon";
 import ApprovalCard from "../components/ApprovalCard";
 import { isAction, type Action } from "@/lib/approvals";
+import DriftPrompt from "./DriftPrompt";
 import ThreadSheet from "./ThreadSheet";
 import "./chat.css";
+import { topicDrift } from "./drift";
 import {
   defaultThread,
   isThread,
@@ -123,6 +125,9 @@ export default function ChatPage() {
   const [searchHits, setSearchHits] = useState<ThreadHit[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  // Topic drift (PS-11): a question, not a move. Cleared by either answer, by
+  // sending something on-topic, or by switching thread.
+  const [drift, setDrift] = useState(false);
   const searchSeq = useRef(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The polling fallback below runs inside an interval created once, so it
@@ -168,7 +173,7 @@ export default function ChatPage() {
     void (async () => {
       const { data, error: loadErr } = await supabase
         .from("threads")
-        .select("id,title,status,pinned,is_general,last_active_at")
+        .select("id,title,status,pinned,is_general,last_active_at,summary")
         // Soft-deleted threads stay in the table and must not show up here.
         .is("deleted_at", null)
         .order("last_active_at", { ascending: false });
@@ -492,6 +497,14 @@ export default function ChatPage() {
           );
         });
       }
+      // Topic drift (PS-11): compare with this thread's rolling summary plus the
+      // last three messages it already had. Deterministic; no model call.
+      const context = [
+        threads.find((t) => t.id === activeThreadId)?.summary ?? "",
+        ...messages.slice(-3).map((m) => m.content),
+      ];
+      setDrift(topicDrift(text, context).drifting);
+
       setAwaitingThread(activeThreadId);
       offlineTimerRef.current = setTimeout(() => setWorkerOffline(true), 12000);
     } catch (e) {
@@ -563,12 +576,14 @@ export default function ChatPage() {
     ]);
     setPickedThreadId(created.id);
     setMessages([]);
+    setDrift(false);
     setSheetOpen(false);
   };
 
   const selectThread = (id: string) => {
     if (id !== activeThreadId) setMessages([]);
     setPickedThreadId(id);
+    setDrift(false);
     setSheetError(null);
     setSheetOpen(false);
   };
@@ -639,6 +654,7 @@ export default function ChatPage() {
     );
     setPickedThreadId(t.id);
     setMessages([]);
+    setDrift(false);
     setSheetOpen(false);
   };
 
@@ -816,6 +832,13 @@ export default function ChatPage() {
             ))}
           </div>
         </>
+      )}
+
+      {drift && (
+        <DriftPrompt
+          onDismiss={() => setDrift(false)}
+          onNewThread={() => { setDrift(false); void createThread(); }}
+        />
       )}
 
       {/* Composer: 16px text so phones do not zoom in, a 44px send button */}
