@@ -19,6 +19,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import Icon, { type IconName } from "../components/Icon";
 
 /* ── Shapes ─────────────────────────────────────────────── */
 
@@ -157,12 +158,12 @@ function ClampedText({ text, mono = false }: { text: string; mono?: boolean }) {
 
 /* ── One step ───────────────────────────────────────────── */
 
-const STEP_META: Record<TurnType, { icon: string; label: string }> = {
-  thought: { icon: "💭", label: "Thought" },
-  tool_call: { icon: "🔧", label: "Called" },
-  tool_result: { icon: "📄", label: "Result" },
-  loop_break: { icon: "⏹", label: "Stopped" },
-  final: { icon: "✓", label: "Answer" },
+const STEP_META: Record<TurnType, { icon: IconName; label: string }> = {
+  thought: { icon: "thought", label: "Thought" },
+  tool_call: { icon: "wrench", label: "Called" },
+  tool_result: { icon: "file", label: "Result" },
+  loop_break: { icon: "stop", label: "Stopped" },
+  final: { icon: "check", label: "Answer" },
 };
 
 function StepRow({ step }: { step: TurnRow }) {
@@ -181,8 +182,8 @@ function StepRow({ step }: { step: TurnRow }) {
         borderTop: "1px solid var(--color-border)",
       }}
     >
-      <span style={{ fontSize: "0.875rem", lineHeight: 1.4, flexShrink: 0, width: "1.25rem" }}>
-        {meta.icon}
+      <span style={{ lineHeight: 1.4, flexShrink: 0, width: "1.25rem", color: "var(--color-text-muted)" }}>
+        <Icon name={meta.icon} size={16} />
       </span>
 
       <div style={{ flex: 1, minWidth: 0 }}>
