@@ -39,6 +39,7 @@ import importlib
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any, Protocol
 
 from utils import resolve_user
@@ -47,6 +48,12 @@ JOB_NAME = "board_fetch"
 
 #: A fetch slower than this is treated as a failure rather than a slow success.
 DEFAULT_TIMEOUT_SECONDS = 20.0
+
+#: A source still cooling down is waited for only if the wait is this short
+#: (arXiv asks for 3 s between calls). A longer one, such as a 15-minute price
+#: poll, is skipped for this cycle instead: sleeping would hold the scheduler's
+#: in-flight slot and stall every other box behind it.
+MAX_COOLDOWN_WAIT_SECONDS = 5.0
 
 #: Bound on one box's batch. The tile shows five; the rest are history.
 MAX_ITEMS_PER_BOX = 50
@@ -115,6 +122,25 @@ def _is_https(url: str | None) -> bool:
     return bool(url) and url.lower().startswith("https://") and len(url) <= _MAX_URL
 
 
+def _iso_date(value: Any) -> str | None:
+    """A source's date as UTC ISO 8601, or None. RSS gives RFC 822 ("Mon, 30 Nov
+    2026 05:00:00 GMT"), APIs give ISO. Anything unreadable becomes None: a bad
+    date must lose the date, not the batch (Postgres rejects the whole upsert)."""
+    if not value:
+        return None
+    text = str(value).strip()
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        try:
+            parsed = parsedate_to_datetime(text)
+        except (TypeError, ValueError):
+            return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).isoformat()
+
+
 def _iso_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -155,26 +181,32 @@ def clean(items: list[Any], *, limit: int = MAX_ITEMS_PER_BOX) -> list[dict]:
             "external_id": external_id,
             "title": title,
             "url": url,
-            "published_at": item.published_at,
+            "published_at": _iso_date(item.published_at),
             "payload": payload,
         }
 
     return list(rows.values())[:limit]
 
 
-async def _respect_cooldown(fetcher, *, clock=time.monotonic, sleep=asyncio.sleep) -> None:
-    """Wait out a source's minimum interval. No-op when there is none."""
+async def _respect_cooldown(fetcher, *, clock=time.monotonic, sleep=asyncio.sleep) -> bool:
+    """Wait out a short cooldown; False means "still cooling down, skip this cycle".
+
+    No interval means always True. The clock only moves when a fetch is allowed,
+    so a skipped cycle does not push the next one further away."""
     interval = getattr(fetcher, "MIN_INTERVAL_SECONDS", 0) or 0
     if interval <= 0:
-        return
+        return True
 
     last = _LAST_CALL.get(fetcher.SOURCE)
     if last is not None:
         wait = interval - (clock() - last)
+        if wait > MAX_COOLDOWN_WAIT_SECONDS:
+            return False
         if wait > 0:
             await sleep(wait)
 
     _LAST_CALL[fetcher.SOURCE] = clock()
+    return True
 
 
 async def _record_failure(client, box: dict, message: str) -> dict:
@@ -204,7 +236,10 @@ async def sync_box(
 ) -> dict:
     """Fetch one box and write it. Returns a result dict; never raises."""
     try:
-        await _respect_cooldown(fetcher, clock=clock, sleep=sleep)
+        if not await _respect_cooldown(fetcher, clock=clock, sleep=sleep):
+            # Nothing was fetched, so nothing is written: last_fetched_at must
+            # keep describing the last real fetch.
+            return {"box": box.get("slug"), "ok": True, "count": 0, "skipped": True}
         items = await asyncio.wait_for(fetcher.fetch(), timeout=timeout)
         if not isinstance(items, list):
             raise TypeError(f"fetch() returned {type(items).__name__}, not a list")
@@ -269,16 +304,19 @@ async def run_board_job(client, _gemini_api_key: str | None = None) -> None:
         print("[board] no boxes to fetch")
         return
 
-    ok = failed = skipped = 0
+    ok = failed = skipped = cooling = 0
     for box in boxes:
         fetcher = FETCHERS.get(box.get("slug") or "")
         if fetcher is None:
             skipped += 1
             continue
         result = await sync_box(client, box, fetcher)
-        if result["ok"]:
+        if result.get("skipped"):
+            cooling += 1
+        elif result["ok"]:
             ok += 1
         else:
             failed += 1
 
-    print(f"[board] done: {ok} ok, {failed} failed, {skipped} with no fetcher yet")
+    print(f"[board] done: {ok} ok, {failed} failed, {cooling} cooling down, "
+          f"{skipped} with no fetcher yet")

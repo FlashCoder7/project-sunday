@@ -245,13 +245,48 @@ async def scenario_cooldown():
         slept.append(seconds)
         now["t"] += seconds
 
-    fetcher = FakeFetcher([Item(source="s", external_id="1", title="t")], source="cooldown-src", interval=30)
-
-    await sync_box(FakeClient(), BOX, fetcher, clock=lambda: now["t"], sleep=fake_sleep)
+    # A short interval is waited out (arXiv asks for 3 s between calls).
+    quick = FakeFetcher([Item(source="s", external_id="1", title="t")], source="quick-src", interval=3)
+    await sync_box(FakeClient(), BOX, quick, clock=lambda: now["t"], sleep=fake_sleep)
     check_eq("no wait on the first call", slept, [])
+    await sync_box(FakeClient(), BOX, quick, clock=lambda: now["t"], sleep=fake_sleep)
+    check_eq("a short interval is waited out", [round(s) for s in slept], [3])
+    check_eq("...and the second fetch really ran", quick.calls, 2)
 
-    await sync_box(FakeClient(), BOX, fetcher, clock=lambda: now["t"], sleep=fake_sleep)
-    check_eq("the second call waits out the interval", [round(s) for s in slept], [30])
+    # A long interval (a 15-minute price poll) must not hold the job: it is skipped.
+    slept.clear()
+    slow = FakeFetcher([Item(source="s", external_id="1", title="t")], source="poll-src", interval=900)
+    first = await sync_box(FakeClient(), BOX, slow, clock=lambda: now["t"], sleep=fake_sleep)
+    now["t"] += 60
+    client = FakeClient()
+    second = await sync_box(client, BOX, slow, clock=lambda: now["t"], sleep=fake_sleep)
+    check_eq("a long cooldown is skipped, not slept", slept, [])
+    check_eq("...without fetching", slow.calls, 1)
+    check_eq("...reported as skipped and not a failure", (first.get("skipped"), second.get("skipped"), second["ok"]), (None, True, True))
+    check_eq("...and nothing is written, so last_fetched_at stays honest", (client.upserts, client.updates), ([], []))
+    now["t"] += 900
+    third = await sync_box(FakeClient(), BOX, slow, clock=lambda: now["t"], sleep=fake_sleep)
+    check_eq("once the interval has passed it fetches again", (slow.calls, third.get("skipped")), (2, None))
+
+
+# ── dates ──────────────────────────────────────────────────────────────────
+def scenario_dates():
+    print("\n── a bad date loses the date, not the batch ──────────")
+    from board import clean
+
+    def date_of(value):
+        return clean([Item(source="s", external_id="1", title="t", published_at=value)])[0]["published_at"]
+
+    check_eq("ISO with Z is normalised to UTC", date_of("2026-11-30T05:00:00Z"), "2026-11-30T05:00:00+00:00")
+    check_eq("an RSS (RFC 822) date is understood", date_of("Mon, 30 Nov 2026 05:00:00 GMT"), "2026-11-30T05:00:00+00:00")
+    check_eq("an offset is converted to UTC", date_of("2026-11-30T15:00:00+10:00"), "2026-11-30T05:00:00+00:00")
+    check_eq("a naive time is taken as UTC", date_of("2026-11-30T05:00:00"), "2026-11-30T05:00:00+00:00")
+    check_eq("nonsense becomes None", date_of("N/A"), None)
+    check_eq("an empty string becomes None", date_of(""), None)
+    check_eq("None stays None", date_of(None), None)
+    rows = clean([Item(source="s", external_id="1", title="good", published_at="2026-11-30T05:00:00Z"),
+                  Item(source="s", external_id="2", title="bad date", published_at="soon-ish")])
+    check_eq("the item with a bad date is still kept", [r["title"] for r in rows], ["good", "bad date"])
 
 
 # ── the scheduler's guard, on the real job ─────────────────────────────────
@@ -299,6 +334,7 @@ asyncio.run(scenario_failure_keeps_items())
 asyncio.run(scenario_timeout())
 asyncio.run(scenario_one_failure_does_not_stop_the_job())
 asyncio.run(scenario_cooldown())
+scenario_dates()
 asyncio.run(scenario_not_started_twice())
 
 print()
