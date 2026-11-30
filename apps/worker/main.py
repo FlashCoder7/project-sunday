@@ -120,6 +120,9 @@ async def execute_action(client: Client, action: dict):
     idempotency_key = str(action.get("idempotency_key", action_id))
     tool = action["action_type"]
     args = action.get("payload", {})
+    # Where the request came from, so the answer goes back to that thread. Rows
+    # queued before PS-33, or from the web, have none and land in General.
+    thread_field = {"thread_id": action["thread_id"]} if action.get("thread_id") else {}
 
     # Atomic claim: update to 'processing' ONLY if status is 'approved'.
     # Auto-tier rows are inserted as status='pending', approved=True — they get
@@ -168,7 +171,8 @@ async def execute_action(client: Client, action: dict):
                 "user_id": user_id,
                 "role": "assistant",
                 "content": confirmation_msg,
-                "model_used": "gemini"
+                "model_used": "gemini",
+                **thread_field,
             }).execute()
         )
 
@@ -180,27 +184,38 @@ async def execute_action(client: Client, action: dict):
                 "user_id": user_id,
                 "role": "assistant",
                 "content": f"⚠️ I couldn't complete that action ({action.get('action_type', 'unknown')}). The error has been logged.",
-                "model_used": "system"
+                "model_used": "system",
+                **thread_field,
             }).execute()
         )
 
-async def _queue_write_tier(client: Client, user_id: str, tool: str, args: dict) -> str:
+async def _queue_write_tier(client: Client, user_id: str, tool: str, args: dict,
+                            thread_id: str | None = None) -> str:
     """Queue an approve-tier action from inside the loop and describe it.
 
     The payload must stand alone: once the loop halts, execute_action runs this
     row with no memory of the conversation that produced it, so every argument
     the executor needs has to be resolved by now (design §6).
     """
-    await asyncio.to_thread(
-        lambda: client.table("action_queue").insert({
-            "user_id": user_id,
-            "action_type": tool,
-            "payload": args,
-            "tier": TOOL_TIER_MAP.get(tool, "approve"),
-            "status": "awaiting_approval",
-            "approved": None,
-        }).execute()
-    )
+    row = {
+        "user_id": user_id,
+        "action_type": tool,
+        "payload": args,
+        "tier": TOOL_TIER_MAP.get(tool, "approve"),
+        "status": "awaiting_approval",
+        "approved": None,
+    }
+    if thread_id:
+        row["thread_id"] = thread_id    # a column, not payload: the payload stands alone
+    try:
+        await asyncio.to_thread(lambda: client.table("action_queue").insert(row).execute())
+    except Exception as e:
+        # Losing the approval is worse than losing its thread: a database that
+        # has not had the PS-33 migration yet has no such column. Retry without.
+        if "thread_id" not in row or "thread_id" not in str(e).lower():
+            raise
+        row.pop("thread_id")
+        await asyncio.to_thread(lambda: client.table("action_queue").insert(row).execute())
     await push_approval(action_type=tool, summary=str(args))
     return f"I've prepared {tool} for your approval — open More → Approvals to review it."
 
@@ -249,7 +264,7 @@ async def handle_message(client: Client, message: dict, history: list, user_id: 
                 message_id=message.get("id"),
                 gemini_api_key=GEMINI_API_KEY,
                 registry=registry,
-                on_write_tier=lambda t, a: _queue_write_tier(client, user_id, t, a),
+                on_write_tier=lambda t, a: _queue_write_tier(client, user_id, t, a, thread_id),
                 insert_reply=_insert_reply,
                 degraded_reply=lambda p: degraded_chat(p, content, history),
                 thread_id=thread_id,
