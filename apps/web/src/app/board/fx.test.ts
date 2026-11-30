@@ -1,0 +1,78 @@
+// Run: node --test src/app/board/fx.test.ts   (Node 22+)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { available, convert, formatAmount, pairText, parseAmount, ratesFromItems } from "./fx.ts";
+
+const row = (quote: string, rate: number, extra: Record<string, unknown> = {}) => ({ payload: { base: "USD", quote, rate, ...extra } });
+const ITEMS = [row("OMR", 0.3845), row("INR", 92.66), row("AUD", 1.5039), row("AED", 3.6725), row("SGD", 1.2897),
+  // a derived cross row must never feed the maths
+  { payload: { base: "OMR", quote: "INR", rate: 999, derived: true } }];
+
+test("rates come from the five direct USD rows and ignore derived ones", () => {
+  const r = ratesFromItems(ITEMS)!;
+  assert.deepEqual(Object.keys(r).sort(), ["AED", "AUD", "INR", "OMR", "SGD", "USD"]);
+  assert.equal(r.USD, 1);
+  assert.equal(r.INR, 92.66);
+});
+
+test("too little data is not a table", () => {
+  assert.equal(ratesFromItems([]), null);
+  assert.equal(ratesFromItems([row("INR", 92.66)]), null);
+  assert.equal(ratesFromItems([row("INR", -1), row("OMR", 0), row("AUD", NaN)]), null);
+  assert.equal(ratesFromItems([{ payload: undefined }, {}]), null);
+});
+
+test("a missing currency is dropped, the rest still work", () => {
+  const r = ratesFromItems(ITEMS.filter((i) => (i.payload as { quote: string }).quote !== "OMR"))!;
+  assert.equal(available(r).some((c) => c.code === "OMR"), false);
+  assert.equal(convert(r, "OMR", "INR"), null);
+  assert.ok(convert(r, "INR", "AED")! > 0);
+});
+
+test("conversion goes through USD and is consistent both ways", () => {
+  const r = ratesFromItems(ITEMS)!;
+  assert.equal(convert(r, "USD", "AED"), 3.6725);
+  const omrInr = convert(r, "OMR", "INR")!;
+  assert.ok(Math.abs(omrInr - 92.66 / 0.3845) < 1e-9);
+  for (const a of ["OMR", "USD", "INR", "AUD", "AED", "SGD"] as const)
+    for (const b of ["OMR", "USD", "INR", "AUD", "AED", "SGD"] as const)
+      assert.ok(Math.abs(convert(r, a, b)! * convert(r, b, a)! - 1) < 1e-9, `${a}/${b}`);
+  assert.ok(Math.abs(convert(r, "OMR", "OMR")! - 1) < 1e-12);
+});
+
+test("an amount scales the answer", () => {
+  const r = ratesFromItems(ITEMS)!;
+  assert.ok(Math.abs(convert(r, "AED", "INR", 100)! - 100 * convert(r, "AED", "INR")!) < 1e-9);
+  assert.equal(convert(r, "AED", "INR", NaN), null);
+});
+
+test("numbers read well at every size", () => {
+  assert.equal(formatAmount(0.004149), "0.004149");
+  assert.equal(formatAmount(0.3845), "0.3845");
+  assert.equal(formatAmount(1.50394), "1.5039");
+  assert.equal(formatAmount(3.6725), "3.6725");
+  assert.equal(formatAmount(92.66), "92.66");
+  assert.equal(formatAmount(240.9856), "240.99");
+  assert.equal(formatAmount(241066.3), "241,066.30");
+  assert.equal(formatAmount(1), "1");
+  assert.equal(formatAmount(100), "100");
+  assert.equal(formatAmount(25000), "25,000");
+  assert.equal(formatAmount(0), "0");
+  assert.equal(formatAmount(null), "n/a");
+  assert.equal(formatAmount(Infinity), "n/a");
+});
+
+test("a pair reads as a sentence", () => {
+  const r = ratesFromItems(ITEMS)!;
+  assert.equal(pairText(r, "USD", "AED"), "1 USD = 3.6725 AED");
+  assert.equal(pairText(r, "USD", "AED", 100), "100 USD = 367.25 AED");
+});
+
+test("typed amounts: junk never blanks the table", () => {
+  assert.equal(parseAmount("250"), 250);
+  assert.equal(parseAmount("1,250.5"), 1250.5);
+  assert.equal(parseAmount(""), 1);
+  assert.equal(parseAmount("abc"), 1);
+  assert.equal(parseAmount("-5"), 1);
+  assert.equal(parseAmount("0"), 1);
+});

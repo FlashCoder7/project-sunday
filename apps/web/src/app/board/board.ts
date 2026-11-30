@@ -24,6 +24,8 @@ export type Item = {
   url: string | null;
   published_at: string | null;
   fetched_at: string;
+  /** Structured values a fetcher stored (rates, symbols). Untrusted, like the rest. */
+  payload?: Record<string, unknown>;
 };
 
 export type Summary = { summary: string; generated_at: string | null };
