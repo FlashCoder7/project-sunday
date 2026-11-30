@@ -11,9 +11,11 @@ import "./chat.css";
 import {
   defaultThread,
   isThread,
+  isThreadHit,
   partition,
   threadErrorMessage,
   type Thread,
+  type ThreadHit,
 } from "./threads";
 
 type Message = {
@@ -108,6 +110,15 @@ export default function ChatPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetBusy, setSheetBusy] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
+  // Search (PS-9). The database does the matching (search_threads over the FTS
+  // index); this holds the query and the last answer. The sequence number drops
+  // an answer that a later keystroke has already replaced.
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchHits, setSearchHits] = useState<ThreadHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const searchSeq = useRef(0);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The polling fallback below runs inside an interval created once, so it
   // cannot read `connStatus` — it would close over "reconnecting" forever and
   // poll for the life of the page. The ref is what the interval actually reads.
@@ -166,6 +177,56 @@ export default function ChatPage() {
       cancelled = true;
     };
   }, [supabase]);
+
+  // Clear a pending debounce on unmount. Cleanup only: nothing here sets state,
+  // so it cannot cascade a render.
+  useEffect(() => () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+  }, []);
+
+  // Search, debounced in the handler rather than an effect. An effect that sets
+  // `searching` synchronously renders twice per keystroke for nothing, and the
+  // lint rule refuses it. Typing again bumps the sequence, so a slow answer
+  // cannot overwrite the results for a newer query. One RPC over the FTS index,
+  // no model call.
+  const applySearch = (raw: string) => {
+    setSearchQuery(raw);
+    const q = raw.trim();
+    searchSeq.current += 1;
+    const seq = searchSeq.current;
+
+    if (searchTimer.current) {
+      clearTimeout(searchTimer.current);
+      searchTimer.current = null;
+    }
+
+    if (!q) {
+      setSearchHits([]);
+      setSearching(false);
+      setSearchError(null);
+      return;
+    }
+
+    setSearching(true);
+    setSearchError(null);
+    searchTimer.current = setTimeout(() => {
+      void (async () => {
+        const { data, error: rpcErr } = await supabase.rpc("search_threads", {
+          p_query: q,
+          p_limit: 20,
+        });
+        if (seq !== searchSeq.current) return;
+        setSearching(false);
+        if (rpcErr) {
+          setSearchHits([]);
+          setSearchError(`Search failed: ${rpcErr.message}`);
+          return;
+        }
+        setSearchError(null);
+        setSearchHits((Array.isArray(data) ? data : []).filter(isThreadHit));
+      })();
+    }, 300);
+  };
 
   // Derived, not stored: a mutation that changes the list also changes which
   // thread is open, and that should not be a second write.
@@ -526,6 +587,23 @@ export default function ChatPage() {
     setSheetOpen(false);
   };
 
+  // A hit is a thread id, not a row: take the thread from the list so the sheet's
+  // own rules still apply. An archived hit goes through reopenThread, so the LRU
+  // thread is archived only after the same confirm the list uses.
+  const selectHit = (hit: ThreadHit) => {
+    const known = threads.find((t) => t.id === hit.thread_id);
+    applySearch("");
+    if (!known) {
+      setSheetError("That thread is no longer in your list. Close and reopen this sheet.");
+      return;
+    }
+    if (known.status === "active") {
+      selectThread(known.id);
+      return;
+    }
+    void reopenThread(known);
+  };
+
   const deleteThread = async (t: Thread) => {
     if (!window.confirm(`Delete “${t.title}”?\n\nIts messages are kept; the thread leaves this list.`)) return;
     // Soft delete only. CLAUDE.md forbids hard deletes of threads or messages.
@@ -558,7 +636,13 @@ export default function ChatPage() {
           activeId={activeThreadId}
           error={sheetError}
           busy={sheetBusy}
-          onClose={() => { setSheetOpen(false); setSheetError(null); }}
+          searchQuery={searchQuery}
+          searchHits={searchHits}
+          searching={searching}
+          searchError={searchError}
+          onSearchChange={applySearch}
+          onSelectHit={selectHit}
+          onClose={() => { setSheetOpen(false); setSheetError(null); applySearch(""); }}
           onSelect={selectThread}
           onNew={() => { void createThread(); }}
           onRename={(id, title) => { void renameThread(id, title); }}
@@ -592,7 +676,7 @@ export default function ChatPage() {
       <header className="chat-header">
         <button
           className="chat-title"
-          onClick={() => { setSheetError(null); setSheetOpen(true); }}
+          onClick={() => { setSheetError(null); applySearch(""); setSheetOpen(true); }}
           aria-haspopup="dialog"
           aria-label={`Threads, ${activeThread?.title ?? "none open"}`}
         >

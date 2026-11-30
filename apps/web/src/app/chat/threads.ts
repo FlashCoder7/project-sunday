@@ -32,6 +32,42 @@ export function isThread(x: unknown): x is Thread {
   );
 }
 
+/** One row from `search_threads()`: a thread whose title or a message matched. */
+export type ThreadHit = {
+  thread_id: string;
+  title: string;
+  status: ThreadStatus;
+  last_active_at: string;
+  snippet: string | null;
+};
+
+export function isThreadHit(x: unknown): x is ThreadHit {
+  if (!x || typeof x !== "object") return false;
+  const o = x as Record<string, unknown>;
+  return (
+    typeof o.thread_id === "string" &&
+    typeof o.title === "string" &&
+    (o.status === "active" || o.status === "archived") &&
+    typeof o.last_active_at === "string" &&
+    (o.snippet === null || typeof o.snippet === "string")
+  );
+}
+
+/**
+ * `search_threads()` builds its snippet with ts_headline, which wraps the matched
+ * words in <b> tags and passes the rest of the message through unchanged. That
+ * text is untrusted — it can contain anything the user typed — so it is floored
+ * to plain text here and rendered as React text, never as HTML. Only the
+ * highlight is lost; a message cannot smuggle markup into the sheet.
+ */
+export function plainSnippet(snippet: string | null, fallback = ""): string {
+  const text = (snippet ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text || fallback;
+}
+
 /**
  * Active first, pinned before unpinned, newest activity first within each
  * group. Pinned first because they are the ones the user chose to keep; the
