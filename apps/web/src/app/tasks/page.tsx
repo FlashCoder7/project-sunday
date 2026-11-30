@@ -234,7 +234,7 @@ function TasksPageInner() {
     <div style={{
       display: "flex",
       flexDirection: "column",
-      height: "calc(100dvh - var(--nav-top-h))",
+      height: "calc(100dvh - var(--nav-top-total))",
       paddingBottom: "calc(var(--nav-bottom-h) + var(--safe-area-bottom))",
     }}>
       <div style={{

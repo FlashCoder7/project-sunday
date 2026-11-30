@@ -14,8 +14,11 @@
 
   /* Text — warm greys */
   --color-text:            #d4d3d1;
-  --color-text-muted:      #888786;
-  --color-text-faint:      #5c5b5a;
+  /* Contrast, checked against the page (#121110), cards (#1a1918) and surface-2
+     (#222120). Everything the owner reads must reach 4.5:1 on all three:
+       text 10.8 | muted 6.3 | faint 4.6 (was 2.78: it failed everywhere it was used) */
+  --color-text-muted:      #a3a2a0;
+  --color-text-faint:      #8a8988;
 
   /* Accent — single colour: muted teal */
   --color-primary:         #4f98a3;
@@ -29,6 +32,17 @@
   --color-warning-faint:   rgba(196, 122, 59, 0.12);
   --color-danger:          #c44d4d;
   --color-danger-faint:    rgba(196, 77, 77, 0.12);
+  /* The red fill is fine as a fill but fails as TEXT on dark (3.78:1 on a card).
+     Use this one whenever red is words. */
+  --color-danger-text:     #e07a7a;
+
+  /* Text ON a coloured fill. White fails on primary, success and warning
+     (3.31, 2.81, 3.39); the dark page colour passes on all three (5.7, 6.7, 5.6).
+     Red is the exception: white is 4.65 there, dark only 4.06. */
+  --color-on-primary:      #121110;
+  --color-on-success:      #121110;
+  --color-on-warning:      #121110;
+  --color-on-danger:       #ffffff;
   --color-error:           #c44d4d;
   --color-info:            #4f98a3;
   --color-brand:           #4f98a3;
@@ -44,15 +58,19 @@
      the point of use, which is why pages that should look alike don't. These
      five cover every real case; the odd sizes map to the nearest step.
 
-     --text-2xs  labels under a number, timestamps
-     --text-xs   secondary detail, chip text
-     --text-sm   body text in dense UI (the app's workhorse)
-     --text-md   section headings, primary body
+     --text-2xs  labels under a number, timestamps (metadata only)
+     --text-xs   secondary detail, chip text (metadata only)
+     --text-sm   body text in dense UI (the app's workhorse); 14px, the floor for
+                 anything that has to be read
+     --text-md   primary body and every form control; 16px, because under 16px
+                 iOS zooms the page when an input gets focus
+     --text-title page titles
      --text-lg   the one number a card exists to show */
   --text-2xs: 0.6875rem;
   --text-xs:  0.75rem;
-  --text-sm:  0.8125rem;
-  --text-md:  0.9375rem;
+  --text-sm:  0.875rem;
+  --text-md:  1rem;
+  --text-title: 1.25rem;
   --text-lg:  1.5rem;
 
   /* Radii */
@@ -80,7 +98,11 @@
   /* Layout constants */
   --nav-top-h:    48px;
   --nav-bottom-h: 56px;
+  --safe-area-top:    env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  /* The header's real height. The app runs with a translucent status bar and
+     viewport-fit=cover, so the header must start below the notch, not under it. */
+  --nav-top-total: calc(var(--nav-top-h) + var(--safe-area-top));
 }
 
 /* ── Reset ─────────────────────────────────────────────────── */
@@ -230,7 +252,7 @@ button { cursor: pointer; background: none; border: none; }
 .chip-primary { background: var(--color-primary-faint); color: var(--color-primary); }
 .chip-success { background: var(--color-success-faint); color: var(--color-success); }
 .chip-warning { background: var(--color-warning-faint); color: var(--color-warning); }
-.chip-danger  { background: var(--color-danger-faint);  color: var(--color-danger); }
+.chip-danger  { background: var(--color-danger-faint);  color: var(--color-danger-text); }
 
 /* A button that reads as a link. The single most repeated inline style in the
    app — "background: none, border: none, padding: 0, colour: primary" appeared
@@ -255,16 +277,23 @@ button { cursor: pointer; background: none; border: none; }
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
+  min-height: 44px;
 }
 .btn:hover:not(:disabled) { background: var(--color-surface-hover); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn-primary {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--color-bg);
+  color: var(--color-on-primary);
   font-weight: 600;
 }
 .btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+.btn-danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-on-danger);
+  font-weight: 600;
+}
 
 /* Text inputs, which four pages defined identically as `inputStyle`. */
 .field {
@@ -276,6 +305,7 @@ button { cursor: pointer; background: none; border: none; }
   color: var(--color-text);
   font-size: var(--text-md);
   font-family: inherit;
+  min-height: 44px;
 }
 .field::placeholder { color: var(--color-text-faint); }
 
@@ -385,4 +415,74 @@ button { cursor: pointer; background: none; border: none; }
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+
+/* ── Page structure (PS-34) ─────────────────────────────────────
+   Every page chose its own padding, title size and back link. These are the one
+   version of each. Classes, not components: they have no behaviour. */
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  padding-bottom: calc(var(--nav-bottom-h) + var(--safe-area-bottom) + var(--space-6));
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.page-title { font-size: var(--text-title); font-weight: 600; line-height: 1.25; }
+/* A back arrow with a real 44px target. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: calc(var(--space-2) * -1);
+  color: var(--color-text-muted);
+  border-radius: 999px;
+}
+
+/* One bottom sheet. There were three, with three different scrims, radii and
+   z-indexes. A dialog should still set role="dialog", aria-modal and a label. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.5);
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-4);
+  padding-bottom: calc(var(--space-6) + var(--safe-area-bottom));
+}
+
+/* An error that says what happened. Put role="alert" on the element. */
+.error-bar {
+  background: var(--color-danger-faint);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+}
+
+/* Nothing here yet, and what to do about it. */
+.empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: var(--space-8) var(--space-4);
+  font-size: var(--text-sm);
 }

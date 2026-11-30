@@ -37,7 +37,7 @@ function LoginPageInner() {
   return (
     <div style={{
       display: "flex", alignItems: "center", justifyContent: "center",
-      minHeight: "calc(100dvh - var(--nav-top-h))", padding: "var(--space-6)",
+      minHeight: "calc(100dvh - var(--nav-top-total))", padding: "var(--space-6)",
     }}>
       <div style={{
         width: "100%", maxWidth: "340px",

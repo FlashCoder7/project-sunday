@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <NavBar />
         <main style={{
-          minHeight: "calc(100dvh - var(--nav-top-h) - var(--nav-bottom-h) - var(--safe-area-bottom))",
+          minHeight: "calc(100dvh - var(--nav-top-total) - var(--nav-bottom-h) - var(--safe-area-bottom))",
           paddingBottom: "calc(var(--nav-bottom-h) + var(--safe-area-bottom))",
         }}>{children}</main>
       </body>
