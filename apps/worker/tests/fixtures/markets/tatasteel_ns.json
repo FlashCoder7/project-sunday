@@ -1,0 +1,130 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "INR",
+     "symbol": "TATASTEEL.NS",
+     "exchangeName": "NSI",
+     "fullExchangeName": "NSE",
+     "instrumentType": "EQUITY",
+     "firstTradeDate": 820467900,
+     "regularMarketTime": 1796024070,
+     "hasPrePostMarketData": false,
+     "gmtoffset": 19800,
+     "timezone": "IST",
+     "exchangeTimezoneName": "Asia/Kolkata",
+     "regularMarketPrice": 164.98,
+     "regularMarketChangePercent": 0.634,
+     "fulldayPrice": 164.98,
+     "fulldayChange": 1.04,
+     "fulldayChangePercent": 0.634,
+     "fiftyTwoWeekHigh": 224.4,
+     "fiftyTwoWeekLow": 156.7,
+     "regularMarketDayHigh": 165.94,
+     "regularMarketDayLow": 164.21,
+     "regularMarketVolume": 21792360,
+     "longName": "Tata Steel Limited",
+     "shortName": "TATA STEEL LIMITED",
+     "chartPreviousClose": 163.0,
+     "priceHint": 2,
+     "currentTradingPeriod": {
+      "pre": {
+       "timezone": "IST",
+       "start": 1796010300,
+       "end": 1796010300,
+       "gmtoffset": 19800
+      },
+      "regular": {
+       "timezone": "IST",
+       "start": 1796010300,
+       "end": 1796032800,
+       "gmtoffset": 19800
+      },
+      "post": {
+       "timezone": "IST",
+       "start": 1796032800,
+       "end": 1796032800,
+       "gmtoffset": 19800
+      }
+     },
+     "dataGranularity": "1d",
+     "range": "5d",
+     "validRanges": [
+      "1d",
+      "5d",
+      "1mo",
+      "3mo",
+      "6mo",
+      "1y",
+      "2y",
+      "5y",
+      "10y",
+      "ytd",
+      "max"
+     ]
+    },
+    "timestamp": [
+     1795405500,
+     1795578300,
+     1795664700,
+     1795751100,
+     1796010300
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "open": [
+        173.6999969482422,
+        163.1699981689453,
+        160.60000610351562,
+        164.6999969482422,
+        165.94000244140625
+       ],
+       "volume": [
+        168843913,
+        134608005,
+        49072962,
+        43802173,
+        21792360
+       ],
+       "low": [
+        160.5,
+        156.6999969482422,
+        160.19000244140625,
+        163.60000610351562,
+        164.2100067138672
+       ],
+       "close": [
+        163.0,
+        159.3000030517578,
+        163.5399932861328,
+        163.94000244140625,
+        164.97999572753906
+       ],
+       "high": [
+        173.8000030517578,
+        164.89999389648438,
+        163.5399932861328,
+        166.60000610351562,
+        165.94000244140625
+       ]
+      }
+     ],
+     "adjclose": [
+      {
+       "adjclose": [
+        163.0,
+        159.3000030517578,
+        163.5399932861328,
+        163.94000244140625,
+        164.97999572753906
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}
