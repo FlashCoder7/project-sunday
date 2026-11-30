@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Icon from "../components/Icon";
 import { createClient } from "@/lib/supabase/client";
 import SavedPlaces from "./places";
 
@@ -92,6 +94,28 @@ export default function SettingsPage() {
           </div>
         </section>
 
+        {/* Tools: moved here from the More menu (owner, 2026-11-30). */}
+        <section>
+          <h2 style={{ fontSize: "0.8125rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-muted)", marginBottom: "var(--space-3)" }}>
+            Tools
+          </h2>
+          <div className="grouped-list">
+            {[
+              { href: "/health", label: "Health log", desc: "Water, meals, sleep", icon: "droplet" as const },
+              { href: "/traces", label: "Traces", desc: "How Sunday reached its answers", icon: "activity" as const },
+            ].map((t) => (
+              <Link key={t.href} href={t.href} className="grouped-list-item tappable" style={{ minHeight: 56, textDecoration: "none", color: "var(--color-text)" }}>
+                <span style={{ color: "var(--color-primary)", display: "flex" }}><Icon name={t.icon} size={20} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontSize: "var(--text-md)", fontWeight: 500 }}>{t.label}</span>
+                  <span className="t-sm muted">{t.desc}</span>
+                </span>
+                <span style={{ color: "var(--color-text-muted)", display: "flex" }}><Icon name="chevron-right" size={18} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <SavedPlaces />
 
         {/* Worker Section */}
@@ -106,7 +130,7 @@ export default function SettingsPage() {
             padding: "var(--space-4) var(--space-5)",
           }}>
             <p style={{ fontSize: "0.9375rem", color: "var(--color-text)" }}>
-              Worker runs locally on your Mac. Restart it manually if it goes offline.
+              The worker runs in Docker on your Windows laptop and restarts itself. If Sunday stops answering, check that the laptop is on and Docker is running.
             </p>
           </div>
         </section>
