@@ -27,6 +27,7 @@ try:
     import agent_loop  # noqa: E402
     from agent_loop import (  # noqa: E402
         run_agent_loop, truncate_for_context, best_partial_answer,
+        fetch_thread_history,
     )
 except ModuleNotFoundError as e:
     print(f"SKIP: {e.name} is not installed.\n"
@@ -85,12 +86,14 @@ def model_calls(tool, args, text="", model="gemini-flash"):
 class Harness:
     """Runs the real loop against a scripted sequence of model responses."""
 
-    def __init__(self, script, registry=None, tiers=None, max_iters=None, degraded=None):
+    def __init__(self, script, registry=None, tiers=None, max_iters=None, degraded=None,
+                 thread_id=None):
         self.script = list(script)
         self.registry = registry or {}
         self.tiers = tiers or {}
         self.max_iters = max_iters
         self.degraded = degraded
+        self.thread_id = thread_id
         self.client = FakeClient()
         self.replies = []
         self.queued = []
@@ -136,6 +139,7 @@ class Harness:
                 on_write_tier=self._on_write_tier,
                 insert_reply=self._insert_reply,
                 degraded_reply=self._degraded_reply if self.degraded is not None else None,
+                thread_id=self.thread_id,
             ))
         finally:
             agent_loop.route_turn, agent_loop.TOOL_TIER_MAP, agent_loop.MAX_TOOL_ITERS = (
@@ -384,6 +388,122 @@ check_true("the failure is recorded",
            "401" in (h.rows_of("tool_result")[0]["error"] or ""))
 check("the model explained it to the user", h.reply_text(),
       "I couldn't reach your calendar — the token looks expired.")
+
+print("\n── thread-scoped history (PS-6 / PS-7) ───────────────")
+
+U = "11111111-1111-1111-1111-111111111111"
+T1 = "33333333-3333-3333-3333-333333333333"
+T2 = "44444444-4444-4444-4444-444444444444"
+
+h = Harness([model_says_text("Both threads stay separate.")], thread_id=T1)
+h.run()
+check("one answer is still one reply", len(h.replies), 1)
+check_true("the final row carries the thread",
+           h.rows_of("final")[0].get("thread_id") == T1)
+check_true("every trace row carries the thread",
+           all(r.get("thread_id") == T1 for r in h.client.rows))
+check("exactly one final row", len(h.rows_of("final")), 1)
+
+
+class FakeMessagesQuery:
+    """The chain the worker uses, filtering the way PostgREST would."""
+
+    def __init__(self, rows, calls):
+        self._rows, self._calls = rows, calls
+        self._filters, self._limit, self._desc = [], None, False
+
+    def select(self, columns):
+        self._calls.append(("select", columns)); return self
+
+    def eq(self, column, value):
+        self._filters.append((column, value)); self._calls.append(("eq", column, value)); return self
+
+    def order(self, column, desc=False):
+        self._desc = desc; self._calls.append(("order", column, desc)); return self
+
+    def limit(self, n):
+        self._limit = n; self._calls.append(("limit", n)); return self
+
+    def execute(self):
+        rows = [r for r in self._rows
+                if all(r.get(c) == v for c, v in self._filters)]
+        rows.sort(key=lambda r: r["created_at"], reverse=self._desc)
+        if self._limit is not None:
+            rows = rows[:self._limit]
+        return type("R", (), {"data": rows})()
+
+
+class FakeMessagesClient:
+    def __init__(self, rows): self.rows, self.calls = rows, []
+
+    def table(self, name):
+        assert name == "messages", name
+        return FakeMessagesQuery(self.rows, self.calls)
+
+
+rows = [
+    {"user_id": U, "thread_id": T1, "role": "user", "content": "t1 first",
+     "created_at": "2026-11-30T08:00:00Z"},
+    {"user_id": U, "thread_id": T2, "role": "user", "content": "t2 only",
+     "created_at": "2026-11-30T08:01:00Z"},
+    {"user_id": U, "thread_id": T1, "role": "assistant", "content": "t1 second",
+     "created_at": "2026-11-30T08:02:00Z"},
+]
+mc = FakeMessagesClient(rows)
+
+first = asyncio.run(fetch_thread_history(mc, U, T1))
+second = asyncio.run(fetch_thread_history(mc, U, T2))
+check("thread 1 sees only its own messages",
+      [m["content"] for m in first], ["t1 first", "t1 second"])
+check("thread 2 never sees thread 1's",
+      [m["content"] for m in second], ["t2 only"])
+check("history comes back oldest first",
+      [m["created_at"] for m in first],
+      ["2026-11-30T08:00:00Z", "2026-11-30T08:02:00Z"])
+check_true("the query is scoped to the user and the thread",
+           ("eq", "user_id", U) in mc.calls and ("eq", "thread_id", T1) in mc.calls)
+check_true("the window stays at 20", ("limit", 20) in mc.calls)
+
+# A pre-PS-7 row has no thread; it keeps the user-wide history it always had.
+mc_legacy = FakeMessagesClient([
+    {"user_id": U, "thread_id": None, "role": "user", "content": "old",
+     "created_at": "2026-11-01T08:00:00Z"},
+])
+legacy = asyncio.run(fetch_thread_history(mc_legacy, U, None))
+check("an unthreaded row falls back to user history",
+      [m["content"] for m in legacy], ["old"])
+check_true("and does not filter on a thread it does not have",
+           not any(c[0] == "eq" and c[1] == "thread_id" for c in mc_legacy.calls))
+
+
+# A database still on the PS-5 schema has no agent_turns.thread_id. The turn
+# must still be traced, without the column, rather than losing every row.
+class NoThreadColumnQuery:
+    def __init__(self, sink): self._sink = sink; self._row = None
+
+    def insert(self, row):
+        if "thread_id" in row:
+            raise RuntimeError("column agent_turns.thread_id does not exist")
+        self._row = row; return self
+
+    def execute(self):
+        self._sink.append(self._row)
+        return type("R", (), {"data": [self._row]})()
+
+
+class NoThreadColumnClient(FakeClient):
+    def table(self, name): return NoThreadColumnQuery(self.rows)
+
+
+h = Harness([model_says_text("Answered without the column.")], thread_id=T1)
+h.client = NoThreadColumnClient()
+h.run()
+check("the answer survives a missing thread column",
+      h.reply_text(), "Answered without the column.")
+check_true("the run is still traced",
+           h.rows_of("final")[0]["result"].startswith("Answered without"))
+check_true("with the thread dropped, not the row",
+           "thread_id" not in h.rows_of("final")[0])
 
 print("\n── telemetry integrity ────────────────────────────────")
 
