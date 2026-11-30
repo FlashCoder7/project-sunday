@@ -485,7 +485,7 @@ export default function TracesPage() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", marginBottom: "var(--space-2)" }}>
-        <Link href="/more" style={{ color: "var(--color-text-muted)", textDecoration: "none" }}>
+        <Link href="/settings" style={{ color: "var(--color-text-muted)", textDecoration: "none" }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="19" y1="12" x2="5" y2="12" />
             <polyline points="12 19 5 12 12 5" />

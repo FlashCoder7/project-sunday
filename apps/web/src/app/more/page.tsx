@@ -2,21 +2,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import Icon, { type IconName } from "../components/Icon";
 
-const MENU_ITEMS = [
-  // First, because it is the only entry that is ever waiting on you. Until it
-  // was added, write-tier actions queued to action_queue with no way to reach
-  // them: /approvals existed but nothing in the app linked to it except the
-  // bell and a Today card that only appears when the count is above zero.
-  { href: "/approvals", label: "Approvals", desc: "Actions waiting for your OK", icon: "✅" },
-  { href: "/travel",    label: "Travel",    desc: "Plan trips, live departures, local transit", icon: "🚆" },
-  // ...and Schedule stopped being about travel when Travel took the tab, so
-  // the description no longer promises something the page does not do.
-  { href: "/schedule",  label: "Schedule",  desc: "Today's timeline and calendar", icon: "📅" },
-  { href: "/health",    label: "Health",    desc: "Water, meals, sleep logs",    icon: "🍎" },
-  { href: "/traces",    label: "Traces",    desc: "How Sunday reached its answers", icon: "🔍" },
-  { href: "/profile",   label: "Profile",   desc: "What the AI knows about you",  icon: "👤" },
-  { href: "/settings",  label: "Settings",  desc: "Worker, notifications, account", icon: "⚙️" },
+const MENU_ITEMS: { href: string; label: string; desc: string; icon: IconName }[] = [
+  // First, because it is the only entry that is ever waiting on you.
+  { href: "/approvals", label: "Approvals", desc: "Actions waiting for your OK", icon: "approvals" },
+  { href: "/tasks",     label: "Tasks",     desc: "Everything you have to do", icon: "tasks" },
+  { href: "/profile",   label: "Profile",   desc: "What the AI knows about you", icon: "user" },
+  // Health and Traces live under Settings; Schedule is "Full week" on Today.
+  { href: "/settings",  label: "Settings",  desc: "Account, places, health log, traces", icon: "settings" },
 ];
 
 export default function MorePage() {
@@ -79,7 +73,7 @@ export default function MorePage() {
                 transition: "background 150ms",
               }}
             >
-              <span style={{ fontSize: "1.25rem", lineHeight: 1, flexShrink: 0 }}>{icon}</span>
+              <span style={{ flexShrink: 0, color: "var(--color-primary)", display: "flex" }}><Icon name={icon} size={22} /></span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: "0.9375rem", fontWeight: 500 }}>{label}</div>
                 <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "2px" }}>
@@ -97,8 +91,8 @@ export default function MorePage() {
                     padding: "0 var(--space-2)",
                     borderRadius: "999px",
                     background: "var(--color-primary)",
-                    color: "var(--color-bg)",
-                    fontSize: "0.75rem",
+                    color: "var(--color-on-primary)",
+                    fontSize: "var(--text-xs)",
                     fontWeight: 600,
                     lineHeight: "1.375rem",
                     textAlign: "center",
@@ -107,9 +101,7 @@ export default function MorePage() {
                   {pending}
                 </span>
               )}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-faint)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
+              <span style={{ color: "var(--color-text-muted)", display: "flex" }}><Icon name="chevron-right" size={18} /></span>
             </Link>
           );
         })}

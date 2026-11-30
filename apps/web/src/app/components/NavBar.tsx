@@ -1,15 +1,16 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import NotificationPanel from "./NotificationPanel";
 
 /* ── Tab definitions ──────────────────────────────────────── */
 const TABS = [
   { href: "/",          label: "Today",    icon: "today"    },
-  { href: "/travel",    label: "Travel",   icon: "schedule" },
   { href: "/chat",      label: "Chat",     icon: "chat"     },
+  { href: "/travel",    label: "Travel",   icon: "travel"   },
   { href: "/board",     label: "Board",    icon: "board"    },
-  { href: "/tasks",     label: "Tasks",    icon: "tasks"    },
   { href: "/more",      label: "More",     icon: "more"     },
 ] as const;
 
@@ -19,6 +20,13 @@ function TabIcon({ name, active }: { name: string; active: boolean }) {
   const props = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke, strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
   switch (name) {
+    case "travel":
+      return (
+        <svg {...props}>
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+      );
     case "chat":
       return (
         <svg {...props}>
@@ -78,6 +86,26 @@ function TabIcon({ name, active }: { name: string; active: boolean }) {
 /* ── NavBar Component ─────────────────────────────────────── */
 export default function NavBar() {
   const pathname = usePathname();
+  // Approvals are the one thing that waits on the owner and they now live under
+  // More, so the More tab carries a dot while any are pending. A plain count on
+  // each navigation, not a second realtime channel (that was deliberately removed:
+  // the bell already subscribes to the same table).
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (cancelled || !user) return;
+      const { count, error } = await supabase
+        .from("action_queue")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("status", "awaiting_approval");
+      if (!cancelled && !error) setPending(count ?? 0);
+    })().catch(() => { /* no dot is better than a wrong dot */ });
+    return () => { cancelled = true; };
+  }, [pathname]);
 
   // Hide nav on login page
   if (pathname === "/login") return null;
@@ -160,13 +188,29 @@ export default function NavBar() {
                 <TabIcon name={icon} active={active} />
               </span>
               <span style={{
-                fontSize: "0.625rem",
+                fontSize: "var(--text-2xs)",
                 fontWeight: active ? 600 : 400,
                 letterSpacing: "0.04em",
                 textTransform: "uppercase",
               }}>
                 {label}
               </span>
+              {icon === "more" && pending > 0 && (
+                <span
+                  role="img"
+                  aria-label={`${pending} awaiting approval`}
+                  style={{
+                    position: "absolute",
+                    top: 6,
+                    left: "calc(50% + 8px)",
+                    width: 10,
+                    height: 10,
+                    borderRadius: "50%",
+                    background: "var(--color-primary)",
+                    border: "2px solid var(--color-surface)",
+                  }}
+                />
+              )}
             </Link>
           );
         })}
