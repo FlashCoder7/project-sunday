@@ -91,11 +91,11 @@ export default function NavBar() {
         justifyContent: "space-between",
         borderBottom: "1px solid var(--color-border)",
         background: "var(--color-surface)",
-        padding: "0 var(--space-5)",
+        padding: "var(--safe-area-top) var(--space-5) 0",
         position: "sticky",
         top: 0,
         zIndex: 50,
-        height: "var(--nav-top-h)",
+        height: "var(--nav-top-total)",
         flexShrink: 0,
       }}>
         <span style={{
