@@ -40,13 +40,13 @@ Order of work, as decided:
 2. **Chat threads** (PS-6 to PS-11, PS-33). Schema, worker, summary and approvals merged; the thread list UI (PS-8) is being built, then archive search (PS-9) and the "start a new thread?" suggestion (PS-11).
 3. **The assistant knows the owner** (PS-12 to PS-14). The interview is merged; its approval card (PS-13) and the planning-context audit (PS-14) follow. **PS-14's scope shrinks**: the morning briefing is switched off for now (below), so the audit covers planning context only.
 4. **The news feed, as a live board of boxes** (PS-15 to PS-23): fetched on a schedule with no model, one batched summary per refresh, fetched text never an instruction. Sources are in [docs/design/research.md](./docs/design/research.md); Indian prices use the free, unofficial Yahoo `.NS` endpoint (a terms-of-service grey area, falling back to "price unavailable"). Policy tiles are media and broker headlines, not government statements; UAE has no working feed yet.
-5. **A UI track** (owner's list): chat page enhancement, overall UI cleanup, simplification, experience improvement, iconization. Not ticketed yet beyond the command palette and inline cards (PS-24, PS-25); the tickets are written once the thread list (PS-8) shows what the new chat page looks like.
+5. **A UI track** (owner's list): chat page enhancement, overall UI cleanup, simplification, experience improvement, iconization. Planned in [docs/design/ui-plan.md](./docs/design/ui-plan.md) (PS-34 to PS-46): Claude builds the foundation, the chat redesign and the navigation; Freebuff does the mechanical page conversions and icons against them.
 6. **Travel enhancements**, "a little later". Park-and-ride is not a priority now.
 7. **The team** (owner as admin, up to 5 members, access by project; [docs/design/team.md](./docs/design/team.md), PS-26 to PS-31). Last, but threads and the board already carry `user_id` and a nullable `project_id`, so nothing is rebuilt.
 
 **Later** (kept on the plan, no date): Android app (Capacitor around the PWA); local hosting over Tailscale once the laptop has run reliably for a week or two; voice input; streaming replies; proving park-and-ride; a health and meals tool; phone GPS as a live origin (the owner said "maybe"); ntfy on the phone (the owner arranges it if it is needed).
 
-**Switched off for now** (owner, 2026-11-30): the `morning_briefing` and `meal_checkin` jobs, neither of which was ever seen to fire. `meal_checkin` also leaves a `meal_checkin_retry` row with no handler. Switching them off is a one-line migration, the same way `news_fetch` was retired in Phase 3, and is still to do. They come back once the interview has taught Sunday the owner's routines.
+**Switched off for now** (owner, 2026-11-30, applied to production the same day): the `morning_briefing` and `meal_checkin` jobs. They had not been seen to fire on their schedules; both show one run on 2026-11-30, which was the catch-up when the worker restarted. `meal_checkin` also leaves a `meal_checkin_retry` row with no handler. They come back once the interview has taught Sunday the owner's routines.
 
 ---
 
