@@ -23,9 +23,20 @@ GEMINI_LITE_MODEL = os.getenv("GEMINI_LITE_MODEL", "gemini-3.5-flash-lite")
 GEMINI_MAX_TOKENS = 8192
 GEMINI_TEMPERATURE = 0.3
 
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:latest")
+# PS-61 scored qwen3.5:4b 10/12 on the fixed prompts, level with the 9B at 1.7x
+# the speed; llama3.2 scored 8/12 and repeated its whole system prompt under the
+# injection prompt, which both qwen models refused. Set this to qwen3.5:9b for
+# more quality once Ollama can use the GPU.
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
 # S2 points this at the Windows laptop; localhost is the Mac.
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+# Spelled out because Ollama's default window is 4096 tokens and the system
+# prompt alone is about 450: twenty messages pushed the profile and the learned
+# rules out of the window, and Ollama keeps the tail, not the start (PS-61).
+OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "8192"))
+# 0.2 followed the rules better than 0.9 in the twelve fixed prompts, at the
+# same speed.
+OLLAMA_TEMPERATURE = float(os.getenv("OLLAMA_TEMPERATURE", "0.2"))
 
 # Per-user daily LLM budget limits (tunable)
 DAILY_FLASH_LIMIT = 100

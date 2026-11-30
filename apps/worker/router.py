@@ -6,9 +6,10 @@ from zoneinfo import ZoneInfo
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
-from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
+from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
 from utils import generate_with_retry
 from context.loader import get_profile, get_directives
+from ollama_prompt import build_messages, chat_options
 from executors.brain_ops import render_directives
 from tools.registry import TOOLS
 from supabase import Client
@@ -91,18 +92,20 @@ def build_system_prompt() -> str:
 async def _ask_ollama(message: str, history: list[dict]) -> dict:
     from ollama import AsyncClient
     
-    messages = [{"role": "system", "content": build_system_prompt()}]
-    for h in history[-20:]:
-        role = "user" if h["role"] == "user" else "assistant"
-        messages.append({"role": role, "content": h["content"]})
-    messages.append({"role": "user", "content": message})
+    messages = build_messages(build_system_prompt(), history, message)
+    options = chat_options(OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE)
     
     try:
         client = AsyncClient(host=OLLAMA_HOST)
-        response = await client.chat(
-            model=OLLAMA_MODEL,
-            messages=messages
-        )
+        request = {"model": OLLAMA_MODEL, "messages": messages, "options": options}
+        try:
+            # Without this qwen3.5 answers with an empty message: it spends the
+            # budget in `thinking` and returns no content (PS-61).
+            response = await client.chat(**request, think=False)
+        except TypeError:
+            # An older client that does not know `think` still answers; the
+            # model just thinks first.
+            response = await client.chat(**request)
         reply = response.message.content or "No response from Ollama."
         return {"type": "text", "content": f"[Ollama] {reply}", "model_used": "ollama"}
     except Exception as e:
