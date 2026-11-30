@@ -20,7 +20,20 @@ from travel.gate import gate_journeys, rejection_summary
 # accept a street address. So an address has to be geocoded first, which is a
 # second call and a second thing that can fail.
 
-ORS_BASE = "https://api.openrouteservice.org"
+# The host moved. api.openrouteservice.org answered **410 Gone** to every path
+# from 30/11/2026 — geocoding and directions alike — which took driving down
+# while transit, on TfNSW, kept working. The public API is now served from
+# api.heigit.org, with the paths under service prefixes; see the ORS docs
+# (Core-Version 9.10.0, openrouteservice.org/dev) for the Geocode service at
+# /pelias/v1/search and the Directions service at
+# /openrouteservice/v2/directions/{profile}.
+#
+# Paths rather than just a new base, because they did not move together: the
+# old /geocode/search is /pelias/v1/search now, and /v2/... is
+# /openrouteservice/v2/.... Timeout and error handling are unchanged.
+ORS_BASE = "https://api.heigit.org"
+ORS_GEOCODE_PATH = "/pelias/v1/search"
+ORS_DIRECTIONS_PATH = "/openrouteservice/v2/directions/{profile}/geojson"
 ORS_TIMEOUT = 20.0
 
 # Sunday's modes → ORS profiles. Transit is deliberately absent: ORS does not
@@ -90,7 +103,7 @@ def _route_summary(data: dict, mode: str, origin_note: str = "") -> str:
 async def _ors_geocode(http, text: str):
     """Address → [lon, lat] via ORS geocoding, or None."""
     res = await http.get(
-        f"{ORS_BASE}/geocode/search",
+        f"{ORS_BASE}{ORS_GEOCODE_PATH}",
         params={"api_key": OPENROUTESERVICE_API_KEY, "text": text,
                 "boundary.country": "AU", "size": 1},
         timeout=ORS_TIMEOUT,
@@ -158,7 +171,7 @@ async def travel_directions(
 
         try:
             res = await http.post(
-                f"{ORS_BASE}/v2/directions/{profile}/geojson",
+                f"{ORS_BASE}{ORS_DIRECTIONS_PATH.format(profile=profile)}",
                 headers={"Authorization": OPENROUTESERVICE_API_KEY,
                          "Content-Type": "application/json"},
                 json={"coordinates": [start, end]},
@@ -1243,7 +1256,7 @@ async def _ors_route(http, start, end, profile="driving-car"):
     """(minutes, km) for one ORS route, or (None, None). Never raises."""
     try:
         res = await http.post(
-            f"{ORS_BASE}/v2/directions/{profile}/geojson",
+            f"{ORS_BASE}{ORS_DIRECTIONS_PATH.format(profile=profile)}",
             headers={"Authorization": OPENROUTESERVICE_API_KEY,
                      "Content-Type": "application/json"},
             json={"coordinates": [start, end]},
