@@ -23,6 +23,9 @@ from summariser import maybe_summarise
 from context.loader import fetch_and_cache_profile, fetch_and_cache_directives
 from google_auth import verify_all_tokens
 from scheduler import Scheduler
+# The board's scheduled job is in its own package: board/ holds the fetcher
+# contract and must never import the brain. test_board_isolation.py guards that.
+from board import run_board_job
 from jobs import morning_briefing, email_scan, meal_checkin, nightly_maintenance, calendar_prep, task_tracker, cold_storage_archive, send_daily_brief_job, send_daily_brief, sync_calendar_job, travel_watch, travel_preview, travel_learn, refresh_nearby_services
 from executors.base import set_status
 from executors.notify_ops import push_approval, push
@@ -698,6 +701,10 @@ async def main():
     sched.register_handler("travel_preview", travel_preview)
     sched.register_handler("travel_learn", travel_learn)
     sched.register_handler("refresh_nearby_services", refresh_nearby_services)
+    # Fills the board boxes. It needs a scheduled_jobs row to fire; adding that
+    # row is a database change, so until it exists this handler is registered
+    # and simply never runs.
+    sched.register_handler("board_fetch", run_board_job)
     scheduler_task = asyncio.create_task(sched.run())
 
     # Bootstrap the local transit network if it has never been discovered.
