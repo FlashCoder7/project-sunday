@@ -8,13 +8,27 @@
 // Supabase calls and the error text, so this file stays presentational.
 
 import { useEffect, useState } from "react";
-import { THREAD_CAP, formatRelative, partition, type Thread } from "./threads";
+import Icon from "../components/Icon";
+import {
+  THREAD_CAP,
+  formatRelative,
+  partition,
+  plainSnippet,
+  type Thread,
+  type ThreadHit,
+} from "./threads";
 
 type Props = {
   threads: Thread[];
   activeId: string | null;
   error: string | null;
   busy: boolean;
+  searchQuery: string;
+  searchHits: ThreadHit[];
+  searching: boolean;
+  searchError: string | null;
+  onSearchChange: (query: string) => void;
+  onSelectHit: (hit: ThreadHit) => void;
   onClose: () => void;
   onSelect: (id: string) => void;
   onNew: () => void;
@@ -56,6 +70,12 @@ export default function ThreadSheet(props: Props) {
     activeId,
     error,
     busy,
+    searchQuery,
+    searchHits,
+    searching,
+    searchError,
+    onSearchChange,
+    onSelectHit,
     onClose,
     onSelect,
     onNew,
@@ -67,6 +87,9 @@ export default function ThreadSheet(props: Props) {
   } = props;
 
   const { active, archived } = partition(threads);
+  // A search replaces the list rather than sitting above it: with the sheet at
+  // 82dvh, two lists would put half the results below the fold.
+  const query = searchQuery.trim();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -302,11 +325,34 @@ export default function ThreadSheet(props: Props) {
           </button>
         </div>
 
-        <div style={{ padding: "0 var(--space-4) var(--space-3)" }}>
-          <button className="btn btn-primary" style={{ width: "100%" }} onClick={onNew} disabled={busy}>
-            {busy ? "Working…" : "New thread"}
-          </button>
+        <div className="thread-search">
+          <Icon name="search" size={16} />
+          <input
+            className="field thread-search-input"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search threads and messages"
+            aria-label="Search threads and messages"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {searchQuery !== "" && (
+            <button className="icon-btn" onClick={() => onSearchChange("")} aria-label="Clear search">
+              <Icon name="x" size={16} />
+            </button>
+          )}
         </div>
+
+        {/* Hidden while a query is present, so the results start right under
+            the box that produced them rather than below a teal button. */}
+        {!query && (
+          <div style={{ padding: "0 var(--space-4) var(--space-3)" }}>
+            <button className="btn btn-primary" style={{ width: "100%" }} onClick={onNew} disabled={busy}>
+              {busy ? "Working…" : "New thread"}
+            </button>
+          </div>
+        )}
 
         {error && (
           <div
@@ -323,31 +369,74 @@ export default function ThreadSheet(props: Props) {
           </div>
         )}
 
-        {active.map((t) => row(t, t.id === activeId))}
+        {query ? (
+          <div aria-label="Search results">
+            {searching && searchHits.length === 0 && (
+              <p className="thread-note faint" role="status">Searching…</p>
+            )}
 
-        {archived.length > 0 && (
-          <>
-            <div
-              className="label"
-              style={{
-                padding: "var(--space-4) var(--space-4) var(--space-1)",
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-              }}
-            >
-              Archived
-            </div>
-            {archived.map((t) => row(t, false))}
-          </>
-        )}
+            {searchError && (
+              <div className="error-bar thread-note" role="alert">
+                {searchError}
+              </div>
+            )}
 
-        {active.length === 0 && archived.length === 0 && (
-          <div
-            className="faint"
-            style={{ padding: "var(--space-4)", fontSize: "var(--text-sm)", textAlign: "center" }}
-          >
-            No threads yet.
+            {!searching && !searchError && searchHits.length === 0 && (
+              <p className="thread-note faint">No thread matches “{query}”.</p>
+            )}
+
+            {searchHits.map((hit) => (
+              <button
+                key={hit.thread_id}
+                className="thread-hit tappable"
+                onClick={() => onSelectHit(hit)}
+                title={hit.status === "active" ? `Open ${hit.title}` : `Reopen ${hit.title}`}
+              >
+                <span className="thread-hit-top">
+                  <span className="thread-hit-title">{hit.title}</span>
+                  <span className={`chip ${hit.status === "active" ? "chip-primary" : ""}`}>
+                    {hit.status === "active" ? "Active" : "Archived"}
+                  </span>
+                </span>
+                <span className="thread-hit-snippet">
+                  {plainSnippet(hit.snippet, hit.title)}
+                </span>
+                <span className="label">
+                  {hit.status === "active" ? "Tap to open" : "Tap to reopen"} ·{" "}
+                  {formatRelative(hit.last_active_at)}
+                </span>
+              </button>
+            ))}
           </div>
+        ) : (
+          <>
+            {active.map((t) => row(t, t.id === activeId))}
+
+            {archived.length > 0 && (
+              <>
+                <div
+                  className="label"
+                  style={{
+                    padding: "var(--space-4) var(--space-4) var(--space-1)",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                  }}
+                >
+                  Archived
+                </div>
+                {archived.map((t) => row(t, false))}
+              </>
+            )}
+
+            {active.length === 0 && archived.length === 0 && (
+              <div
+                className="faint"
+                style={{ padding: "var(--space-4)", fontSize: "var(--text-sm)", textAlign: "center" }}
+              >
+                No threads yet.
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
