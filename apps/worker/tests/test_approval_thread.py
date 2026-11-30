@@ -116,6 +116,13 @@ try:
 except RuntimeError:
     check("an unrelated error is not swallowed", True)
 
+print("\n── the interview queues its cards in the thread it ran in ──")
+src = open(os.path.join(os.path.dirname(__file__), "..", "main.py"), encoding="utf-8").read()
+check("the interview's queue callback passes the thread",
+      '"interview_group", payload, thread_id)' in src)
+prompt = open(os.path.join(os.path.dirname(__file__), "..", "router.py"), encoding="utf-8").read()
+check("the system prompt no longer says Sunday runs on a Mac", "running on Alstone's Mac" not in prompt)
+
 if failures:
     print("\nFAILED:\n  " + "\n  ".join(failures))
     sys.exit(1)
