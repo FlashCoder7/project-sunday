@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	xmlns:media="http://search.yahoo.com/mrss/" >
+
+<channel>
+	<title>Technology &#8211; NASA</title>
+	<atom:link href="https://www.nasa.gov/technology/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.nasa.gov</link>
+	<description>Official National Aeronautics and Space Administration Website</description>
+	<lastBuildDate>Mon, 23 Nov 2026 22:20:29 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+	<item>
+		<title>NASA Seeks Partners to Design First Nuclear Reactor for the Moon </title>
+		<link>https://www.nasa.gov/directorates/rtmd/nasa-seeks-partners-to-design-first-nuclear-reactor-for-the-moon/</link>
+		
+		<dc:creator><![CDATA[David Lam]]></dc:creator>
+		<pubDate>Mon, 23 Nov 2026 17:23:50 +0000</pubDate>
+				<category><![CDATA[Research and Technology Mission Directorate]]></category>
+		<category><![CDATA[Technology]]></category>
+		<category><![CDATA[Technology for Living in Space]]></category>
+		<guid isPermaLink="false">https://www.nasa.gov/?p=1067373</guid>
+
+					<description><![CDATA[NASA is seeking industry partners to develop and test the first nuclear reactor designed to provide electricity on the Moon, a major step toward establishing a sustained human presence on the lunar surface.&#160; Lunar Reactor-1 (LR-1) will be a small fission power system that will generate 20 kilowatts of electricity, enough to power approximately 16 [&#8230;]]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+			</item><item>
+		<title>The Stormy Southwest Pacific  </title>
+		<link>https://science.nasa.gov/earth/earth-observatory/the-stormy-southwest-pacific/</link>
+		
+		<dc:creator><![CDATA[]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 05:01:00 +0000</pubDate>
+				<category><![CDATA[Earth Observatory]]></category>
+		<category><![CDATA[Extreme Weather Events]]></category>
+		<category><![CDATA[Moderate Resolution Imaging Spectroradiometer (MODIS)]]></category>
+		<guid isPermaLink="false">https://science.nasa.gov/earth/earth-observatory/the-stormy-southwest-pacific/</guid>
+
+					<description><![CDATA[Tropical Cyclone Xavier launched the basin’s storm season with a bang.]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+			</item><item>
+		<title>Sierra Snow Season Spins Up</title>
+		<link>https://science.nasa.gov/earth/earth-observatory/sierra-snow-season-spins-up/</link>
+		
+		<dc:creator><![CDATA[]]></dc:creator>
+		<pubDate>Wed, 18 Nov 2026 05:01:00 +0000</pubDate>
+				<category><![CDATA[Earth Observatory]]></category>
+		<category><![CDATA[Extreme Weather Events]]></category>
+		<category><![CDATA[Moderate Resolution Imaging Spectroradiometer (MODIS)]]></category>
+		<category><![CDATA[Snow]]></category>
+		<guid isPermaLink="false">https://science.nasa.gov/earth/earth-observatory/sierra-snow-season-spins-up/</guid>
+
+					<description><![CDATA[A widespread, early-season snowstorm blanketed California’s mountains in white in mid-November 2026.]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+			</item><item>
+		<title>NASA Launches Nuclear Power Systems Student Contest</title>
+		<link>https://science.nasa.gov/centers-and-facilities/glenn/nasa-launches-nuclear-power-systems-student-contest/</link>
+		
+		<dc:creator><![CDATA[]]></dc:creator>
+		<pubDate>Tue, 17 Nov 2026 22:02:48 +0000</pubDate>
+				<category><![CDATA[Glenn Research Center]]></category>
+		<category><![CDATA[Opportunities to Contribute to NASA Missions & Get Involved]]></category>
+		<category><![CDATA[Prizes, Challenges, and Crowdsourcing Program]]></category>
+		<category><![CDATA[Radioisotope Power Systems (RPS)]]></category>
+		<category><![CDATA[Technology for Space Travel]]></category>
+		<guid isPermaLink="false">https://science.nasa.gov/centers-and-facilities/glenn/nasa-launches-nuclear-power-systems-student-contest/</guid>
+
+					<description><![CDATA[NASA’s Power to Explore Student Challenge kicked off Tuesday, Nov. 17. The science, engineering, technology, and mathematics (STEM) challenge invites kindergarten through 12th grade students in the United States to learn about space nuclear power systems and illustrate how these nuclear “batteries” could help power their lunar exploration vision. Students are also invited to write […]]]></description>
+										<content:encoded></content:encoded>
+					
+		
+		
+			</item>
+	</channel>
+</rss>
