@@ -67,6 +67,26 @@ export function parseAmount(text: string): number {
   return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
+/** The owner's two yardsticks: every currency's worth in INR and in AUD. */
+export const ANCHORS: Code[] = ["INR", "AUD"];
+
+export type ReferenceRow = { code: Code; country: string; worth: Partial<Record<Code, number>> };
+
+/** For 1 unit of each currency, what it is worth in each anchor. A currency is
+    never compared with itself (INR in INR is just 1), and an anchor without a
+    rate is left out. */
+export function reference(rates: Rates, anchors: Code[] = ANCHORS): ReferenceRow[] {
+  return available(rates).map((c) => {
+    const worth: Partial<Record<Code, number>> = {};
+    for (const a of anchors) {
+      if (a === c.code) continue;
+      const v = convert(rates, c.code, a);
+      if (v !== null) worth[a] = v;
+    }
+    return { code: c.code, country: c.country, worth };
+  });
+}
+
 export function available(rates: Rates): typeof CURRENCIES[number][] {
   return CURRENCIES.filter((c) => rates[c.code] !== undefined);
 }

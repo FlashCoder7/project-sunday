@@ -1,7 +1,7 @@
 // Run: node --test src/app/board/fx.test.ts   (Node 22+)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { available, convert, formatAmount, pairText, parseAmount, ratesFromItems } from "./fx.ts";
+import { available, convert, formatAmount, pairText, parseAmount, ratesFromItems, reference } from "./fx.ts";
 
 const row = (quote: string, rate: number, extra: Record<string, unknown> = {}) => ({ payload: { base: "USD", quote, rate, ...extra } });
 const ITEMS = [row("OMR", 0.3845), row("INR", 92.66), row("AUD", 1.5039), row("AED", 3.6725), row("SGD", 1.2897),
@@ -66,6 +66,27 @@ test("a pair reads as a sentence", () => {
   const r = ratesFromItems(ITEMS)!;
   assert.equal(pairText(r, "USD", "AED"), "1 USD = 3.6725 AED");
   assert.equal(pairText(r, "USD", "AED", 100), "100 USD = 367.25 AED");
+});
+
+test("the INR and AUD reference: 1 unit of each currency, in both", () => {
+  const r = ratesFromItems(ITEMS)!;
+  const rows = reference(r);
+  assert.deepEqual(rows.map((x) => x.code).sort(), ["AED", "AUD", "INR", "OMR", "SGD", "USD"]);
+  const omr = rows.find((x) => x.code === "OMR")!;
+  assert.ok(Math.abs(omr.worth.INR! - 92.66 / 0.3845) < 1e-9);
+  assert.ok(Math.abs(omr.worth.AUD! - 1.5039 / 0.3845) < 1e-9);
+  const inr = rows.find((x) => x.code === "INR")!;
+  assert.equal(inr.worth.INR, undefined, "INR is not compared with itself");
+  assert.ok(Math.abs(inr.worth.AUD! - 1.5039 / 92.66) < 1e-12);
+  const aud = rows.find((x) => x.code === "AUD")!;
+  assert.equal(aud.worth.AUD, undefined);
+});
+
+test("the reference leaves out an anchor that has no rate", () => {
+  const r = ratesFromItems(ITEMS.filter((i) => (i.payload as { quote: string }).quote !== "AUD"))!;
+  const omr = reference(r).find((x) => x.code === "OMR")!;
+  assert.equal(omr.worth.AUD, undefined);
+  assert.ok(omr.worth.INR! > 0);
 });
 
 test("typed amounts: junk never blanks the table", () => {
