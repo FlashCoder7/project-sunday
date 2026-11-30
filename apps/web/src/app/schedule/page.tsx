@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import Icon from "../components/Icon";
 
 type Task = {
   id: string;
@@ -491,7 +492,7 @@ export default function SchedulePage() {
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-4)", fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
                             <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                               {isAllDay(event.start_time) && isAllDay(event.end_time)
-                                ? <span>🗓 All day</span>
+                                ? <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}><Icon name="calendar" size={16} /> All day</span>
                                 : <span>{formatTime(event.start_time)} – {formatTime(event.end_time)}</span>
                               }
                             </span>

@@ -10,13 +10,13 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 |---|---|---|---|
 | PS-3 to PS-12, PS-15 to PS-21, PS-23, PS-32, PS-33 | Foundations, threads, interview engine, board schema, fetchers and page | C/F | merged |
 | PS-34 to PS-36, PS-47 | UI foundation, chat redesign, five-tab nav, approval cards, currency box | C | merged |
-| PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | doing |
-| PS-24 | Command palette | F | doing |
-| PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | todo |
+| PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | PR #105 |
+| PS-24 | Command palette | F | PR #106 |
+| PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | PR #108 |
 | PS-38 to PS-45 | Convert Today, Approvals, Tasks, Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
-| PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | todo |
+| PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | PR #109 |
 | PS-62 | **Local fallback speed pack** from PS-61: explicit `num_ctx` 8192, temperature 0.2, `think:false`, windowed messages, `qwen3.5:4b` default (all env-overridable) | F | PR #110 |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |

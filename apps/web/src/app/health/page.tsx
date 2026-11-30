@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
+import Icon, { type IconName } from "../components/Icon";
 
 type HealthLog = {
   id: string;
@@ -128,7 +129,7 @@ export default function HealthPage() {
   return (
     <div style={{ padding: "var(--space-6) var(--space-5)", maxWidth: "800px", margin: "0 auto", paddingBottom: "100px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", marginBottom: "var(--space-6)" }}>
-        <Link href="/settings" style={{ color: "var(--color-text-muted)", textDecoration: "none" }}>
+        <Link href="/settings" aria-label="Back to Settings" style={{ color: "var(--color-text-muted)", textDecoration: "none" }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="19" y1="12" x2="5" y2="12" />
             <polyline points="12 19 5 12 12 5" />
@@ -142,11 +143,21 @@ export default function HealthPage() {
         <section>
           <h2 style={{ fontSize: "0.9375rem", color: "var(--color-text-muted)", marginBottom: "var(--space-3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Quick Log</h2>
           <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
-            <button onClick={addWater} style={btnStyle}>💧 Add 250ml Water</button>
-            <button onClick={() => logMeal("breakfast")} style={btnStyle}>🍳 Breakfast</button>
-            <button onClick={() => logMeal("lunch")} style={btnStyle}>🥗 Lunch</button>
-            <button onClick={() => logMeal("dinner")} style={btnStyle}>🍽️ Dinner</button>
-            <button onClick={() => logMeal("snack")} style={btnStyle}>🍎 Snack</button>
+            <button onClick={addWater} style={btnStyle}>
+              <Icon name="droplet" size={18} /> Add 250ml Water
+            </button>
+            <button onClick={() => logMeal("breakfast")} style={btnStyle}>
+              <Icon name="coffee" size={18} /> Breakfast
+            </button>
+            <button onClick={() => logMeal("lunch")} style={btnStyle}>
+              <Icon name="meal" size={18} /> Lunch
+            </button>
+            <button onClick={() => logMeal("dinner")} style={btnStyle}>
+              <Icon name="meal" size={18} /> Dinner
+            </button>
+            <button onClick={() => logMeal("snack")} style={btnStyle}>
+              <Icon name="apple" size={18} /> Snack
+            </button>
           </div>
         </section>
 
@@ -163,7 +174,9 @@ export default function HealthPage() {
           ) : (
             <div style={{ display: "grid", gap: "var(--space-3)" }}>
               <div style={cardStyle}>
-                <div style={{ fontSize: "1.75rem", padding: "var(--space-2)" }}>💧</div>
+                <div aria-hidden="true" style={{ padding: "var(--space-2)", color: "var(--color-primary)" }}>
+                  <Icon name="droplet" size={28} />
+                </div>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: "1.125rem", color: "var(--color-text)" }}>{waterToday} ml</div>
                   <div style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginTop: "2px" }}>Total Water Logged</div>
@@ -171,7 +184,9 @@ export default function HealthPage() {
               </div>
 
               <div style={cardStyle}>
-                <div style={{ fontSize: "1.75rem", padding: "var(--space-2)" }}>🍽️</div>
+                <div aria-hidden="true" style={{ padding: "var(--space-2)", color: "var(--color-primary)" }}>
+                  <Icon name="meal" size={28} />
+                </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: "1.125rem", color: "var(--color-text)" }}>Meals</div>
                   <div style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginTop: "2px", textTransform: "capitalize" }}>
@@ -190,20 +205,22 @@ export default function HealthPage() {
             {logs.map((log) => {
               const time = new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
               let label = log.metric;
-              let icon = "📝";
+              let icon: IconName = "note";
               if (log.metric === "water") {
                 label = `Water (${log.value}ml)`;
-                icon = "💧";
+                icon = "droplet";
               }
               if (log.metric === "meal") {
                 label = `Meal (${log.meal_type})`;
-                icon = "🍽️";
+                icon = "meal";
               }
               
               return (
                 <div key={log.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "var(--space-3) var(--space-4)", background: "var(--color-surface)", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-                    <span style={{ fontSize: "1.125rem" }}>{icon}</span>
+                    <span aria-hidden="true" style={{ color: "var(--color-text-muted)" }}>
+                      <Icon name={icon} size={18} />
+                    </span>
                     <span style={{ fontSize: "0.9375rem", color: "var(--color-text)", textTransform: "capitalize" }}>{label}</span>
                   </div>
                   <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", fontWeight: 500 }}>{time}</span>
