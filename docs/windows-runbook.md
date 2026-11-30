@@ -136,6 +136,10 @@ Windows setup. The watchdog (pg_cron → ntfy) is unchanged and still watches th
 `mac_heartbeat` row the worker writes; the row is named for the Mac but it is the
 worker's heartbeat wherever it runs.
 
+`mac_heartbeat.mac_name` is `socket.gethostname()`, and compose pins the
+container's hostname to `${COMPUTERNAME:-sunday-worker}`, so the Health page names
+the laptop rather than a container id that changes on every rebuild.
+
 ---
 
 ## 3. Update
