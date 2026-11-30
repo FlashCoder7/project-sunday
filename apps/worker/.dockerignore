@@ -10,6 +10,10 @@
 .env.*
 credentials.json
 token_*.json
+# AppleDouble files from a USB copy off a Mac (._.env, ._credentials.json).
+# They are not the secret, but they sit next to it and would otherwise be
+# copied into the image by the build context, which is apps/worker.
+._*
 
 # ── Runtime state ─────────────────────────────────────────────────────────
 logs/

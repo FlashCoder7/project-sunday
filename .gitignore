@@ -1,6 +1,12 @@
 # macOS
 .DS_Store
 
+# AppleDouble files. Copying the secrets off a Mac over USB leaves ._.env,
+# ._credentials.json and ._token_*.json beside the real files. They match no
+# rule for the file they shadow, so without this line they are untracked files
+# in a directory the build reads.
+._*
+
 # Node / Next.js
 node_modules/
 .next/
