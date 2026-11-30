@@ -1,0 +1,49 @@
+# Ticket plan (draft; nothing is in ClickUp yet)
+
+Numbering starts at PS-3. Each ticket = one PR, under ~300 lines, testable alone.
+Builder: **F** = Freebuff, **C** = Claude (migrations, RLS, security, `budget_gate.py`).
+Common out-of-scope for all: dependencies, `.github/`, secrets, anything outside the listed paths.
+Standing tests: `apps/worker/tests/test_brain.py`, `./supabase/tests/run.sh`, `cd apps/web && npx tsc --noEmit && npx eslint src/`.
+
+## A. Foundations
+**PS-3 Traces survive message deletion** (C). `supabase/migrations/`: `agent_turns.message_id` CASCADE -> SET NULL; check `cold_storage_archive` does not hard-delete traces.
+Done: deleting a message leaves its `agent_turns`; Traces shows "(message deleted)". Test: new case in `supabase/tests`. Out: threads. Deps: none. Apply to production after merge, verify live.
+
+**PS-4 ROADMAP refresh** (C, with owner). `ROADMAP.md`, `README.md` status. Windows head, PS-1/2/3, Vercel reconnect, new order, owner answers, what is done/dropped/deferred.
+Done: owner signs off; no stale "Mac worker" text. Tests: none. Out: code. Deps: PS-3.
+
+**PS-5 Delete merged branches; port d2c12ec if needed** (F, C decides). Done: listed branches gone; `claude/project-sunday-context-3crdqv` ported or deleted with a note. Deps: none.
+
+## B. Threads
+**PS-6 Threads schema + General backfill + `open_thread` RPC** (C). Migration per `threads.md`, RLS `user_id = auth.uid()`, partial index, FTS index.
+Done: 3-active cap holds under concurrent calls; all old messages in "General"; pinned never LRU. Tests: SQL suite (cap, LRU, pinned, soft delete, RLS). Out: UI, summaries. Deps: PS-3.
+
+**PS-7 Worker: thread-scoped history** (F). `apps/worker/main.py`, `router.py`, `agent_loop.py` pass `thread_id`; history = that thread's last 20; `final` row writes `thread_id`; `agent_turns.thread_id` nullable.
+Done: two threads never see each other's messages; loop still writes one `messages` row per turn. Tests: extend `test_agent_loop.py`. Out: summaries, drift. Deps: PS-6.
+
+**PS-8 Thread list UI + new/rename/delete/archive/pin** (F). `apps/web/src/app/chat/`, bottom sheet at 390 px, "Archive X?" confirm, cap error for all-pinned. Done: matches `ui.md`; soft-delete only. Tests: tsc, eslint, manual 390 px screenshot. Out: search, drift. Deps: PS-6, PS-7.
+
+**PS-9 Archived-thread search + reopen** (F). Search box over FTS (RPC from PS-6); reopen archives LRU via the same confirm. Done: finds a phrase in an archived thread, reopens it. Deps: PS-8.
+
+**PS-10 Rolling thread summary** (C). `summariser.py` also rewrites `threads.summary` (cap 1200 chars) in its existing call; no new call. Done: summary advances `summary_through`; zero extra requests (test counts gate calls). Tests: `test_brain.py` + new. Deps: PS-7.
+
+**PS-11 Topic-drift suggestion** (F). Pure function plus "Start a new thread?" prompt; no model call. Done: unit tests on 6 fixtures; owner can dismiss. Deps: PS-8, PS-10.
+
+## C. Assistant
+**PS-12 Interview engine** (C). Static script, fact/rule classifier, one approval card per group, resumable. Done: end-to-end with fake model produces `update_profile` and `brain_learn(source='user')` proposals, never exceeding caps. Out: UI polish. Deps: PS-7.
+**PS-13 Interview UI card** (F). Progress, pause, review learned items on Profile. Deps: PS-12.
+**PS-14 Briefing/planning context audit + gap fill** (C). Per `assistant.md` section 2. Done: briefing uses profile + rules (test). Deps: PS-12.
+
+## D. Board (one data domain per ticket)
+**PS-15 Board schema + cache + Realtime** (C). Tables per `board.md`, RLS, test that no board code imports brain executors. Deps: PS-6 (pattern only).
+**PS-16 Fetcher framework + scheduler job** (F). `apps/worker/board/__init__.py`, job registration following `_in_flight`/`add_done_callback` rules, fixture-based tests, no model. Deps: PS-15.
+**PS-17 FX fetcher** (F) (source from `research.md`). **PS-18 Policy fetchers x6** (F; may split by country). **PS-19 Markets: BEL/TATASTEEL** (F; "price unavailable" fallback if no free source). **PS-20 Tech feeds**. **PS-21 Space/science feeds**. Each: fixtures, dedupe test, rate-limit respected. Deps: PS-16.
+**PS-22 Batched summary job** (C). One call, no tools, delimited untrusted block, `items_hash` skip, stock ideas must cite a source. Done: injection fixture ("ignore previous...") yields no tool call or directive (test); <= 5 requests/day modelled. Deps: PS-16, one fetcher.
+**PS-23 Board page + tiles** (F). 2-col grid, fixed order, freshness label, tap to expand, disclaimer on Watchlist. Deps: PS-15.
+
+## E. UI polish
+**PS-24 Command palette** (F). **PS-25 Tool/approval cards inline + trace side panel** (F). Deps: PS-8.
+
+## F. Team (last)
+**PS-26 Members, projects, project_members + `is_project_member`** (C). **PS-27 Scoped prompt + executor scoping + secret-leak test** (C, gate for the phase). **PS-28 Per-user budget share in `budget_gate`** (C). **PS-29 Per-member ntfy topic** (C). **PS-30 Invites + Projects shell** (F). **PS-31 Member approvals routed to owner** (C+F).
+Prereq to inviting anyone: rotate the service-role key (ROADMAP deferred item) and confirm free-tier terms for multiple users.
