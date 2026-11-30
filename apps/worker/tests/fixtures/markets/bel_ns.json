@@ -1,0 +1,130 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "INR",
+     "symbol": "BEL.NS",
+     "exchangeName": "NSI",
+     "fullExchangeName": "NSE",
+     "instrumentType": "EQUITY",
+     "firstTradeDate": 1025495100,
+     "regularMarketTime": 1796024068,
+     "hasPrePostMarketData": false,
+     "gmtoffset": 19800,
+     "timezone": "IST",
+     "exchangeTimezoneName": "Asia/Kolkata",
+     "regularMarketPrice": 420.65,
+     "regularMarketChangePercent": 2.236,
+     "fulldayPrice": 420.65,
+     "fulldayChange": 9.2,
+     "fulldayChangePercent": 2.236,
+     "fiftyTwoWeekHigh": 473.45,
+     "fiftyTwoWeekLow": 354.55,
+     "regularMarketDayHigh": 423.65,
+     "regularMarketDayLow": 412.1,
+     "regularMarketVolume": 14031400,
+     "longName": "Bharat Electronics Limited",
+     "shortName": "BHARAT ELECTRONICS LTD",
+     "chartPreviousClose": 395.8,
+     "priceHint": 2,
+     "currentTradingPeriod": {
+      "pre": {
+       "timezone": "IST",
+       "end": 1796010300,
+       "start": 1796010300,
+       "gmtoffset": 19800
+      },
+      "regular": {
+       "timezone": "IST",
+       "end": 1796032800,
+       "start": 1796010300,
+       "gmtoffset": 19800
+      },
+      "post": {
+       "timezone": "IST",
+       "end": 1796032800,
+       "start": 1796032800,
+       "gmtoffset": 19800
+      }
+     },
+     "dataGranularity": "1d",
+     "range": "5d",
+     "validRanges": [
+      "1d",
+      "5d",
+      "1mo",
+      "3mo",
+      "6mo",
+      "1y",
+      "2y",
+      "5y",
+      "10y",
+      "ytd",
+      "max"
+     ]
+    },
+    "timestamp": [
+     1795405500,
+     1795578300,
+     1795664700,
+     1795751100,
+     1796010300
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "high": [
+        404.6499938964844,
+        405.1000061035156,
+        410.0,
+        414.5,
+        423.6499938964844
+       ],
+       "volume": [
+        6594258,
+        10976767,
+        8123673,
+        15540366,
+        14031400
+       ],
+       "close": [
+        395.79998779296875,
+        404.29998779296875,
+        404.5,
+        411.45001220703125,
+        420.6499938964844
+       ],
+       "open": [
+        404.0,
+        398.0,
+        404.0,
+        402.5,
+        414.0
+       ],
+       "low": [
+        395.79998779296875,
+        395.79998779296875,
+        403.04998779296875,
+        402.5,
+        412.1000061035156
+       ]
+      }
+     ],
+     "adjclose": [
+      {
+       "adjclose": [
+        395.79998779296875,
+        404.29998779296875,
+        404.5,
+        411.45001220703125,
+        420.6499938964844
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}
