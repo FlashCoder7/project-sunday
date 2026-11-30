@@ -18,7 +18,7 @@ from config import (
 from heartbeat import run_heartbeat
 from version import VERSION
 from router import route_special, degraded_chat
-from agent_loop import run_agent_loop
+from agent_loop import run_agent_loop, fetch_thread_history
 from summariser import maybe_summarise
 from context.loader import fetch_and_cache_profile, fetch_and_cache_directives
 from google_auth import verify_all_tokens
@@ -205,10 +205,15 @@ async def _queue_write_tier(client: Client, user_id: str, tool: str, args: dict)
     return f"I've prepared {tool} for your approval — open More → Approvals to review it."
 
 
-async def handle_message(client: Client, message: dict, history: list, user_id: str) -> bool:
+async def handle_message(client: Client, message: dict, history: list, user_id: str,
+                         thread_id: str | None = None) -> bool:
     content = message.get("content", "")
     if not content or message.get("role") != "user":
         return False
+    # The trigger from PS-6 puts every message with a user into a thread, so
+    # the row the worker already polls is where the thread comes from; callers
+    # that know it can pass it explicitly.
+    thread_id = thread_id or message.get("thread_id")
     print(f"[router] routing: {content[:60]}")
 
     async def _insert_reply(text: str, model_used: str) -> None:
@@ -218,6 +223,8 @@ async def handle_message(client: Client, message: dict, history: list, user_id: 
             "content": text,
             "model_used": model_used,
         }
+        if thread_id:
+            row["thread_id"] = thread_id
         # Design §8: the UI renders a low-power indicator off this flag, so the
         # user can tell a local answer from a cloud one.
         if model_used == "ollama":
@@ -245,6 +252,7 @@ async def handle_message(client: Client, message: dict, history: list, user_id: 
                 on_write_tier=lambda t, a: _queue_write_tier(client, user_id, t, a),
                 insert_reply=_insert_reply,
                 degraded_reply=lambda p: degraded_chat(p, content, history),
+                thread_id=thread_id,
             )
         result = special
     except Exception as e:
@@ -261,6 +269,7 @@ async def handle_message(client: Client, message: dict, history: list, user_id: 
                 "role": "assistant",
                 "content": friendly_msg,
                 "model_used": "system",
+                **({"thread_id": thread_id} if thread_id else {}),
             }).execute()
         )
         return False
@@ -799,11 +808,9 @@ async def main():
                             # Another brain already claimed this — skip
                             continue
 
-                        history = await asyncio.to_thread(
-                            lambda u=uid: client.table("messages").select("role,content").eq("user_id", u).order("created_at", desc=True).limit(20).execute()
-                        )
-                        history_list = list(reversed(history.data or []))
-                        if await handle_message(client, latest, history_list, uid):
+                        thread_id = latest.get("thread_id")
+                        history_list = await fetch_thread_history(client, uid, thread_id)
+                        if await handle_message(client, latest, history_list, uid, thread_id):
                             message_count += 1
                             await maybe_summarise(client, GEMINI_API_KEY, message_count, uid)
                         last_processed_ids[uid] = latest["id"]

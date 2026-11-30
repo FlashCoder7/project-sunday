@@ -88,6 +88,7 @@ async def log_turn(
     step_index: int,
     turn_type: str,
     *,
+    thread_id: str | None = None,
     tool_name: str | None = None,
     args: dict | None = None,
     result: str | None = None,
@@ -108,6 +109,8 @@ async def log_turn(
     }
     if message_id:
         row["message_id"] = message_id
+    if thread_id:
+        row["thread_id"] = thread_id
     if tool_name:
         row["tool_name"] = tool_name
     if args is not None:
@@ -123,12 +126,44 @@ async def log_turn(
     if latency_ms is not None:
         row["latency_ms"] = latency_ms
 
-    try:
+    async def _write(payload: dict) -> None:
         await asyncio.to_thread(
-            lambda: client.table("agent_turns").insert(row).execute()
+            lambda: client.table("agent_turns").insert(payload).execute()
         )
+
+    try:
+        await _write(row)
     except Exception as e:
+        # A database that predates PS-6 has no thread_id column. Losing every
+        # trace row over a column the turn does not need to answer would be a
+        # worse trade than recording the turn without it, so retry once.
+        if "thread_id" in row and "thread_id" in str(e).lower():
+            row.pop("thread_id")
+            try:
+                await _write(row)
+                return
+            except Exception as retry_error:
+                e = retry_error
         print(f"[loop] telemetry write failed ({turn_type}): {e}", flush=True)
+
+
+async def fetch_thread_history(
+    client: Client, user_id: str, thread_id: str | None, limit: int = 20,
+) -> list:
+    """The last `limit` messages of one thread, oldest first.
+
+    Scoped by thread when the message carries one. Pre-PS-7 rows without a
+    thread still answer this way: they fall back to the user's history, which
+    is what they had before, rather than going blank.
+    """
+    def _read():
+        query = client.table("messages").select("role,content").eq("user_id", user_id)
+        if thread_id:
+            query = query.eq("thread_id", thread_id)
+        return query.order("created_at", desc=True).limit(limit).execute()
+
+    rows = await asyncio.to_thread(_read)
+    return list(reversed(rows.data or []))
 
 
 # ── Partial answers ────────────────────────────────────────────────────────
@@ -165,6 +200,7 @@ async def run_agent_loop(
     on_write_tier,
     insert_reply,
     degraded_reply=None,
+    thread_id: str | None = None,
 ) -> bool:
     """Drive think → act → observe until an answer, a write-tier halt, or a limit.
 
@@ -181,6 +217,12 @@ async def run_agent_loop(
     run_id = str(uuid.uuid4())
     contents = build_contents(history, message)
 
+    async def _trace(step_index: int, turn_type: str, **fields) -> None:
+        # Every row of a run belongs to one thread, so the thread is stated
+        # here once rather than at each of the ten call sites below.
+        await log_turn(client, run_id, user_id, message_id, step_index, turn_type,
+                       thread_id=thread_id, **fields)
+
     step = 0
     last_call: tuple | None = None
     last_result: str | None = None
@@ -190,8 +232,8 @@ async def run_agent_loop(
 
     async def _final(text: str, *, note: str = "") -> bool:
         elapsed = int((time.monotonic() - turn_started) * 1000)
-        await log_turn(
-            client, run_id, user_id, message_id, step, "final",
+        await _trace(
+            step, "final",
             result=f"{text}{note}", model=model_used, latency_ms=elapsed,
         )
         # The loop was otherwise silent on the happy path: the last thing in
@@ -216,10 +258,7 @@ async def run_agent_loop(
         # possible.
         if status in ("exhausted", "degraded"):
             reason = "budget-exhausted" if status == "exhausted" else f"degraded-{turn.get('provider')}"
-            await log_turn(
-                client, run_id, user_id, message_id, step, "loop_break",
-                error=reason, model=model_used,
-            )
+            await _trace(step, "loop_break", error=reason, model=model_used)
 
             # Degrading before anything was gathered is not a failed turn — it
             # is what the cascade exists for. Hand the question to the chat-only
@@ -237,8 +276,8 @@ async def run_agent_loop(
             return await _final(answer + _BUDGET_SUFFIX)
 
         if status == "error":
-            await log_turn(
-                client, run_id, user_id, message_id, step, "loop_break",
+            await _trace(
+                step, "loop_break",
                 error=turn.get("message", "model error"), model=model_used,
             )
             if last_result or last_thought:
@@ -251,10 +290,7 @@ async def run_agent_loop(
 
         if text:
             last_thought = text
-            await log_turn(
-                client, run_id, user_id, message_id, step, "thought",
-                result=text, model=model_used,
-            )
+            await _trace(step, "thought", result=text, model=model_used)
 
         # ── No tool wanted: this is the answer ─────────────────────────────
         if not function_call:
@@ -268,8 +304,8 @@ async def run_agent_loop(
         # is not using what it got back. Another round costs budget and returns
         # the same thing.
         if last_call is not None and last_call == (tool, _freeze(args)):
-            await log_turn(
-                client, run_id, user_id, message_id, step, "loop_break",
+            await _trace(
+                step, "loop_break",
                 tool_name=tool, args=args, error="no-progress", model=model_used,
             )
             return await _final(best_partial_answer(last_result, last_thought))
@@ -279,13 +315,12 @@ async def run_agent_loop(
 
         # ── Write-tier: queue and halt (design §6) ─────────────────────────
         if tier != "auto":
-            await log_turn(
-                client, run_id, user_id, message_id, step, "tool_call",
-                tool_name=tool, args=args, model=model_used,
+            await _trace(
+                step, "tool_call", tool_name=tool, args=args, model=model_used,
             )
             notice = await on_write_tier(tool, args)
-            await log_turn(
-                client, run_id, user_id, message_id, step, "loop_break",
+            await _trace(
+                step, "loop_break",
                 tool_name=tool, args=args, error="write-tier-halt", model=model_used,
             )
             return await _final(notice)
@@ -295,8 +330,8 @@ async def run_agent_loop(
         # correct itself next round. Raising would lose the whole turn.
         if tool not in registry:
             err = f"unknown tool '{tool}'"
-            await log_turn(
-                client, run_id, user_id, message_id, step, "tool_result",
+            await _trace(
+                step, "tool_result",
                 tool_name=tool, args=args, error=err, model=model_used,
             )
             _observe(contents, turn["content"], tool, f"Error: {err}. Use only the declared tools.")
@@ -304,9 +339,8 @@ async def run_agent_loop(
             continue
 
         # ── Act ────────────────────────────────────────────────────────────
-        await log_turn(
-            client, run_id, user_id, message_id, step, "tool_call",
-            tool_name=tool, args=args, model=model_used,
+        await _trace(
+            step, "tool_call", tool_name=tool, args=args, model=model_used,
         )
 
         started = time.monotonic()
@@ -320,9 +354,8 @@ async def run_agent_loop(
             print(f"[loop] tool {tool} failed: {error_text}", flush=True)
         latency = int((time.monotonic() - started) * 1000)
 
-        await log_turn(
-            client, run_id, user_id, message_id, step, "tool_result",
-            tool_name=tool, args=args,
+        await _trace(
+            step, "tool_result", tool_name=tool, args=args,
             result=result_text, error=error_text,
             model=model_used, latency_ms=latency,
         )
@@ -342,9 +375,8 @@ async def run_agent_loop(
     # ── Iteration cap (design §2) ──────────────────────────────────────────
     # "[capped]" is recorded in agent_turns and deliberately not shown — the
     # user gets the best answer available, not an apology about internals.
-    await log_turn(
-        client, run_id, user_id, message_id, step, "loop_break",
-        error="cap-hit", model=model_used,
+    await _trace(
+        step, "loop_break", error="cap-hit", model=model_used,
     )
     return await _final(best_partial_answer(last_result, last_thought), note=" [capped]")
 
