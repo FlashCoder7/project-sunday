@@ -12,7 +12,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-34 to PS-36, PS-47 | UI foundation, chat redesign, five-tab nav, approval cards, currency box | C | merged |
 | PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | doing |
 | PS-24 | Command palette | F | doing |
-| PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | todo |
+| PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | PR #108 |
 | PS-38 to PS-45 | Convert Today, Approvals, Tasks, Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
