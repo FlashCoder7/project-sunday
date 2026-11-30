@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	xmlns:media="http://search.yahoo.com/mrss/" >
+
+<channel>
+	<title>electrive.com</title>
+	<atom:link href="https://www.electrive.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.electrive.com</link>
+	<description>the industry&#039;s leading emobility media</description>
+	<lastBuildDate>Fri, 27 Nov 2026 15:25:05 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.electrive.com/media/2023/09/cropped-electrive-reduced-logo-800x800px-180x180.png</url>
+	<title>electrive.com</title>
+	<link>https://www.electrive.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Alliance aims to improve charging quality for EVs in Germany</title>
+		<link>https://www.electrive.com/2026/11/29/broad-alliance-aims-to-improve-charging-quality-for-evs-in-germany/</link>
+					<comments>https://www.electrive.com/2026/11/29/broad-alliance-aims-to-improve-charging-quality-for-evs-in-germany/#respond</comments>
+		
+		<dc:creator><![CDATA[Florian Treiss]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Infrastructure]]></category>
+		<category><![CDATA[AC]]></category>
+		<category><![CDATA[Axel Sprenger]]></category>
+		<category><![CDATA[BMW]]></category>
+		<category><![CDATA[Charging Stations]]></category>
+		<category><![CDATA[DC]]></category>
+		<category><![CDATA[HPC]]></category>
+		<category><![CDATA[Marcus Liertz]]></category>
+		<category><![CDATA[OCPP]]></category>
+		<category><![CDATA[Roaming]]></category>
+		<category><![CDATA[Uscale]]></category>
+		<category><![CDATA[VDA]]></category>
+		<guid isPermaLink="false">https://www.electrive.com/?p=326805</guid>
+
+					<description><![CDATA[<div><img width="400" height="267" src="https://www.electrive.com/media/2026/11/ladestation-ladestecker-alpitronic-phoenix-contact-aral-pulse-400x267.jpg" class="attachment-medium size-medium wp-post-image" alt="Ladestation ladestecker alpitronic phoenix contact aral pulse" style="margin-bottom: 15px;" decoding="async" fetchpriority="high" loading="eager" title="ladestation ladestecker alpitronic phoenix contact aral pulse"></div>If an electric vehicle charges inadequately or fails completely, the cause is not necessarily with the operator of the charging station. Multiple stakeholders are often involved, and have so far rarely collaborated on error analysis. This should change with the formation of a broad alliance under the umbrella of the VDA, which aims to establish a cross-stakeholder quality management system for charging for the first time.]]></description>
+		
+					<wfw:commentRss>https://www.electrive.com/2026/11/29/broad-alliance-aims-to-improve-charging-quality-for-evs-in-germany/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item><item>
+		<title>Sany unveils autonomous electric construction machinery</title>
+		<link>https://www.electrive.com/2026/11/28/sany-unveils-autonomous-electric-construction-machinery/</link>
+					<comments>https://www.electrive.com/2026/11/28/sany-unveils-autonomous-electric-construction-machinery/#respond</comments>
+		
+		<dc:creator><![CDATA[Jasmin Apitzsch-Krause]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Commercial Vehicles]]></category>
+		<category><![CDATA[Bauma]]></category>
+		<category><![CDATA[BEV]]></category>
+		<category><![CDATA[China]]></category>
+		<category><![CDATA[Construction Machinery]]></category>
+		<category><![CDATA[Dump Truck]]></category>
+		<category><![CDATA[Sany]]></category>
+		<guid isPermaLink="false">https://www.electrive.com/?p=327298</guid>
+
+					<description><![CDATA[<div><img width="400" height="267" src="https://www.electrive.com/media/2026/11/20261124-sany-muldenkipper-skt165ei-kabinenlos-400x267.jpg" class="attachment-medium size-medium wp-post-image" alt="Der autonome E-Bergbau-Lkw SKT165Ei von Sany kommt ohne Fahrerkabine aus." style="margin-bottom: 15px;" decoding="async" loading="eager" title="20261124 sany muldenkipper skt165ei kabinenlos"></div>At bauma China 2026 in Shanghai, Chinese construction machinery manufacturer Sany is presenting several electric machines specifically developed for autonomous operation. The new products include a battery-electric mining truck in the 100-ton class with 800-volt technology and an electric roller with over 1,000 kWh of battery capacity.]]></description>
+		
+					<wfw:commentRss>https://www.electrive.com/2026/11/28/sany-unveils-autonomous-electric-construction-machinery/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item><item>
+		<title>Bolt launches autonomous ride-hailing service in Luxembourg</title>
+		<link>https://www.electrive.com/2026/11/28/bolt-launches-autonomous-ride-hailing-service-in-luxembourg/</link>
+					<comments>https://www.electrive.com/2026/11/28/bolt-launches-autonomous-ride-hailing-service-in-luxembourg/#respond</comments>
+		
+		<dc:creator><![CDATA[Cora Werwitzke]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 10:00:00 +0000</pubDate>
+				<category><![CDATA[Autonomous Driving]]></category>
+		<category><![CDATA[Fleet]]></category>
+		<category><![CDATA[Arcfox]]></category>
+		<category><![CDATA[Arcfox Alpha T5]]></category>
+		<category><![CDATA[autonomous driving]]></category>
+		<category><![CDATA[Bolt]]></category>
+		<category><![CDATA[Luxembourg]]></category>
+		<category><![CDATA[Pony.ai]]></category>
+		<category><![CDATA[ride hailing]]></category>
+		<category><![CDATA[Stellantis]]></category>
+		<guid isPermaLink="false">https://www.electrive.com/?p=327339</guid>
+
+					<description><![CDATA[<div><img width="400" height="267" src="https://www.electrive.com/media/2026/11/bolt-stellantis-ponyai-luxemburg-l4-arcfox-2026-400x267.jpg" class="attachment-medium size-medium wp-post-image" alt="Bolt stellantis ponyai luxemburg l4 arcfox" style="margin-bottom: 15px;" decoding="async" loading="eager" title="bolt stellantis ponyai luxemburg l4 arcfox 2026"></div>Bolt has officially launched its self-driving car service in Luxembourg. The vehicles operate in autonomous mode at SAE Level 4 and are equipped with Pony.ai's seventh-generation driving system. The fleet consists of the electric SUV Arcfox Alpha T5.]]></description>
+		
+					<wfw:commentRss>https://www.electrive.com/2026/11/28/bolt-launches-autonomous-ride-hailing-service-in-luxembourg/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item><item>
+		<title>Arriva secures two-billion-euro contract for electric buses in North Holland</title>
+		<link>https://www.electrive.com/2026/11/28/arriva-secures-two-billion-euro-contract-for-electric-buses-in-north-holland/</link>
+					<comments>https://www.electrive.com/2026/11/28/arriva-secures-two-billion-euro-contract-for-electric-buses-in-north-holland/#respond</comments>
+		
+		<dc:creator><![CDATA[Victoria Zippmann]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 09:00:00 +0000</pubDate>
+				<category><![CDATA[Fleet]]></category>
+		<category><![CDATA[Arriva]]></category>
+		<category><![CDATA[Electric buses]]></category>
+		<category><![CDATA[Netherlands]]></category>
+		<category><![CDATA[North Holland]]></category>
+		<guid isPermaLink="false">https://www.electrive.com/?p=327295</guid>
+
+					<description><![CDATA[<div><img width="400" height="267" src="https://www.electrive.com/media/2026/11/arriva-north-west-north-holland-2026-400x267.jpg" class="attachment-medium size-medium wp-post-image" alt="Arriva north west north holland" style="margin-bottom: 15px;" decoding="async" loading="eager" title="arriva north west north holland 2026"></div>Arriva has secured a long-term contract for bus services in the northwest of the Dutch province of North Holland. The agreement includes the deployment of over 200 electric buses as well as adjustments to the route network. With this, Arriva continues its growth trajectory in the Netherlands following several major contracts.]]></description>
+		
+					<wfw:commentRss>https://www.electrive.com/2026/11/28/arriva-secures-two-billion-euro-contract-for-electric-buses-in-north-holland/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>

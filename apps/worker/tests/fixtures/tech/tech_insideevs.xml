@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <language>en-us</language>
+    <title>InsideEVs - News</title>
+    <link>https://insideevs.com/news/</link>
+    <description>Get breaking news, in-depth articles and press releases covering News</description>
+    <lastBuildDate>Mon, 30 Nov 2026 06:00:12 +0000</lastBuildDate>
+    <image>
+      <url>https://insideevs.com/favicon.ico</url>
+      <title>InsideEVs</title>
+      <link>https://insideevs.com/</link>
+    </image>
+    <generator>Laminas_Feed_Writer 2 (https://getlaminas.org)</generator>
+    <item>
+      <title>Tesla Already Ate Up 90% Of Canada's Chinese EV Import Quota</title>
+      <description><![CDATA[One Canadian legislator says that Tesla accounts for 90% of the country's Chinese EV imports since the quota launched earlier this year]]></description>
+      <pubDate>Sun, 29 Nov 2026 13:00:00 +0000</pubDate>
+      <link>https://insideevs.com/news/816536/tesla-china-ev-import-canada/</link>
+      <guid>https://insideevs.com/news/816536/tesla-china-ev-import-canada/</guid>
+      <enclosure type="image/jpeg" length="24022" url="https://cdn.motor1.com/images/mgl/L3xBz3/s3/tesla-canada.jpg"/>
+    </item><item>
+      <title>$30,000 Ford Fathom: Inside The Structural LFP Battery That Makes It All Possible</title>
+      <description><![CDATA[The battery chemistry helps keep costs low. The prismatic cell takes the advantages far beyond that.]]></description>
+      <pubDate>Sat, 28 Nov 2026 14:00:00 +0000</pubDate>
+      <link>https://insideevs.com/news/816662/ford-fathom-lfp-prismatic-battery/</link>
+      <guid>https://insideevs.com/news/816662/ford-fathom-lfp-prismatic-battery/</guid>
+      <enclosure type="image/jpeg" length="25916" url="https://cdn.motor1.com/images/mgl/E6X9Vq/s3/final-inspection.jpg"/>
+    </item><item>
+      <title>I've Driven Dozens Of Chinese Cars. Americans Are Missing Out On These 4 Features</title>
+      <description><![CDATA[China's car market is full of wild features, from in-car refrigerators to self-closing doors. These are my favorites. ]]></description>
+      <pubDate>Sat, 28 Nov 2026 13:00:00 +0000</pubDate>
+      <link>https://insideevs.com/news/816685/chinese-ev-features-wild-four/</link>
+      <guid>https://insideevs.com/news/816685/chinese-ev-features-wild-four/</guid>
+      <enclosure type="image/jpeg" length="28331" url="https://cdn.motor1.com/images/mgl/6Z4BpZ/s3/li-auto-i8.jpg"/>
+    </item><item>
+      <title>EVs Outsold Gas And Diesel Cars Combined In The EU In October</title>
+      <description><![CDATA[A year ago, gas and diesel had a 127,000-car lead. This October, EVs finished nearly 70,000 cars ahead.]]></description>
+      <pubDate>Fri, 27 Nov 2026 15:15:52 +0000</pubDate>
+      <link>https://insideevs.com/news/817061/eu-ev-sales-october-jump/</link>
+      <guid>https://insideevs.com/news/817061/eu-ev-sales-october-jump/</guid>
+      <enclosure type="image/jpeg" length="40069" url="https://cdn.motor1.com/images/mgl/xqO0bk/s3/bmw-i3-xdrive-50.jpg"/>
+    </item>
+  </channel>
+</rss>
