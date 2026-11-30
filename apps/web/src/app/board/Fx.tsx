@@ -5,21 +5,22 @@
 import { useState } from "react";
 import { safeHttps, hostOf, type Item } from "./board";
 import {
-  CURRENCIES, available, convert, formatAmount, parseAmount, type Code, type Rates,
+  ANCHORS, CURRENCIES, available, convert, formatAmount, parseAmount, reference, type Code, type Rates,
 } from "./fx";
 import "./fx.css";
 
 /** In the tile: "1 USD =" and the other five. */
 export function FxTileBody({ rates }: { rates: Rates }) {
-  const others = available(rates).filter((c) => c.code !== "USD");
+  const base: Code = rates.INR ? "INR" : "USD";
+  const others = available(rates).filter((c) => c.code !== base);
   return (
     <span className="fx-mini">
-      <span className="fx-mini-head">1 USD =</span>
+      <span className="fx-mini-head">1 unit in {base}</span>
       <span className="fx-mini-grid">
         {others.map((c) => (
           <span key={c.code}>
             <i>{c.code}</i>
-            <b>{formatAmount(rates[c.code] ?? null)}</b>
+            <b>{formatAmount(convert(rates, c.code, base))}</b>
           </span>
         ))}
       </span>
@@ -29,7 +30,7 @@ export function FxTileBody({ rates }: { rates: Rates }) {
 
 export function FxDetail({ rates, items }: { rates: Rates; items: Item[] }) {
   const list = available(rates);
-  const [from, setFrom] = useState<Code>(rates.USD ? "USD" : list[0].code);
+  const [from, setFrom] = useState<Code>(rates.INR ? "INR" : list[0].code);
   const [text, setText] = useState("1");
   const amount = parseAmount(text);
   const others = list.filter((c) => c.code !== from);
@@ -38,8 +39,41 @@ export function FxDetail({ rates, items }: { rates: Rates; items: Item[] }) {
   const meta = (direct?.payload ?? {}) as Record<string, unknown>;
   const href = safeHttps(direct?.url ?? null);
 
+  const anchors = ANCHORS.filter((a) => rates[a] !== undefined);
+
   return (
     <div className="fx">
+      {anchors.length > 0 && (
+        <section aria-label={`What 1 unit of each currency is worth in ${anchors.join(" and ")}`}>
+          <div className="label" style={{ marginBottom: "var(--space-2)" }}>
+            What 1 unit is worth in {anchors.join(" and ")}
+          </div>
+          <table className="fx-ref">
+            <thead>
+              <tr>
+                <th scope="col"><span className="sr-only">Currency</span></th>
+                {anchors.map((a) => <th key={a} scope="col">in {a}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {reference(rates, anchors).map((r) => (
+                <tr key={r.code}>
+                  <th scope="row">
+                    <span className="fx-code">1 {r.code}</span>
+                    <span className="fx-country">{r.country}</span>
+                  </th>
+                  {anchors.map((a) => (
+                    <td key={a} className={r.worth[a] === undefined ? "fx-self" : undefined}>
+                      {r.worth[a] === undefined ? "–" : formatAmount(r.worth[a] ?? null)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
       <div>
         <div className="label" style={{ marginBottom: "var(--space-2)" }}>Convert from</div>
         <div className="fx-chips" role="radiogroup" aria-label="Convert from">

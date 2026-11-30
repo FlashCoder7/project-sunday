@@ -1,7 +1,7 @@
 /* Currency box (PS-47). */
 .fx-mini { display: flex; flex-direction: column; gap: var(--space-1); }
 .fx-mini-head { font-size: var(--text-sm); color: var(--color-text-muted); }
-.fx-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--space-3); font-size: var(--text-sm); }
+.fx-mini-grid { display: grid; grid-template-columns: 1fr; gap: 2px; font-size: var(--text-sm); }
 .fx-mini-grid span { display: flex; justify-content: space-between; gap: var(--space-2); }
 .fx-mini-grid b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .fx-mini-grid i { font-style: normal; color: var(--color-text-muted); }
@@ -38,6 +38,14 @@
 .fx-country { font-size: var(--text-xs); color: var(--color-text-muted); }
 .fx-val { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .fx-inv { grid-column: 1 / -1; margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+.fx-ref { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+.fx-ref th, .fx-ref td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); text-align: right; }
+.fx-ref thead th { border-top: none; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; }
+.fx-ref tbody th { text-align: left; font-weight: 400; }
+.fx-ref tbody th .fx-code, .fx-ref tbody th .fx-country { display: block; }
+.fx-ref td { font-size: var(--text-md); font-weight: 600; }
+.fx-ref td.fx-self { color: var(--color-text-faint); font-weight: 400; }
 
 .fx-all summary { min-height: 44px; display: flex; align-items: center; color: var(--color-primary); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .fx-table { border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; min-width: 100%; }
