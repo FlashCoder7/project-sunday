@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	xmlns:media="http://search.yahoo.com/mrss/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" >
+
+<channel>
+	<title>Arabian Business: Latest News on the Middle East, Real Estate, Finance, and More</title>
+	<atom:link href="https://www.arabianbusiness.com/feed" rel="self" type="application/rss+xml" />
+	<link>https://www.arabianbusiness.com</link>
+	<description></description>
+	<lastBuildDate>Mon, 30 Nov 2026 07:07:00 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+	<itunes:subtitle>Arabian Business: Latest News on the Middle East, Real Estate, Finance, and More</itunes:subtitle>
+	<itunes:summary></itunes:summary>
+	<itunes:explicit>false</itunes:explicit>
+	<item>
+		<title>A Scent of Legacy</title>
+		<link>https://www.arabianbusiness.com/t-magazine/a-scent-of-legacy-henry-jacques</link>
+		
+		<dc:creator><![CDATA[Rowana Parker]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 07:00:27 +0000</pubDate>
+				<category><![CDATA[T-Magazine]]></category>
+		<category><![CDATA[Beauty]]></category>
+		<category><![CDATA[Henry Jacques]]></category>
+		<category><![CDATA[perfume]]></category>
+		<category><![CDATA[Private Collection]]></category>
+		<category><![CDATA[Sheikh Zayed bin Sultan Al Nahyan]]></category>
+		<guid isPermaLink="false">https://www.arabianbusiness.com/?p=1150623</guid>
+
+					<description><![CDATA[A rare release of three fragrances associated with Sheikh Zayed bin Sultan Al Nahyan offers a glimpse into the enduring relationship between perfume, memory and the UAE.]]></description>
+		
+		
+		
+		<post-id>1150623</post-id><post-type>post</post-type>	</item><item>
+		<title>UAE President orders release of 3,943 inmates for National Day</title>
+		<link>https://www.arabianbusiness.com/abnews/uae-president-orders-release-of-3943-inmates-for-national-day</link>
+		
+		<dc:creator><![CDATA[Staff Writer]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 06:49:46 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Sheikh Mohamed bin Zayed Al Nahyan]]></category>
+		<category><![CDATA[UAE]]></category>
+		<guid isPermaLink="false">https://www.arabianbusiness.com/?p=1150644</guid>
+
+					<description><![CDATA[Sheikh Mohamed bin Zayed Al Nahyan will also settle all financial fines imposed on the pardoned individuals.]]></description>
+		
+		
+		
+		<post-id>1150644</post-id><post-type>post</post-type>	</item><item>
+		<title>Etihad Rail expands passenger network to six stations ahead of National Day break</title>
+		<link>https://www.arabianbusiness.com/abnews/etihad-rail-expands-passenger-network-to-six-stations-ahead-of-national-day-break</link>
+		
+		<dc:creator><![CDATA[Staff Writer]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 05:43:51 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Abu Dhabi]]></category>
+		<category><![CDATA[Dubai]]></category>
+		<category><![CDATA[Etihad Rail]]></category>
+		<category><![CDATA[UAE]]></category>
+		<guid isPermaLink="false">https://www.arabianbusiness.com/?p=1150611</guid>
+
+					<description><![CDATA[Two new stops in Abu Dhabi’s Al Dhafra region began operations on Monday.]]></description>
+		
+		
+		
+		<post-id>1150611</post-id><post-type>post</post-type>	</item><item>
+		<title>UAE President honours nation’s fallen heroes on Commemoration Day</title>
+		<link>https://www.arabianbusiness.com/abnews/uae-president-honours-nations-fallen-heroes-on-commemoration-day</link>
+		
+		<dc:creator><![CDATA[Staff Writer]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 05:20:36 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Dubai]]></category>
+		<category><![CDATA[Sheikh Mohamed bin Zayed]]></category>
+		<category><![CDATA[UAE]]></category>
+		<guid isPermaLink="false">https://www.arabianbusiness.com/?p=1150597</guid>
+
+					<description><![CDATA[He marked the annual occasion on November 30.]]></description>
+		
+		
+		
+		<post-id>1150597</post-id><post-type>post</post-type>	</item></channel>
+</rss>
