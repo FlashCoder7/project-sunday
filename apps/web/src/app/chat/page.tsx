@@ -5,7 +5,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_MESSAGES_LOADED } from "@/lib/constants";
+import Icon, { type IconName } from "../components/Icon";
 import ThreadSheet from "./ThreadSheet";
+import "./chat.css";
 import {
   defaultThread,
   isThread,
@@ -46,121 +48,41 @@ function formatTime(iso: string): string {
   }
 }
 
-/* ── Thinking indicator ─────────────────────────────────── */
-function ThinkingDot() {
+/* ── Sunday is working ─────────────────────────────────── */
+function Typing() {
   return (
-    <div style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "var(--space-3)",
-      padding: "var(--space-3) 0",
-    }}>
-      <span style={{
-        width: 6,
-        height: 6,
-        borderRadius: "50%",
-        background: "var(--color-primary)",
-        animation: "pulse-dot 1.4s ease-in-out infinite",
-        flexShrink: 0,
-      }} />
-      <span style={{
-        fontSize: "0.8125rem",
-        color: "var(--color-text-faint)",
-      }}>
-        Thinking…
-      </span>
-      <style>{`
-        @keyframes pulse-dot {
-          0%, 100% { opacity: 0.3; transform: scale(0.85); }
-          50% { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
+    <div className="msg msg-assistant" role="status" aria-label="Sunday is thinking">
+      <span className="typing" aria-hidden="true"><i /><i /><i /></span>
     </div>
   );
 }
 
-/* ── Message row ────────────────────────────────────────── */
+/* ── Message ───────────────────────────────────────────────
+   You: a bubble on the right. Sunday: plain text, full width. The time is always
+   visible under the message (it used to hide behind an invisible tap). */
 function MessageRow({ msg }: { msg: Message }) {
-  const [showTime, setShowTime] = useState(false);
   const isUser = msg.role === "user";
-
+  const model = !isUser && msg.model_used && msg.model_used !== "system" ? ` · ${msg.model_used}` : "";
   return (
-    <div
-      onClick={() => setShowTime((v) => !v)}
-      style={{
-        display: "flex",
-        gap: "var(--space-3)",
-        padding: "var(--space-2) 0",
-        cursor: "default",
-      }}
-    >
-      {/* Accent bar for user messages */}
-      <div style={{
-        width: 2,
-        flexShrink: 0,
-        borderRadius: 1,
-        background: isUser ? "var(--color-primary)" : "transparent",
-        marginTop: 2,
-        marginBottom: 2,
-      }} />
-
-      <div style={{ flex: 1, minWidth: 0 }}>
-        {/* Role label */}
-        <div style={{
-          display: "flex",
-          alignItems: "baseline",
-          gap: "var(--space-2)",
-          marginBottom: "var(--space-1)",
-        }}>
-          <span style={{
-            fontSize: "0.75rem",
-            fontWeight: 600,
-            color: isUser ? "var(--color-primary)" : "var(--color-text-muted)",
-            letterSpacing: "0.02em",
-            textTransform: "uppercase",
-          }}>
-            {isUser ? "You" : "Sunday"}
-          </span>
-          {/* Timestamp — shown on tap (mobile) */}
-          <span style={{
-            fontSize: "0.6875rem",
-            color: "var(--color-text-faint)",
-            opacity: showTime ? 1 : 0,
-            transition: "opacity 150ms",
-          }}>
-            {/* The server and the browser format a local time differently, so
-                this used to render blank until a mount effect flipped a flag —
-                a setState in an effect body purely to say "we are on the
-                client now". suppressHydrationWarning says the same thing to
-                React directly, and the time is correct on first paint. */}
-            <span suppressHydrationWarning>{formatTime(msg.created_at)}</span>
-          </span>
-          {!isUser && msg.model_used && msg.model_used !== "system" && (
-            <span style={{
-              fontSize: "0.6875rem",
-              color: "var(--color-text-faint)",
-              marginLeft: "auto",
-              opacity: showTime ? 1 : 0,
-              transition: "opacity 150ms",
-            }}>
-              {msg.model_used}
-            </span>
-          )}
+    <div className={`msg ${isUser ? "msg-user" : "msg-assistant"}`}>
+      <div className={isUser ? "msg-bubble" : "msg-text"}>
+        <div className="markdown-body">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
         </div>
-
-        {/* Content */}
-        <div className="markdown-body" style={{
-          color: isUser ? "var(--color-text)" : "var(--color-text)",
-          fontSize: "0.9375rem",
-        }}>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {msg.content}
-          </ReactMarkdown>
-        </div>
+      </div>
+      {/* Server and browser format a local time differently; the time is right on first paint. */}
+      <div className="msg-meta">
+        <span suppressHydrationWarning>{formatTime(msg.created_at)}</span>{model}
       </div>
     </div>
   );
 }
+
+const STARTERS: { icon: IconName; label: string; text: string }[] = [
+  { icon: "user", label: "Interview me", text: "interview me" },
+  { icon: "calendar", label: "Plan my day", text: "What is on my calendar today, and when do I need to leave for each thing?" },
+  { icon: "map-pin", label: "Where do I need to be next?", text: "Where do I need to be next, and when should I leave?" },
+];
 
 /* ── Chat page ──────────────────────────────────────────── */
 export default function ChatPage() {
@@ -170,6 +92,10 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  // The thread a reply is awaited in. Derived with the last message below, so it
+  // clears itself when the reply lands or the thread changes; no effect needed.
+  const [awaitingThread, setAwaitingThread] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userName, setUserName] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
@@ -423,10 +349,10 @@ export default function ChatPage() {
     el.style.height = Math.min(el.scrollHeight, 120) + "px";
   }, [input]);
 
-  const send = async () => {
-    if (!input.trim() || loading) return;
-    const text = input.trim();
-    setInput("");
+  const send = async (override?: string) => {
+    const text = (override ?? input).trim();
+    if (!text || loading) return;
+    if (override === undefined) setInput("");
     setLoading(true);
     setError(null);
 
@@ -450,13 +376,34 @@ export default function ChatPage() {
           );
         });
       }
+      setAwaitingThread(activeThreadId);
       offlineTimerRef.current = setTimeout(() => setWorkerOffline(true), 12000);
     } catch (e) {
+      // The text was cleared on the way in; a failed send must not eat it.
+      if (override === undefined) setInput(text);
       const msg = e instanceof Error ? e.message : "unknown error";
       setError(`Send failed: ${msg}`);
     } finally {
       setLoading(false);
     }
+  };
+
+  const clearThread = async () => {
+    setMenuOpen(false);
+    if (!userId || !activeThreadId) return;
+    if (!window.confirm("Clear this thread's messages?")) return;
+    // Soft delete. This was once a hard DELETE that took the whole history, and
+    // the agent_turns traces with it; CLAUDE.md says soft-delete only.
+    const { error: clearErr } = await supabase
+      .from("messages")
+      .update({ is_deleted: true })
+      .eq("user_id", userId)
+      .eq("thread_id", activeThreadId);
+    if (clearErr) {
+      setError(`Could not clear the thread: ${clearErr.message}`);
+      return;
+    }
+    setMessages([]);
   };
 
   const activeThread = threads.find((t) => t.id === activeThreadId) ?? null;
@@ -597,13 +544,14 @@ export default function ChatPage() {
     setThreads((prev) => prev.filter((x) => x.id !== t.id));
   };
 
+  const lastMessage = messages.length ? messages[messages.length - 1] : null;
+  const waiting = awaitingThread === activeThreadId && lastMessage?.role === "user" && !workerOffline;
+  const connLabel = connStatus === "connected" ? "Connected" : connStatus === "reconnecting" ? "Reconnecting" : "Offline";
+  const connClass = connStatus === "connected" ? "conn-ok" : connStatus === "reconnecting" ? "conn-wait" : "conn-bad";
+  const canSend = !loading && !!input.trim() && !!activeThreadId;
+
   return (
-    <div style={{
-      display: "flex",
-      flexDirection: "column",
-      height: "calc(100dvh - var(--nav-top-total))",
-      paddingBottom: "calc(var(--nav-bottom-h) + var(--safe-area-bottom))",
-    }}>
+    <div className="chat">
       {sheetOpen && (
         <ThreadSheet
           threads={threads}
@@ -620,133 +568,62 @@ export default function ChatPage() {
           onReopen={(t) => { void reopenThread(t); }}
         />
       )}
-      {/* Header: the open thread (tap = thread sheet), clear, connection */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "var(--space-2)",
-        padding: "var(--space-2) var(--space-4)",
-      }}>
+
+      {menuOpen && (
+        <>
+          <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Thread actions">
+            <button
+              className="btn btn-danger"
+              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "var(--space-2)" }}
+              onClick={() => { void clearThread(); }}
+              disabled={!messages.length}
+            >
+              <Icon name="trash" size={18} /> Clear messages in this thread
+            </button>
+            <button className="btn" style={{ width: "100%", marginTop: "var(--space-2)" }} onClick={() => setMenuOpen(false)}>
+              Cancel
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* Header: the open thread (tap = thread sheet), new thread, connection, more */}
+      <header className="chat-header">
         <button
+          className="chat-title"
           onClick={() => { setSheetError(null); setSheetOpen(true); }}
           aria-haspopup="dialog"
-          aria-label={`Threads — ${activeThread?.title ?? "none open"}`}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            background: "transparent",
-            border: "none",
-            padding: "var(--space-1) 0",
-            color: "var(--color-text)",
-            textAlign: "left",
-          }}
+          aria-label={`Threads, ${activeThread?.title ?? "none open"}`}
         >
-          <span style={{
-            fontSize: "var(--text-md)",
-            fontWeight: 500,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}>
-            {activeThread?.title ?? "Threads"}
-          </span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-            style={{ flexShrink: 0, color: "var(--color-text-faint)" }}>
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
+          <span>{activeThread?.title ?? "Threads"}</span>
+          <Icon name="chevron-down" size={18} />
         </button>
-        <button
-          onClick={async () => {
-            console.log("[clear chat] clicked, userId:", userId);
-            if (!userId) {
-              console.log("[clear chat] userId not ready, aborting");
-              return;
-            }
-            if (!activeThreadId) return;
-            const confirmed = window.confirm("Clear this thread's messages?");
-            if (!confirmed) return;
-            // Soft delete. This was a hard DELETE, and it took the user's
-            // whole history with it — plus every agent_turns row, because
-            // message_id is ON DELETE CASCADE, so clearing the chat silently
-            // destroyed the trace view's data too. CLAUDE.md says soft-delete
-            // only for messages; this is the path that wasn't honouring it.
-            await supabase
-              .from("messages")
-              .update({ is_deleted: true })
-              .eq("user_id", userId)
-              .eq("thread_id", activeThreadId);
-            setMessages([]);
-            console.log("[clear chat] done");
-          }}
-          style={{
-            background: "transparent",
-            border: "none",
-            color: "var(--color-text-faint)",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "var(--space-1)",
-          }}
-          title={userId ? "Clear Chat" : "Waiting for user data..."}
-          aria-label={userId ? "Clear Chat" : "Waiting for user data..."}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="3 6 5 6 21 6" />
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          </svg>
+        <span className={`conn-dot ${connClass}`} role="img" aria-label={connLabel} title={connLabel} />
+        <button className="icon-btn" aria-label="New thread" onClick={() => { void createThread(); }} disabled={sheetBusy}>
+          <Icon name="plus" size={20} />
         </button>
-        
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          fontSize: "0.6875rem",
-          color: "var(--color-text-faint)",
-          gap: "6px",
-        }}>
-          {connStatus === "reconnecting" ? "Reconnecting..." : connStatus === "connected" ? "Connected" : "Offline"}
-          <span style={{
-            width: 6,
-            height: 6,
-            borderRadius: "50%",
-            background: connStatus === "connected" ? "var(--color-success, #6daa45)" : connStatus === "reconnecting" ? "var(--color-warning, #e8a020)" : "var(--color-danger, #c44d4d)",
-            display: "inline-block"
-          }} />
-        </div>
-      </div>
+        <button className="icon-btn" aria-label="Thread actions" onClick={() => setMenuOpen(true)} disabled={!activeThreadId}>
+          <Icon name="more" size={20} />
+        </button>
+      </header>
 
       {/* Message stream */}
-      <div style={{
-        flex: 1,
-        overflowY: "auto",
-        padding: "0 var(--space-5) var(--space-4) var(--space-5)",
-        display: "flex",
-        flexDirection: "column",
-      }}>
+      <div className="chat-stream">
         {messages.length === 0 && !error && (
-          <div style={{
-            margin: "auto",
-            textAlign: "center",
-            color: "var(--color-text-faint)",
-            paddingTop: "4rem",
-          }}>
-            <div style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "1.5rem",
-              color: "var(--color-primary)",
-              marginBottom: "var(--space-4)",
-              opacity: 0.7,
-            }}>◈</div>
-            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", fontWeight: 500 }}>
-              {userName ? `Hey, ${userName}.` : "Hey there."}
-            </p>
-            <p style={{ fontSize: "0.8125rem", marginTop: "var(--space-2)" }}>
-              What are we working on?
-            </p>
+          <div className="chat-empty">
+            <h2>{userName ? `Hey, ${userName}.` : "Hey there."}</h2>
+            <p className="t-sm muted" style={{ marginTop: "var(--space-2)" }}>What are we working on?</p>
+            {activeThreadId && (
+              <div className="starters">
+                {STARTERS.map((st) => (
+                  <button key={st.label} className="starter" onClick={() => { void send(st.text); }} disabled={loading}>
+                    <Icon name={st.icon} size={20} />
+                    <span>{st.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -754,45 +631,27 @@ export default function ChatPage() {
           <MessageRow key={msg.id} msg={msg} />
         ))}
 
-        {loading && <ThinkingDot />}
-        
+        {waiting && <Typing />}
+
         {workerOffline && (
-          <div style={{
-            fontSize: "0.8125rem",
-            color: "var(--color-text-faint)",
-            padding: "var(--space-2) 0",
-            textAlign: "center",
-          }}>
-            Worker appears offline — message queued, will respond when reconnected.
+          <div className="chat-notice" role="status">
+            Sunday&apos;s worker looks offline. Your message is saved and will be answered when it reconnects.
           </div>
         )}
 
         <div ref={bottomRef} />
       </div>
 
-      {/* Error bar */}
       {error && (
-        <div style={{
-          padding: "var(--space-2) var(--space-5)",
-          background: "rgba(196, 77, 77, 0.08)",
-          color: "var(--color-danger)",
-          fontSize: "0.8125rem",
-          borderTop: "1px solid var(--color-border)",
-        }}>
+        <div className="error-bar" role="alert" style={{ margin: "0 var(--space-4) var(--space-2)" }}>
           {error}
         </div>
       )}
 
-      {/* Input bar */}
-      <div style={{
-        padding: "var(--space-3) var(--space-5)",
-        borderTop: "1px solid var(--color-border)",
-        background: "var(--color-surface)",
-        display: "flex",
-        alignItems: "flex-end",
-        gap: "var(--space-3)",
-      }}>
+      {/* Composer: 16px text so phones do not zoom in, a 44px send button */}
+      <div className="chat-composer">
         <textarea
+          className="chat-input"
           ref={textareaRef}
           disabled={!activeThreadId}
           value={input}
@@ -801,51 +660,15 @@ export default function ChatPage() {
             // Guard IME composition (Japanese/Chinese/Korean input)
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
-              send();
+              void send();
             }
           }}
           placeholder={activeThreadId ? "Message Sunday…" : "Start a thread first…"}
+          aria-label="Message Sunday"
           rows={1}
-          style={{
-            flex: 1,
-            background: "var(--color-surface-2)",
-            border: "1px solid var(--color-border)",
-            borderRadius: "var(--radius-lg)",
-            padding: "var(--space-3) var(--space-4)",
-            color: "var(--color-text)",
-            resize: "none",
-            lineHeight: 1.5,
-            fontSize: "0.9375rem",
-            outline: "none",
-            maxHeight: "120px",
-            overflowY: "auto",
-          }}
         />
-        <button
-          onClick={send}
-          disabled={loading || !input.trim()}
-          aria-label="Send message"
-          style={{
-            width: 36,
-            height: 36,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: loading || !input.trim() ? "transparent" : "var(--color-primary)",
-            border: loading || !input.trim() ? "1px solid var(--color-border)" : "none",
-            borderRadius: "var(--radius-md)",
-            opacity: loading || !input.trim() ? 0.4 : 1,
-            transition: "opacity 150ms, background 150ms",
-            cursor: loading || !input.trim() ? "not-allowed" : "pointer",
-            flexShrink: 0,
-          }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-            stroke={loading || !input.trim() ? "var(--color-text-faint)" : "#fff"}
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13" />
-            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-          </svg>
+        <button className="chat-send" onClick={() => { void send(); }} disabled={!canSend} aria-label="Send message">
+          <Icon name="send" size={20} />
         </button>
       </div>
     </div>
