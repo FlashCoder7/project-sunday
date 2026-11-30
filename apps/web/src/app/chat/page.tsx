@@ -6,6 +6,8 @@ import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_MESSAGES_LOADED } from "@/lib/constants";
 import Icon, { type IconName } from "../components/Icon";
+import ApprovalCard from "../components/ApprovalCard";
+import { isAction, type Action } from "@/lib/approvals";
 import ThreadSheet from "./ThreadSheet";
 import "./chat.css";
 import {
@@ -98,6 +100,10 @@ export default function ChatPage() {
   // clears itself when the reply lands or the thread changes; no effect needed.
   const [awaitingThread, setAwaitingThread] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Approvals: this thread's, plus every one still waiting (the tray lists them all).
+  const [actions, setActions] = useState<Action[]>([]);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const reloadActionsRef = useRef<() => void>(() => {});
   const [error, setError] = useState<string | null>(null);
   const [userName, setUserName] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
@@ -394,13 +400,62 @@ export default function ChatPage() {
     };
   }, [supabase, threadId]);
 
+  // Approvals for this thread, and anything still waiting anywhere. Realtime asks
+  // for a reload (it never patches by hand), so a card cannot drift from the row.
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const load = async () => {
+      let query = supabase
+        .from("action_queue")
+        .select("id,action_type,payload,status,tier,error,created_at,approved_at,executed_at,thread_id")
+        .neq("tier", "auto")
+        .order("created_at", { ascending: false })
+        .limit(60);
+      query = threadId
+        ? query.or(`thread_id.eq.${threadId},status.eq.awaiting_approval`)
+        : query.eq("status", "awaiting_approval");
+      const { data } = await query;
+      if (!cancelled && data) setActions((data as unknown[]).filter(isAction));
+    };
+    const reload = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { void load(); }, 250);
+    };
+    reloadActionsRef.current = reload;
+    void load();
+    const channel = supabase
+      .channel(`chat-actions-${threadId ?? "none"}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "action_queue" }, reload)
+      .subscribe();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [supabase, threadId]);
+
+  // Messages and this thread's approvals, in the order they happened, so a card
+  // sits right under the message that caused it.
+  const timeline = useMemo(() => {
+    const items: ({ kind: "message"; at: string; msg: Message } | { kind: "action"; at: string; action: Action })[] = [
+      ...messages.map((msg) => ({ kind: "message" as const, at: msg.created_at, msg })),
+      ...actions
+        .filter((a) => threadId && a.thread_id === threadId)
+        .map((action) => ({ kind: "action" as const, at: action.created_at, action })),
+    ];
+    return items.sort((a, b) => a.at.localeCompare(b.at));
+  }, [messages, actions, threadId]);
+  const pendingActions = actions.filter((a) => a.status === "awaiting_approval");
+
   // Keyed on the last message's id, not on the array. Scrolling belongs to "a
   // new message arrived", not to "state was set" — otherwise loading older
   // history also drags you to the bottom.
-  const lastMessageId = messages.length ? messages[messages.length - 1].id : null;
+  const lastItem = timeline.length ? timeline[timeline.length - 1] : null;
+  const lastItemId = lastItem ? (lastItem.kind === "message" ? lastItem.msg.id : lastItem.action.id) : null;
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [lastMessageId]);
+  }, [lastItemId]);
 
   /* Auto-resize textarea */
   useEffect(() => {
@@ -694,7 +749,7 @@ export default function ChatPage() {
 
       {/* Message stream */}
       <div className="chat-stream">
-        {messages.length === 0 && !error && (
+        {timeline.length === 0 && !error && (
           <div className="chat-empty">
             <h2>{userName ? `Hey, ${userName}.` : "Hey there."}</h2>
             <p className="t-sm muted" style={{ marginTop: "var(--space-2)" }}>What are we working on?</p>
@@ -711,9 +766,13 @@ export default function ChatPage() {
           </div>
         )}
 
-        {messages.map((msg) => (
-          <MessageRow key={msg.id} msg={msg} />
-        ))}
+        {timeline.map((item) =>
+          item.kind === "message" ? (
+            <MessageRow key={item.msg.id} msg={item.msg} />
+          ) : (
+            <ApprovalCard key={item.action.id} action={item.action} onChanged={() => reloadActionsRef.current()} />
+          )
+        )}
 
         {waiting && <Typing />}
 
@@ -730,6 +789,33 @@ export default function ChatPage() {
         <div className="error-bar" role="alert" style={{ margin: "0 var(--space-4) var(--space-2)" }}>
           {error}
         </div>
+      )}
+
+      {/* Announced politely, without moving focus (WCAG 4.1.3). */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {pendingActions.length > 0 ? `${pendingActions.length} ${pendingActions.length === 1 ? "action is" : "actions are"} waiting for your approval` : ""}
+      </div>
+      {pendingActions.length > 0 && (
+        <button className="appr-pill" onClick={() => setTrayOpen(true)} aria-haspopup="dialog">
+          <Icon name="approvals" size={18} />
+          {pendingActions.length} waiting for your OK
+        </button>
+      )}
+
+      {trayOpen && (
+        <>
+          <div className="scrim" onClick={() => setTrayOpen(false)} aria-hidden="true" />
+          <div className="sheet appr-tray" role="dialog" aria-modal="true" aria-label="Waiting for your approval">
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <h2>Waiting for your OK</h2>
+              <button className="icon-btn" aria-label="Close" onClick={() => setTrayOpen(false)}><Icon name="x" size={20} /></button>
+            </div>
+            {pendingActions.length === 0 && <p className="empty">All clear.</p>}
+            {pendingActions.map((a) => (
+              <ApprovalCard key={a.id} action={a} onChanged={() => reloadActionsRef.current()} />
+            ))}
+          </div>
+        </>
       )}
 
       {/* Composer: 16px text so phones do not zoom in, a 44px send button */}

@@ -30,7 +30,15 @@ The claims below I re-checked against the code or by computing the numbers.
 Not known until seen on the phone: real safe-area behaviour, whether the keyboard covers the
 chat composer, and how Traces, Travel and the Schedule day strip fit at 390 px.
 
-## Decisions needed from the owner
+## Decisions (owner, 2026-11-30)
+1. **Tab bar: five tabs**: Today, Chat, Travel, Board, More. Done in PS-36.
+2. **Schedule stays under Today** (reached by "Full week"), **Traces moves into Settings**, **Health
+   leaves the main navigation** (also under Settings). Done in PS-36.
+3. **Approvals appear as cards in the chat thread**, better designed and easy to reach; the owner
+   left "movable" open, so a short UX research pass was done first: see
+   [approvals-ux.md](./approvals-ux.md). Built as PS-35b.
+
+## Decisions that were needed (kept for the record)
 
 1. **Tab bar.** Today: Today, Travel, Chat, Board, Tasks, More (six). *Recommended:* five:
    **Today, Chat, Travel, Board, More**, with Tasks reachable from Today and More, and a dot on
