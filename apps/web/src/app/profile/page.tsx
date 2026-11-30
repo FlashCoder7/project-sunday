@@ -1,17 +1,20 @@
 export const dynamic = 'force-dynamic';
 
-import { getProfileContent, getDirectives } from "./actions";
+import { getProfileContent, getDirectives, getInterviewState } from "./actions";
 import ProfileEditor from "./editor";
 import BrainPanel from "./brain";
+import InterviewView from "./interview-view";
+import "./profile.css";
 
 // Mirrors BRAIN_MAX_DIRECTIVES in apps/worker/config.py — the worker is the
 // enforcer; this is display only.
 const BRAIN_MAX_DIRECTIVES = 40;
 
 export default async function ProfilePage() {
-  const [content, directives] = await Promise.all([
+  const [content, directives, interview] = await Promise.all([
     getProfileContent(),
     getDirectives(),
+    getInterviewState(),
   ]);
 
   return (
@@ -24,10 +27,16 @@ export default async function ProfilePage() {
           What Sunday knows about you. Facts, read on every request.
         </p>
 
-        <ProfileEditor initialContent={content} />
+        <div className="interview-section">
+          <InterviewView state={interview} />
+        </div>
+
+        <div id="profile-facts" className="scroll-mt-6">
+          <ProfileEditor initialContent={content} />
+        </div>
       </section>
 
-      <section className="border-t border-zinc-800 pt-8">
+      <section id="learned-rules" className="scroll-mt-6 border-t border-zinc-800 pt-8">
         <BrainPanel
           initialDirectives={directives}
           maxDirectives={BRAIN_MAX_DIRECTIVES}
