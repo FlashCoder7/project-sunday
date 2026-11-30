@@ -263,7 +263,7 @@ async def handle_message(client: Client, message: dict, history: list, user_id: 
         # The scripted owner interview answers from state alone: no model call.
         interview_reply = await handle_interview(
             client, user_id, content,
-            lambda payload: _queue_write_tier(client, user_id, "interview_group", payload))
+            lambda payload: _queue_write_tier(client, user_id, "interview_group", payload, thread_id))
         if interview_reply is not None:
             await _insert_reply(interview_reply, "interview")
             return True
