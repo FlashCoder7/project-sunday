@@ -31,6 +31,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // With the keyboard open the page itself gets shorter, so a bottom-pinned
+  // composer rises above the keys instead of hiding behind them.
+  interactiveWidget: "resizes-content",
   // maximumScale removed — pinch-to-zoom is an a11y requirement.
 };
 

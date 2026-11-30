@@ -149,7 +149,7 @@ button { cursor: pointer; background: none; border: none; }
 
 /* ── Markdown body styling ─────────────────────────────────── */
 .markdown-body {
-  font-size: 0.9375rem;
+  font-size: var(--text-md);
   line-height: 1.65;
 }
 .markdown-body p + p { margin-top: 0.5em; }
@@ -486,3 +486,19 @@ button { cursor: pointer; background: none; border: none; }
   padding: var(--space-8) var(--space-4);
   font-size: var(--text-sm);
 }
+
+/* A button that holds only an icon. 44px target; the visible glyph stays small.
+   It MUST carry an aria-label. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn:hover:not(:disabled) { background: var(--color-surface-hover); color: var(--color-text); }
+.icon-btn:disabled { opacity: 0.4; cursor: default; }
