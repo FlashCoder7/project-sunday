@@ -14,6 +14,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import Icon from "../components/Icon";
 
 type Place = {
   id: string;
@@ -235,7 +236,7 @@ export default function SavedPlaces() {
                     padding: "var(--space-1)",
                   }}
                 >
-                  ✕
+                  <Icon name="x" size={16} />
                 </button>
               </div>
             ))}
