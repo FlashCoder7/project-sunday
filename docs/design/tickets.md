@@ -25,7 +25,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | PR (profile cap + page wording; page already existed) |
-| PS-49 | Live steps under each answer (from `agent_turns`, Realtime). Freebuff builds `LiveSteps.tsx` once C merges the data contract | C then F | todo |
+| PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | F: todo after the migration PR is merged |
 | PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | todo |
 | PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo |
 | PS-52 | Thumbs up/down on board items (migration, then UI by F), no model ranking call | C then F | todo |
@@ -49,6 +49,20 @@ Common to PS-38, 39, 40: branch `freebuff/ps-<n>-<slug>`, PR title `PS-<n>: <tit
 - **PS-39 Approvals** (`apps/web/src/app/approvals/page.tsx`, ~36 inline styles). The status pills use `.chip-*` (no white text on a fill). Keep using `ApprovalCard` and `lib/approvals.ts`; do not fork them.
 - **PS-40 Tasks** (`apps/web/src/app/tasks/page.tsx`, ~19 inline styles). Check and send controls are 44px; soft-delete behaviour untouched.
 After these three: PS-59 (chat and board polish), then PS-60 (voice memo). This repo is public: no personal details about the owner in PRs, issues or screenshots; use fixture data.
+
+## PS-49 live steps: data contract
+**Transport.** `agent_turns` is in the Realtime publication (migration `20261201100000`). RLS limits rows to their owner.
+**Key.** Subscribe to INSERT on `agent_turns` with filter `message_id=eq.<id of the user message just sent>`. That id comes from the chat client's own insert; do not add `run_id` to the client. On mount (and after a reconnect) also select the existing rows for that `message_id`, ordered by `step_index, created_at`, so nothing missed is lost. Ignore events whose `message_id` does not match.
+**What to show**, by `type`:
+- `thought`: one line, `result` cut to 90 characters.
+- `tool_call`: a label from `tool_name` (map known names to plain words, e.g. `plan_route` as "Planning your route"; unknown names: underscores to spaces). **Never show `args`.**
+- `tool_result` (same `step_index` as its call): marks that step done; `error` set means a small "failed, trying another way". **Never show `result`.**
+- `loop_break`: "Stopped early" (one line, no `error` text).
+- `final`: not a step. It means the answer is being written.
+**Group** a call and its result into one line keyed by `step_index`. Show at most the last 5 lines, newest at the bottom, with a spinner on the line without a result yet.
+**Lifecycle.** Show while the user's message has no assistant reply. When the reply lands, remove the steps and show a small tappable chip "N steps" that opens Traces. Degraded or capped turns (`loop_break`, or a `final` after the cap) show the same lines and then the reply; the reply's own text says what happened. No data (no rows within 2s) shows the existing typing indicator only.
+**Privacy.** Steps are text the model or tools produced, so render as plain text (React text nodes, no HTML). Public repo: fixtures only.
+**Tests.** A pure `steps.ts` (`foldTurns(rows) -> Line[]`, label map, truncation) with `node --test` cases: ordering, call/result grouping, last-5 window, error line, loop_break, `args`/`result` never present in the output.
 
 ## A. Foundations
 **PS-3 Traces survive message deletion** (C). `supabase/migrations/`: `agent_turns.message_id` CASCADE -> SET NULL; check `cold_storage_archive` does not hard-delete traces.
