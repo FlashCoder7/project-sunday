@@ -16,14 +16,18 @@ async def interview_group(client, user_id: str, group: str = "", title: str = ""
                           facts: list | None = None, rules: list | None = None, **_ignored) -> str:
     facts = list(facts or [])[:MAX_FACTS_PER_GROUP]
     rules = list(rules or [])[:MAX_RULES_PER_GROUP]
-    lines, failed = [], 0
+    lines, failed, failed_facts = [], 0, 0
 
     for f in facts:
         section, content = (f.get("section") or "General"), (f.get("content") or "").strip()
         if not content:
             continue
-        await update_profile(client, user_id, section, content)
-        lines.append(f"profile: {content}")
+        try:
+            await update_profile(client, user_id, section, content)
+            lines.append(f"profile: {content}")
+        except ValueError as e:
+            failed_facts += 1
+            lines.append(f"not saved ({e})")
 
     for r in rules:
         try:
@@ -33,6 +37,6 @@ async def interview_group(client, user_id: str, group: str = "", title: str = ""
             failed += 1
             lines.append(f"not saved ({e})")
 
-    head = f"{title or group}: {len(facts)} fact(s) saved"
+    head = f"{title or group}: {len(facts) - failed_facts} fact(s) saved"
     head += f", {len(rules) - failed} of {len(rules)} rule(s) learned." if rules else "."
     return head + ("\n" + "\n".join(lines) if lines else "")

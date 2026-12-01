@@ -3,6 +3,7 @@ import asyncio
 from supabase import Client
 from context.loader import fetch_and_cache_profile
 from utils import row
+from config import PROFILE_MAX_CHARS
 
 async def update_profile(client: Client, user_id: str, section: str, content: str) -> str:
     res = await asyncio.to_thread(lambda: client.table("user_profile").select("content").eq("user_id", user_id).maybe_single().execute())
@@ -20,6 +21,9 @@ async def update_profile(client: Client, user_id: str, section: str, content: st
         text = text[:insert_pos] + f"\n- {content}" + text[insert_pos:]
     else:
         text = text.rstrip() + f"\n\n## {section}\n- {content}\n"
+
+    if len(text) > PROFILE_MAX_CHARS:
+        raise ValueError(f"profile is full ({PROFILE_MAX_CHARS} characters); trim it on the Profile page first")
         
     # on_conflict is not optional here. The primary key is `id`; `user_id` has
     # its own UNIQUE constraint. Without naming it, PostgREST resolves against
