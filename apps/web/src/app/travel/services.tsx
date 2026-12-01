@@ -15,10 +15,25 @@ import { NearbyService, MODE_NAMES, mapLink, MAX_WALK_MIN } from "./types";
  * design has been half-built ever since.
  *
  * With 93 services across 35 stops, curation stopped being optional.
+ *
+ * Styling comes from globals.css and travel.css; this file carries none.
  */
 
 function modeName(cls: number | null): string {
   return cls == null ? "" : MODE_NAMES[cls] ?? "";
+}
+
+function ServicesHead({ count }: { count?: number }) {
+  return (
+    <div className="section-head">
+      <h2 className="t-md travel-services-title">Services near home</h2>
+      {count != null && (
+        <span className="t-xs faint">
+          {count} within {MAX_WALK_MIN} min
+        </span>
+      )}
+    </div>
+  );
 }
 
 function ServiceRow({
@@ -31,29 +46,17 @@ function ServiceRow({
   const rail = service.mode_class === 1 || service.mode_class === 2;
   return (
     <li
-      className="row gap-3"
-      style={{ padding: "var(--space-2) 0", opacity: service.is_hidden ? 0.45 : 1 }}
+      className="travel-service"
+      data-hidden={service.is_hidden ? "true" : undefined}
     >
       {/* The route number is the thing you scan for, so it gets a fixed width
           and tabular digits — 358 and 306 line up rather than jittering. */}
-      <span
-        className={`chip nums${rail ? " chip-primary" : ""}`}
-        style={{
-          flexShrink: 0,
-          minWidth: "2.75rem",
-          textAlign: "center",
-          borderRadius: "var(--radius-sm)",
-          fontSize: "var(--text-xs)",
-        }}
-      >
+      <span className={`chip nums travel-service-route${rail ? " chip-primary" : ""}`}>
         {service.route}
       </span>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          className="t-sm"
-          style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-        >
+      <div className="travel-service-body">
+        <div className="t-sm travel-service-headsign">
           {service.headsign || modeName(service.mode_class) || "—"}
         </div>
         <div className="label">
@@ -68,14 +71,8 @@ function ServiceRow({
       <button
         type="button"
         onClick={() => onToggle(service)}
-        className="btn t-2xs"
-        style={{
-          flexShrink: 0,
-          background: "none",
-          borderRadius: "var(--radius-sm)",
-          padding: "2px var(--space-2)",
-          color: "var(--color-text-muted)",
-        }}
+        aria-label={`${service.is_hidden ? "Restore" : "Hide"} route ${service.route}`}
+        className="travel-service-toggle"
       >
         {service.is_hidden ? "Restore" : "Hide"}
       </button>
@@ -91,6 +88,10 @@ export default function Services({ userId }: { userId: string | null }) {
   const [route, setRoute] = useState("");
   const [stop, setStop] = useState("");
   const [headsign, setHeadsign] = useState("");
+  // Two, not one: "the list did not load" and "the write did not go through"
+  // need different words, and a load failure must never fall through to the
+  // empty state, which would claim there is nothing here.
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -109,10 +110,11 @@ export default function Services({ userId }: { userId: string | null }) {
         .order("route", { ascending: true });
       if (cancelled) return;
       if (err) {
-        setError(err.message);
+        setLoadError(err.message);
         setServices([]);
         return;
       }
+      setLoadError(null);
       setServices((data ?? []) as NearbyService[]);
     }
 
@@ -136,12 +138,14 @@ export default function Services({ userId }: { userId: string | null }) {
       .update({ is_hidden: next })
       .eq("id", service.id);
     if (err) {
-      setError(err.message);
+      setError(`Could not ${next ? "hide" : "restore"} that route: ${err.message}`);
       setServices((current) =>
         (current ?? []).map((s) =>
           s.id === service.id ? { ...s, is_hidden: service.is_hidden } : s,
         ),
       );
+    } else {
+      setError(null);
     }
   }
 
@@ -163,7 +167,7 @@ export default function Services({ userId }: { userId: string | null }) {
       .select()
       .single();
     if (err) {
-      setError(err.message);
+      setError(`Could not add that service: ${err.message}`);
       return;
     }
     setServices((current) => [...(current ?? []), data as NearbyService]);
@@ -176,7 +180,16 @@ export default function Services({ userId }: { userId: string | null }) {
 
   if (!services) {
     return (
-      <p className="t-sm faint">Loading services…</p>
+      <section className="col gap-3" aria-busy="true">
+        <ServicesHead />
+        {/* Three rows, roughly the height of real ones, so the list does not
+            jump the page when it arrives. */}
+        <div className="card card-tight col gap-3">
+          <div className="skeleton travel-service-skeleton" />
+          <div className="skeleton travel-service-skeleton" />
+          <div className="skeleton travel-service-skeleton" />
+        </div>
+      </section>
     );
   }
 
@@ -202,14 +215,9 @@ export default function Services({ userId }: { userId: string | null }) {
 
   return (
     <section className="col gap-3">
-      <div className="row gap-3" style={{ alignItems: "baseline", justifyContent: "space-between" }}>
-        <h2 className="t-md" style={{ fontWeight: 600 }}>
-          Services near home
-        </h2>
-        <span className="t-xs faint">
-          {near.length} within {MAX_WALK_MIN} min
-        </span>
-      </div>
+      {/* No count when the load failed: "0 within 20 min" would state a fact
+          about a list that was never read. */}
+      <ServicesHead count={loadError ? undefined : near.length} />
 
       <p className="t-xs muted">
         What Sunday searches when planning. Hide what you would never catch — it
@@ -217,63 +225,61 @@ export default function Services({ userId }: { userId: string | null }) {
         weekly refresh.
       </p>
 
+      {loadError && (
+        <p className="error-bar" role="alert">
+          Could not load your services: {loadError}
+        </p>
+      )}
+
       {error && (
-        <p className="t-xs" style={{ color: "var(--color-danger)" }}>{error}</p>
+        <p className="error-bar" role="alert">
+          {error}
+        </p>
       )}
 
       {byStop.size === 0 ? (
-        <p className="t-sm faint">
-          Nothing discovered yet. The worker fills this on startup and again
-          every Sunday at 4am.
-        </p>
+        loadError ? null : (
+          <p className="empty">
+            Nothing discovered yet. The worker fills this on startup and again
+            every Sunday at 4am — or add a route you already catch below.
+          </p>
+        )
       ) : (
-        [...byStop.entries()].map(([stopName, list]) => (
-          <div
-            key={stopName}
-            className="card card-tight"
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                gap: "var(--space-2)",
-                fontSize: "0.75rem",
-                color: "var(--color-text-muted)",
-                marginBottom: "var(--space-1)",
-              }}
-            >
-              <span style={{ flex: 1, minWidth: 0 }}>{stopName}</span>
-              {/* The coordinate, not the name. A stop can be named plausibly
-                  and still be in the wrong suburb; only the pin says so. */}
-              {(() => {
-                const href = mapLink(list[0]?.stop_lat, list[0]?.stop_lng);
-                return href ? (
+        [...byStop.entries()].map(([stopName, list]) => {
+          // The coordinate, not the name. A stop can be named plausibly and
+          // still be in the wrong suburb; only the pin says so.
+          const href = mapLink(list[0]?.stop_lat, list[0]?.stop_lng);
+          return (
+            <div key={stopName} className="card card-tight">
+              <div className="travel-stop-head">
+                <span className="travel-stop-name">{stopName}</span>
+                {href && (
                   <a
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ flexShrink: 0, color: "var(--color-primary)" }}
+                    className="travel-stop-map"
                   >
                     Map
                   </a>
-                ) : null;
-              })()}
+                )}
+              </div>
+              <ul className="travel-service-list">
+                {list.map((s) => (
+                  <ServiceRow key={s.id} service={s} onToggle={toggle} />
+                ))}
+              </ul>
             </div>
-            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {list.map((s) => (
-                <ServiceRow key={s.id} service={s} onToggle={toggle} />
-              ))}
-            </ul>
-          </div>
-        ))
+          );
+        })
       )}
 
-      <div className="row gap-3" style={{ flexWrap: "wrap" }}>
+      <div className="travel-services-actions">
         {far.length > 0 && (
           <button
             type="button"
             onClick={() => setShowFar((v) => !v)}
-            className="link-btn"
+            className="link-btn travel-more"
           >
             {showFar
               ? `Hide the ${far.length} further away`
@@ -284,7 +290,7 @@ export default function Services({ userId }: { userId: string | null }) {
           <button
             type="button"
             onClick={() => setShowHidden((v) => !v)}
-            className="link-btn"
+            className="link-btn travel-more"
           >
             {showHidden ? "Hide retired" : `Show ${hidden.length} retired`}
           </button>
@@ -292,37 +298,33 @@ export default function Services({ userId }: { userId: string | null }) {
         <button
           type="button"
           onClick={() => setAdding((v) => !v)}
-          className="link-btn"
+          className="link-btn travel-more"
         >
           {adding ? "Cancel" : "Add a service Sunday missed"}
         </button>
       </div>
 
       {adding && (
-        <form
-          onSubmit={add}
-          className="card col gap-2"
-          style={{ background: "var(--color-surface-2)" }}
-        >
+        <form onSubmit={add} className="card col gap-2 travel-add-form">
           <input
             value={route} onChange={(e) => setRoute(e.target.value)}
             placeholder="Route, e.g. 306" required
+            aria-label="Route number"
             className="field"
           />
           <input
             value={stop} onChange={(e) => setStop(e.target.value)}
             placeholder="Stop, e.g. Gardeners Rd at Rosebery" required
+            aria-label="Stop name"
             className="field"
           />
           <input
             value={headsign} onChange={(e) => setHeadsign(e.target.value)}
             placeholder="Heading towards (optional)"
+            aria-label="Heading towards (optional)"
             className="field"
           />
-          <button
-            type="submit"
-            className="btn btn-primary"
-          >
+          <button type="submit" className="btn btn-primary">
             Add
           </button>
         </form>
