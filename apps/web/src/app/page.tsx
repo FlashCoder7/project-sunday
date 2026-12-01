@@ -5,6 +5,7 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
+import Icon from "./components/Icon";
 import {
   type Task,
   isTask,
@@ -13,6 +14,7 @@ import {
   matchesTaskFilter,
   priorityBadge,
 } from "@/lib/tasks";
+import "./today.css";
 
 /* ── Type Guards ──────────────────────────────────────────
    `Task` and `isTask` now live in `@/lib/tasks`, with the priority ladder and
@@ -97,14 +99,6 @@ function ago(from: Date, now: Date): string {
 
 /* ── Small presentational pieces ────────────────────────── */
 
-function CheckIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-  );
-}
-
 function StatusPill({
   online,
   lastSeen,
@@ -117,29 +111,15 @@ function StatusPill({
   local: boolean;
 }) {
   return (
-    <div className="col" style={{ alignItems: "flex-end", gap: 2, marginTop: "var(--space-1)" }}>
-      <div className="row" style={{ gap: 6 }}>
+    <div className="col today-status">
+      <div className="row today-status-row">
         <span
           aria-hidden
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: "50%",
-            background: online ? "var(--color-success)" : "var(--color-danger)",
-            boxShadow: online
-              ? "0 0 8px var(--color-success-faint)"
-              : "0 0 8px var(--color-danger-faint)",
-          }}
+          className={`today-dot ${online ? "today-dot-online" : "today-dot-offline"}`}
         />
-        <span className="label" style={{ textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>
-          {online ? "Online" : "Offline"}
-        </span>
+        <span className="label today-status-label">{online ? "Online" : "Offline"}</span>
       </div>
-      {online && local && (
-        <span className="t-2xs" style={{ color: "var(--color-warning)", fontWeight: 500 }}>
-          Local / low power
-        </span>
-      )}
+      {online && local && <span className="t-2xs today-local">Local / low power</span>}
       {!online && lastSeen && <span className="t-2xs faint">seen {ago(lastSeen, now)}</span>}
     </div>
   );
@@ -150,8 +130,8 @@ function TaskSkeleton() {
     <div className="grouped-list">
       {[0, 1, 2].map((i) => (
         <div key={i} className="grouped-list-item">
-          <span className="skeleton" style={{ width: 30, height: 30, borderRadius: "50%" }} />
-          <span className="skeleton" style={{ flex: 1, height: 14, maxWidth: 220 - i * 30 }} />
+          <span className="skeleton today-task-skel-dot" />
+          <span className="skeleton today-task-skel-line" />
         </div>
       ))}
     </div>
@@ -365,34 +345,22 @@ export default function DashboardPage() {
     : "";
 
   return (
-    <div
-      className="col"
-      style={{
-        padding: "var(--space-6) var(--space-5)",
-        gap: "var(--space-6)",
-        maxWidth: "800px",
-        margin: "0 auto",
-        width: "100%",
-      }}
-    >
+    <div className="page today">
       {/* Date header */}
-      <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div style={{ minWidth: 0 }}>
-          <h1
-            className="t-lg"
-            style={{ fontWeight: 600, color: "var(--color-text-muted)", letterSpacing: "-0.02em" }}
-          >
+      <div className="row today-head">
+        <div className="today-heading">
+          <h1 className="t-lg today-date">
             {mounted ? (
               dateStr
             ) : (
-              <span className="skeleton" style={{ display: "inline-block", width: 190, height: 24 }} />
+              <span className="skeleton today-date-skeleton" />
             )}
           </h1>
-          <p className="t-md muted" style={{ marginTop: "var(--space-1)" }}>
+          <p className="t-md muted today-greeting">
             {currentTime ? (
               greetingFor(currentTime)
             ) : (
-              <span className="skeleton" style={{ display: "inline-block", width: 110, height: 14 }} />
+              <span className="skeleton today-greeting-skeleton" />
             )}
           </p>
         </div>
@@ -411,26 +379,13 @@ export default function DashboardPage() {
           explanation, so "Sunday is asleep" and "something is broken" looked
           identical — and the difference decides whether you wait or fix it. */}
       {mounted && currentTime && !isOnline && (
-        <div
-          className="card card-tight"
-          style={{ borderColor: "var(--color-warning)", display: "flex", gap: "var(--space-3)", alignItems: "flex-start" }}
-        >
-          <span
-            aria-hidden
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              background: "var(--color-warning)",
-              marginTop: 6,
-              flexShrink: 0,
-            }}
-          />
+        <div className="card card-tight today-offline">
+          <span aria-hidden className="today-dot today-dot-warning today-offline-dot" />
           <div>
-            <p className="t-sm" style={{ fontWeight: 600 }}>
+            <p className="t-sm today-strong">
               The worker is offline
             </p>
-            <p className="t-xs muted" style={{ marginTop: 2 }}>
+            <p className="t-xs muted today-offline-note">
               {lastHeartbeat ? `Last heartbeat ${ago(lastHeartbeat, currentTime)}. ` : "No heartbeat recorded yet. "}
               Chat, briefs and approvals need it running. Tasks you tick here still save.
             </p>
@@ -440,22 +395,10 @@ export default function DashboardPage() {
 
       {/* Approvals */}
       {approvalsCount > 0 && (
-        <Link href="/approvals" style={{ textDecoration: "none" }}>
-          <div
-            className="card card-tight tappable"
-            style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}
-          >
-            <span
-              aria-hidden
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                background: "var(--color-warning)",
-                flexShrink: 0,
-              }}
-            />
-            <span className="t-md" style={{ fontWeight: 500 }}>
+        <Link href="/approvals" className="today-link">
+          <div className="card card-tight tappable today-card-link">
+            <span aria-hidden className="today-dot today-dot-warning" />
+            <span className="t-md today-medium">
               {approvalsCount} action{approvalsCount === 1 ? "" : "s"} waiting for your approval
             </span>
           </div>
@@ -465,14 +408,14 @@ export default function DashboardPage() {
       {/* What actually needs attention today. Counted from the same rows, so it
           cannot disagree with the list below it. */}
       {loaded && now && (overdueCount > 0 || todayCount > 0) && (
-        <div className="row gap-2" style={{ flexWrap: "wrap" }}>
+        <div className="row gap-2 today-chips">
           {overdueCount > 0 && (
-            <Link href="/tasks?filter=late" className="chip chip-danger" style={{ textDecoration: "none" }}>
+            <Link href="/tasks?filter=late" className="chip chip-danger">
               {overdueCount} late
             </Link>
           )}
           {todayCount > 0 && (
-            <Link href="/tasks?filter=today" className="chip chip-warning" style={{ textDecoration: "none" }}>
+            <Link href="/tasks?filter=today" className="chip chip-warning">
               {todayCount} due today
             </Link>
           )}
@@ -483,20 +426,17 @@ export default function DashboardPage() {
       {nextEvent && (
         <section>
           <div className="section-head">
-            <h2 className="label" style={{ textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>
+            <h2 className="label today-section-title">
               Next event
             </h2>
           </div>
-          <Link href="/schedule" style={{ textDecoration: "none" }}>
-            <div
-              className="card card-tight tappable"
-              style={{ borderLeft: "3px solid var(--color-primary)", display: "flex", flexDirection: "column", gap: 2 }}
-            >
-              <div className="row" style={{ justifyContent: "space-between", gap: "var(--space-3)" }}>
-                <span className="t-md" style={{ fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <Link href="/schedule" className="today-link">
+            <div className="card card-tight tappable today-event">
+              <div className="row today-event-row">
+                <span className="t-md today-event-title">
                   {nextEvent.title}
                 </span>
-                <span className="t-xs faint nums" style={{ flexShrink: 0 }}>
+                <span className="t-xs faint nums today-event-time">
                   {currentTime
                     ? `${clock(nextEvent.start_time)} – ${clock(nextEvent.end_time)}`
                     : "--:--"}
@@ -504,7 +444,7 @@ export default function DashboardPage() {
               </div>
               <div className="row gap-2">
                 {nextEvent.location && (
-                  <span className="t-2xs faint" style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span className="t-2xs faint today-event-loc">
                     {nextEvent.location}
                   </span>
                 )}
@@ -520,7 +460,7 @@ export default function DashboardPage() {
       {/* Daily brief */}
       <section>
         <div className="section-head">
-          <h2 className="label" style={{ textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>
+          <h2 className="label today-section-title">
             Daily brief
           </h2>
           <div className="row gap-3">
@@ -529,10 +469,9 @@ export default function DashboardPage() {
             )}
             <button
               type="button"
-              className="link-btn"
+              className="link-btn today-refresh"
               onClick={refreshBrief}
               disabled={refreshingBrief}
-              style={{ opacity: refreshingBrief ? 0.5 : 1 }}
             >
               {refreshingBrief ? "Refreshing…" : "Refresh"}
             </button>
@@ -541,16 +480,16 @@ export default function DashboardPage() {
         <div className="card" aria-live="polite">
           {!loaded && !brief ? (
             <div className="col gap-2">
-              <span className="skeleton" style={{ height: 13, width: "94%" }} />
-              <span className="skeleton" style={{ height: 13, width: "88%" }} />
-              <span className="skeleton" style={{ height: 13, width: "55%" }} />
+              <span className="skeleton today-skel-line today-skel-line-1" />
+              <span className="skeleton today-skel-line today-skel-line-2" />
+              <span className="skeleton today-skel-line today-skel-line-3" />
             </div>
           ) : brief ? (
             <div className="markdown-body">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{brief.content}</ReactMarkdown>
             </div>
           ) : (
-            <p className="t-md faint">No brief yet — the worker sends one at 8am.</p>
+            <p className="empty">No brief yet — the worker sends one at 8am.</p>
           )}
         </div>
       </section>
@@ -558,7 +497,7 @@ export default function DashboardPage() {
       {/* Open tasks */}
       <section>
         <div className="section-head">
-          <h2 className="label" style={{ textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>
+          <h2 className="label today-section-title">
             Open tasks
           </h2>
           {loaded && ordered.length > 0 && (
@@ -577,53 +516,30 @@ export default function DashboardPage() {
               const badge = priorityBadge(task.priority);
 
               return (
-                <div key={task.id} className="grouped-list-item tappable" style={{ opacity: busy ? 0.55 : 1 }}>
+                <div
+                  key={task.id}
+                  className="grouped-list-item tappable today-task"
+                  data-busy={busy || undefined}
+                >
                   <button
                     type="button"
-                    className="tap"
+                    className="tap today-check-btn"
                     onClick={() => void toggleTask(task)}
                     disabled={busy}
                     aria-label={`Mark “${task.title}” done`}
                     aria-pressed={busy}
-                    style={{ color: "var(--color-success)" }}
                   >
-                    <span
-                      aria-hidden
-                      style={{
-                        width: 22,
-                        height: 22,
-                        borderRadius: "50%",
-                        border: `2px solid ${busy ? "var(--color-success)" : "var(--color-border-strong)"}`,
-                        background: busy ? "var(--color-success-faint)" : "transparent",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        transition: "background 150ms ease, border-color 150ms ease",
-                      }}
-                    >
-                      {busy && <CheckIcon />}
+                    <span aria-hidden className="today-check" data-busy={busy || undefined}>
+                      {busy && <Icon name="check" size={12} />}
                     </span>
                   </button>
 
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    {/* Two lines, then clamp. On one clipped line the badge
-                        took 53px of a 217px column and a perfectly ordinary
-                        title — "Review the travel plan for Thursday" — became
-                        "…for Th…", with no way to read the rest on a phone. */}
-                    <div
-                      className="t-md"
-                      style={{
-                        display: "-webkit-box",
-                        WebkitBoxOrient: "vertical",
-                        WebkitLineClamp: 2,
-                        overflow: "hidden",
-                        overflowWrap: "anywhere",
-                      }}
-                    >
+                  <div className="today-task-body">
+                    <div className="t-md today-task-title">
                       {task.title}
                     </div>
                     {(meta || task.category) && (
-                      <div className="row gap-2" style={{ marginTop: 2 }}>
+                      <div className="row gap-2 today-task-meta">
                         {meta && <span className={toneClass}>{meta.label}</span>}
                         {task.category && <span className="t-2xs faint">{task.category}</span>}
                       </div>
@@ -636,9 +552,9 @@ export default function DashboardPage() {
             })}
           </div>
         ) : (
-          <div className="card" style={{ textAlign: "center" }}>
-            <p className="t-md faint">All caught up for now.</p>
-            <p className="t-2xs faint" style={{ marginTop: 2 }}>
+          <div className="empty">
+            <p>All caught up for now.</p>
+            <p className="t-2xs">
               Anything you mention in chat can become a task.
             </p>
           </div>
@@ -646,8 +562,7 @@ export default function DashboardPage() {
 
         <Link
           href="/tasks"
-          className="link-btn"
-          style={{ display: "inline-block", marginTop: "var(--space-3)" }}
+          className="link-btn today-view-all"
         >
           View all tasks →
         </Link>

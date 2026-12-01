@@ -1,0 +1,87 @@
+/* PS-38: Today. Only what the shared classes in globals.css do not already say.
+   Tokens only — nothing here picks a colour, size or spacing of its own. */
+
+.today { display: flex; flex-direction: column; gap: var(--space-6); }
+
+/* Date header */
+.today-head { justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.today-heading { min-width: 0; }
+.today-date { color: var(--color-text-muted); font-weight: 600; letter-spacing: -0.02em; }
+.today-greeting { margin-top: var(--space-1); }
+.today-date-skeleton { display: inline-block; width: 190px; height: 24px; }
+.today-greeting-skeleton { display: inline-block; width: 110px; height: 14px; }
+
+/* Worker status */
+.today-status { align-items: flex-end; gap: 2px; margin-top: var(--space-1); }
+.today-status-row { gap: 6px; }
+.today-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.today-dot-online { background: var(--color-success); box-shadow: 0 0 8px var(--color-success-faint); }
+.today-dot-offline { background: var(--color-danger); box-shadow: 0 0 8px var(--color-danger-faint); }
+.today-dot-warning { background: var(--color-warning); }
+.today-status-label { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.today-local { color: var(--color-warning); font-weight: 500; }
+
+/* Offline is a state, not a dot. */
+.today-offline { border-color: var(--color-warning); display: flex; gap: var(--space-3); align-items: flex-start; }
+.today-offline-dot { margin-top: 6px; }
+.today-offline-note { margin-top: 2px; }
+.today-strong { font-weight: 600; }
+.today-medium { font-weight: 500; }
+
+/* Links that wrap a card: the card keeps the surface, the anchor drops the
+   underline and the link colour. */
+.today-link { display: block; text-decoration: none; color: inherit; }
+.today-card-link { display: flex; align-items: center; gap: var(--space-3); }
+.today-chips { flex-wrap: wrap; }
+.today-chips a { text-decoration: none; }
+
+.today-section-title { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+/* Next event */
+.today-event { border-left: 3px solid var(--color-primary); display: flex; flex-direction: column; gap: 2px; }
+.today-event-row { justify-content: space-between; gap: var(--space-3); }
+.today-event-title { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-event-time { flex-shrink: 0; }
+.today-event-loc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Daily brief */
+.today-refresh:disabled { opacity: 0.5; }
+.today-skel-line { height: 13px; }
+.today-skel-line-1 { width: 94%; }
+.today-skel-line-2 { width: 88%; }
+.today-skel-line-3 { width: 55%; }
+
+/* Open tasks */
+.today-task-skel-dot { width: 30px; height: 30px; border-radius: 50%; }
+.today-task-skel-line { flex: 1; height: 14px; }
+.today .grouped-list-item:nth-child(1) .today-task-skel-line { max-width: 220px; }
+.today .grouped-list-item:nth-child(2) .today-task-skel-line { max-width: 190px; }
+.today .grouped-list-item:nth-child(3) .today-task-skel-line { max-width: 160px; }
+
+.today-task[data-busy] { opacity: 0.55; }
+.today-check-btn { color: var(--color-success); }
+.today-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-strong);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.today-check[data-busy] { border-color: var(--color-success); background: var(--color-success-faint); }
+.today-task-body { flex: 1; min-width: 0; }
+/* Two lines, then clamp: one clipped line cut an ordinary title down to
+   “…for Th…” with no way to read the rest on a phone. */
+.today-task-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.today-task-meta { margin-top: 2px; }
+
+.today-view-all { display: inline-block; margin-top: var(--space-3); }
