@@ -75,3 +75,16 @@
 }
 .appr-tray { display: flex; flex-direction: column; gap: var(--space-3); }
 .appr-tray h2 { font-size: var(--text-md); font-weight: 600; }
+
+/* The first lines of a draft, on the card: the reader decides about an email by
+   reading it, so the opening is not hidden behind a disclosure. */
+.appr-preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

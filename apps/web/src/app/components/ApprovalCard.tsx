@@ -93,6 +93,7 @@ export default function ApprovalCard({ action, onChanged }: { action: Action; on
           ))}
         </dl>
       )}
+      {s.preview && <p className="appr-preview">{s.preview}</p>}
       {s.detail && (
         <details className="appr-detail">
           <summary>{s.detailLabel ?? "Show more"}</summary>
