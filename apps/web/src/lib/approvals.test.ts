@@ -1,23 +1,122 @@
 // Run: node --test src/lib/approvals.test.ts   (Node 22+, no dependencies)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isAction, outcome, range, summarise, when, type Action } from "./approvals.ts";
+import {
+  day,
+  firstLines,
+  isAction,
+  outcome,
+  people,
+  range,
+  span,
+  summarise,
+  when,
+  type Action,
+} from "./approvals.ts";
 
 const act = (action_type: string, payload: Record<string, unknown>, status = "awaiting_approval", extra: Partial<Action> = {}): Action => ({
   id: "a1", action_type, payload, status, tier: "approve", error: null,
   created_at: "2026-11-30T05:00:00Z", approved_at: null, executed_at: null, ...extra,
 });
 
-test("a calendar card shows the real values, not a verb", () => {
-  const s = summarise(act("calendar_create", { summary: "Dentist", start: "2026-12-01T15:30:00+11:00", end: "2026-12-01T16:15:00+11:00", location: "Chatswood" }), "en-AU");
+/* ── Calendar ─────────────────────────────────────────────── */
+
+test("a calendar card is a day, a time, a place and how many people — not a verb", () => {
+  const s = summarise(
+    act("calendar_create", {
+      summary: "Dentist",
+      // Local (no offset) so the assertions do not depend on the test machine's zone.
+      start: "2026-12-01T15:30:00",
+      end: "2026-12-01T16:15:00",
+      location: "12 High Street",
+      attendees: ["a@example.com", "b@example.com", "c@example.com"],
+    }),
+    "en-AU",
+  );
+  assert.equal(s.kicker, "Calendar");
   assert.equal(s.title, "Dentist");
-  assert.equal(s.rows.find((r) => r.label === "Where")?.value, "Chatswood");
-  const whenText = s.rows.find((r) => r.label === "When")!.value;
-  assert.match(whenText, / to \d{1,2}:\d{2}/);
-  assert.equal((whenText.match(/Dec/g) ?? []).length, 1, whenText);
+  assert.match(s.rows.find((r) => r.label === "Day")!.value, /Tue/);
+  assert.match(s.rows.find((r) => r.label === "Day")!.value, /1 Dec/);
+  assert.match(s.rows.find((r) => r.label === "Time")!.value, /\d{1,2}:\d{2} – \d{1,2}:\d{2}/);
+  assert.equal(s.rows.find((r) => r.label === "Where")!.value, "12 High Street");
+  assert.equal(s.rows.find((r) => r.label === "With")!.value, "3 people");
 });
 
-test("a same-day event does not repeat the date; a multi-day one keeps both", () => {
+test("an all-day event says so, and a date-only due date is a day not UTC midnight", () => {
+  assert.equal(span("2026-12-01", "2026-12-02", "en-AU"), "All day");
+  assert.equal(span("2026-12-01T09:00:00", undefined, "en-AU"), "09:00");
+  assert.match(day("2026-12-01", "en-AU"), /1 Dec/);
+  assert.equal(day(undefined, "en-AU"), "");
+});
+
+test("calendar_update without a title still reads as a change, with only the rows it has", () => {
+  const s = summarise(act("calendar_update", { event_id: "evt_123", start: "2026-12-02T10:00:00+11:00", end: "2026-12-02T11:00:00+11:00" }), "en-AU");
+  assert.equal(s.title, "Calendar change");
+  assert.deepEqual(s.rows.map((r) => r.label), ["Day", "Time"]);
+  assert.ok(!JSON.stringify(s).includes("evt_123"), "an internal id is not what the owner approves");
+});
+
+test("one attendee is a person, none is no row", () => {
+  assert.equal(people(["a@example.com"]), "1 person");
+  assert.equal(people([]), "");
+  assert.equal(people(undefined), "");
+  const s = summarise(act("calendar_create", { summary: "Call", start: "2026-12-01T09:00:00+11:00", attendees: ["a@example.com"] }));
+  assert.equal(s.rows.find((r) => r.label === "With")?.value, "1 person");
+});
+
+/* ── Email ────────────────────────────────────────────────── */
+
+test("an email draft shows to, subject and the first three lines; the body waits", () => {
+  const body = "Hi Sam,\n\nHere are the details for Friday.\n\nBring the keys.\n\nThanks,\nAlex";
+  const s = summarise(act("gmail_draft", { to: "sam@example.com", subject: "Friday", body }));
+  assert.equal(s.kicker, "Email draft");
+  assert.equal(s.title, "Friday");
+  assert.equal(s.rows[0].label, "To");
+  assert.equal(s.rows[0].value, "sam@example.com");
+  assert.equal(s.preview, "Hi Sam,\nHere are the details for Friday.\nBring the keys.");
+  assert.equal(s.preview!.split("\n").length, 3);
+  assert.equal(s.detail, body, "the full draft is still available");
+  assert.equal(s.detailLabel, "Show full draft");
+});
+
+test("firstLines drops blank lines and clips a long line", () => {
+  assert.equal(firstLines(" a \n\n\n b \n c \n d "), "a\nb\nc");
+  assert.ok(firstLines("x".repeat(500)).endsWith("…"));
+});
+
+/* ── Tasks ────────────────────────────────────────────────── */
+
+test("a new task shows its title, due day, category and priority", () => {
+  const s = summarise(act("task_create", { title: "Send the form", due_date: "2026-12-03", category: "personal", priority: "high" }), "en-AU");
+  assert.equal(s.kicker, "Task");
+  assert.equal(s.title, "Send the form");
+  assert.equal(s.rows.find((r) => r.label === "Category")!.value, "personal");
+  assert.equal(s.rows.find((r) => r.label === "Priority")!.value, "high");
+  assert.match(s.rows.find((r) => r.label === "Due")!.value, /3 Dec/);
+});
+
+test("a task change lists only the fields that change", () => {
+  const s = summarise(act("task_update", { task_id: "t-1", status: "done" }));
+  assert.equal(s.kicker, "Task");
+  assert.equal(s.title, "Task change");
+  assert.deepEqual(s.rows, [{ label: "Status", value: "done" }]);
+  assert.ok(!JSON.stringify(s).includes("t-1"));
+});
+
+/* ── Reminders ────────────────────────────────────────────── */
+
+test("a reminder is its text and its time", () => {
+  const s = summarise(act("schedule_reminder", { message: "Call the bank", remind_at_iso: "2026-12-01T15:30:00" }), "en-AU");
+  assert.equal(s.kicker, "Reminder");
+  assert.equal(s.title, "Call the bank");
+  assert.equal(s.rows.length, 1);
+  assert.equal(s.rows[0].label, "When");
+  assert.match(s.rows[0].value, /15:30/);
+});
+
+/* ── The rest ─────────────────────────────────────────────── */
+
+test("a same-day range does not repeat the date; a multi-day one keeps both", () => {
   const one = range("2026-12-01T15:30:00+11:00", "2026-12-01T16:15:00+11:00", "en-AU");
   assert.equal((one.match(/Dec/g) ?? []).length, 1, one);
   assert.match(one, / to \d{1,2}:\d{2}/);
@@ -30,13 +129,9 @@ test("a same-day event does not repeat the date; a multi-day one keeps both", ()
 test("a bad date is shown as given, never 'Invalid Date'", () => {
   assert.equal(when("next tuesday-ish"), "next tuesday-ish");
   assert.equal(when(undefined), "");
+  assert.equal(day("some day"), "some day");
+  assert.equal(span("soon"), "soon");
   assert.doesNotMatch(summarise(act("schedule_reminder", { message: "Call the bank", remind_at_iso: "soon" })).rows[0].value, /Invalid/);
-});
-
-test("an email draft keeps the body out of the card until asked", () => {
-  const s = summarise(act("gmail_draft", { to: "sam@example.com", subject: "Dinner", body: "x".repeat(900) }));
-  assert.equal(s.rows[0].value, "sam@example.com");
-  assert.equal(s.detail?.length, 900);
 });
 
 test("a rule card shows the exact rule text", () => {

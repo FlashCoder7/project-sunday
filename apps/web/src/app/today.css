@@ -85,3 +85,10 @@
 .today-task-meta { margin-top: 2px; }
 
 .today-view-all { display: inline-block; margin-top: var(--space-3); }
+
+/* Schedule: a row into the week view. It is the only way in when nothing upcoming
+   filled the "Next event" card. */
+.today-nav-row { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text); }
+.today-nav-row svg:first-child { color: var(--color-primary); flex-shrink: 0; }
+.today-nav-row svg:last-child { color: var(--color-text-faint); margin-left: auto; flex-shrink: 0; }
+.today-nav-label { flex: 1; min-width: 0; font-weight: 500; }
