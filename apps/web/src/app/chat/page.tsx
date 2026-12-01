@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +11,7 @@ import { isAction, type Action } from "@/lib/approvals";
 import DriftPrompt from "./DriftPrompt";
 import CommandPalette from "./CommandPalette";
 import ThreadSheet from "./ThreadSheet";
+import { LiveSteps, StepChip, useLiveSteps } from "./LiveSteps";
 import "./chat.css";
 import { topicDrift } from "./drift";
 import {
@@ -131,6 +132,8 @@ export default function ChatPage() {
   const [drift, setDrift] = useState(false);
   // Command palette (PS-24): Ctrl/Cmd-K, or the header button on a phone.
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // PS-49: the user message whose steps are live (or whose chip is showing).
+  const [liveStepsFor, setLiveStepsFor] = useState<string | null>(null);
   const searchSeq = useRef(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The polling fallback below runs inside an interval created once, so it
@@ -139,6 +142,7 @@ export default function ChatPage() {
   const connStatusRef = useRef<"connected" | "reconnecting" | "error">("reconnecting");
   const offlineTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const liveSteps = useLiveSteps(liveStepsFor, supabase);
 
   const clearOfflineTimer = () => {
     if (offlineTimerRef.current) {
@@ -493,6 +497,7 @@ export default function ChatPage() {
       if (insertErr) throw insertErr;
       // Show the user message immediately; worker reply arrives via Realtime.
       if (data && isMessage(data)) {
+        setLiveStepsFor(data.id);
         setMessages((prev) => {
           if (prev.some((m) => m.id === data.id)) return prev;
           return [...prev, data].sort((a, b) =>
@@ -723,6 +728,10 @@ export default function ChatPage() {
     setThreads((prev) => prev.filter((x) => x.id !== t.id));
   };
 
+  const liveIndex = liveStepsFor ? messages.findIndex((m) => m.id === liveStepsFor) : -1;
+  const liveReply = liveIndex >= 0
+    ? messages.slice(liveIndex + 1).find((m) => m.role === "assistant")
+    : undefined;
   const lastMessage = messages.length ? messages[messages.length - 1] : null;
   const waiting = awaitingThread === activeThreadId && lastMessage?.role === "user" && !workerOffline;
   const connLabel = connStatus === "connected" ? "Connected" : connStatus === "reconnecting" ? "Reconnecting" : "Offline";
@@ -815,15 +824,29 @@ export default function ChatPage() {
           </div>
         )}
 
-        {timeline.map((item) =>
-          item.kind === "message" ? (
-            <MessageRow key={item.msg.id} msg={item.msg} />
-          ) : (
-            <ApprovalCard key={item.action.id} action={item.action} onChanged={() => reloadActionsRef.current()} />
-          )
-        )}
+        {timeline.map((item) => {
+          if (item.kind === "action") {
+            return (
+              <ApprovalCard
+                key={item.action.id}
+                action={item.action}
+                onChanged={() => reloadActionsRef.current()}
+              />
+            );
+          }
+          const msg = item.msg;
+          return (
+            <Fragment key={msg.id}>
+              <MessageRow msg={msg} />
+              {/* PS-49: the steps while this message has no reply yet, then a
+                  chip into Traces once the answer has landed. */}
+              {msg.id === liveStepsFor && !liveReply && <LiveSteps lines={liveSteps} />}
+              {liveReply?.id === msg.id && <StepChip count={liveSteps.length} />}
+            </Fragment>
+          );
+        })}
 
-        {waiting && <Typing />}
+        {waiting && liveSteps.length === 0 && <Typing />}
 
         {workerOffline && (
           <div className="chat-notice" role="status">
