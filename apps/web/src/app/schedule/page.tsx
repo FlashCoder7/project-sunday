@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import Icon from "../components/Icon";
+import { dayKey, dueLabel, getMonday, getWeekDates, isAllDay } from "./schedule";
+import "./schedule.css";
 
 type Task = {
   id: string;
@@ -24,119 +27,6 @@ type CalEvent = {
   updated_at: string;
 };
 
-/* ── Helpers ───────────────────────────────────────────────── */
-function formatTime(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
-}
-
-function isAllDay(iso: string): boolean {
-  // Worker stores all-day events as midnight UTC
-  const d = new Date(iso);
-  return d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0;
-}
-
-function getMonday(d: Date): Date {
-  const date = new Date(d);
-  date.setHours(0, 0, 0, 0);
-  const day = date.getDay();
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(date.setDate(diff));
-}
-
-function getWeekDates(current: Date): Date[] {
-  const days: Date[] = [];
-  const monday = getMonday(current);
-  for (let i = 0; i < 7; i++) {
-    const nextDay = new Date(monday);
-    nextDay.setDate(monday.getDate() + i);
-    days.push(nextDay);
-  }
-  return days;
-}
-
-/* ── Day Selector ──────────────────────────────────────────── */
-function DaySelector({ selected, onChange, weekCounts }: {
-  selected: Date;
-  onChange: (d: Date) => void;
-  weekCounts: Record<string, number>;
-}) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const days = getWeekDates(today); // current week (Mon-Sun)
-
-  return (
-    <div style={{
-      display: "flex", gap: "var(--space-2)",
-      marginBottom: "var(--space-6)",
-      overflowX: "auto",
-      paddingBottom: "var(--space-2)",
-      msOverflowStyle: "none",
-      scrollbarWidth: "none",
-    }}>
-      {days.map((d) => {
-        const isSelected = d.toDateString() === selected.toDateString();
-        const isToday = d.toDateString() === today.toDateString();
-        return (
-          <button
-            key={d.toISOString()}
-            onClick={() => onChange(d)}
-            style={{
-              display: "flex", flexDirection: "column", alignItems: "center",
-              padding: "var(--space-2) var(--space-3)",
-              borderRadius: "var(--radius-lg)",
-              background: isSelected ? "var(--color-primary)" : "transparent",
-              border: "1px solid transparent",
-              cursor: "pointer",
-              minWidth: 48,
-              transition: "all 150ms",
-              position: "relative",
-            }}
-          >
-            <span style={{
-              fontSize: "0.6875rem",
-              fontWeight: 600,
-              textTransform: "uppercase",
-              color: isSelected ? "#fff" : "var(--color-text-faint)",
-              letterSpacing: "0.05em",
-            }}>
-              {d.toLocaleDateString("en-US", { weekday: "short" })}
-            </span>
-            <span style={{
-              fontSize: "1.125rem",
-              fontWeight: isToday ? 700 : 500,
-              color: isSelected ? "#fff" : "var(--color-text)",
-              marginTop: 4,
-            }}>
-              {d.getDate()}
-            </span>
-            {isToday && !isSelected && (
-              <span style={{
-                position: "absolute",
-                bottom: 4,
-                width: 4,
-                height: 4,
-                borderRadius: "50%",
-                background: "var(--color-primary)",
-              }} />
-            )}
-            <div style={{ display: "flex", gap: "2px", marginTop: "4px", height: "4px" }}>
-              {Array.from({ length: Math.min(3, weekCounts[d.toISOString().split("T")[0]] || 0) }).map((_, i) => (
-                <span key={i} style={{
-                  width: 4, height: 4, borderRadius: "50%",
-                  background: isSelected ? "#fff" : "var(--color-primary)",
-                  opacity: isSelected ? 1 : 0.4,
-                }} />
-              ))}
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ── Main Page ─────────────────────────────────────────────── */
 type NearbyService = {
   id: string;
   stop_name: string;
@@ -148,6 +38,72 @@ type NearbyService = {
   is_hidden: boolean;
 };
 
+/* ── Helpers ───────────────────────────────────────────────── */
+function formatTime(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+/* ── Day selector ────────────────────────────────────────────
+   Seven days of the current week. The count dots come from the same `dayKey`
+   the fetch uses, so a busy day cannot light up the wrong column. */
+function DaySelector({
+  selected,
+  onChange,
+  weekCounts,
+}: {
+  selected: Date;
+  onChange: (d: Date) => void;
+  weekCounts: Record<string, number>;
+}) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = getWeekDates(today);
+  const selectedKey = dayKey(selected);
+  const todayKey = dayKey(today);
+
+  return (
+    <div className="sched-days" role="group" aria-label="Pick a day">
+      {days.map((d) => {
+        const key = dayKey(d);
+        const isSelected = key === selectedKey;
+        const isToday = key === todayKey;
+        const count = weekCounts[key] ?? 0;
+
+        return (
+          <button
+            key={key}
+            type="button"
+            onClick={() => onChange(d)}
+            className={`sched-day${isToday && !isSelected ? " sched-day-today" : ""}`}
+            aria-pressed={isSelected}
+            aria-label={d.toLocaleDateString("en-US", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}
+          >
+            <span className="sched-day-name">
+              {d.toLocaleDateString("en-US", { weekday: "short" })}
+            </span>
+            <span className="sched-day-num nums">{d.getDate()}</span>
+            {/* One dot means "something is on this day". Three tiny dots read as
+                an ellipsis under the number, which is what they looked like. */}
+            <span className="sched-dots" aria-hidden>
+              {count > 0 && <span className="sched-dot" />}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── Page ──────────────────────────────────────────────────── */
 export default function SchedulePage() {
   const supabase = useMemo(() => createClient(), []);
   const [selectedDate, setSelectedDate] = useState(() => {
@@ -158,6 +114,12 @@ export default function SchedulePage() {
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
+  // A failed load must not fall through to "Nothing scheduled": that claims the
+  // day is empty when the truth is that we could not read it.
+  const [loadError, setLoadError] = useState<string | null>(null);
+  // Failures of a write (add or complete a task) leave the day on screen.
+  const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
   const [weekCounts, setWeekCounts] = useState<Record<string, number>>({});
   const [newTaskTitle, setNewTaskTitle] = useState("");
   // What Sunday believes runs near home. Shown so a wrong or missing route is
@@ -172,14 +134,14 @@ export default function SchedulePage() {
     async function loadServices() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || cancelled) return;
-      const { data, error } = await supabase
+      const { data, error: servicesError } = await supabase
         .from("nearby_services")
         .select("id, stop_name, route, headsign, headway_min, walk_min, source, is_hidden")
         .eq("user_id", user.id)
         .eq("is_hidden", false)
         .order("walk_min", { ascending: true, nullsFirst: false })
         .limit(60);
-      if (cancelled || error || !data) return;
+      if (cancelled || servicesError || !data) return;
       setServices(data as NearbyService[]);
     }
 
@@ -196,14 +158,18 @@ export default function SchedulePage() {
     const fetchData = async () => {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user || cancelled) return;
+      if (cancelled) return;
+      if (!user) {
+        setLoading(false);
+        return;
+      }
 
       const startOfDay = new Date(selectedDate);
       startOfDay.setHours(0, 0, 0, 0);
       const endOfDay = new Date(selectedDate);
       endOfDay.setHours(23, 59, 59, 999);
-      
-      const dateStr = startOfDay.toISOString().split("T")[0];
+
+      const dateStr = dayKey(selectedDate);
 
       const pEvents = supabase
         .from("calendar_events")
@@ -239,30 +205,43 @@ export default function SchedulePage() {
         .from("tasks")
         .select("due_date")
         .eq("user_id", user.id)
-        .gte("due_date", weekStart.toISOString().split("T")[0])
-        .lte("due_date", weekEnd.toISOString().split("T")[0])
+        .gte("due_date", dayKey(weekStart))
+        .lte("due_date", dayKey(weekEnd))
         .neq("status", "done")
         .eq("is_archived", false);
 
-      const [resEvents, resTasks, resWeekEvents, resWeekTasks] = await Promise.all([pEvents, pTasks, pWeekEvents, pWeekTasks]);
+      const [resEvents, resTasks, resWeekEvents, resWeekTasks] = await Promise.all([
+        pEvents,
+        pTasks,
+        pWeekEvents,
+        pWeekTasks,
+      ]);
 
-      if (!cancelled) {
-        setEvents(resEvents.data || []);
-        setTasks(resTasks.data || []);
-        
-        const counts: Record<string, number> = {};
-        (resWeekEvents.data || []).forEach((e) => {
-          const d = e.start_time.split("T")[0];
-          counts[d] = (counts[d] || 0) + 1;
-        });
-        (resWeekTasks.data || []).forEach((t) => {
-          const d = t.due_date;
-          if (d) counts[d] = (counts[d] || 0) + 1;
-        });
-        setWeekCounts(counts);
-        
+      if (cancelled) return;
+
+      if (resEvents.error || resTasks.error) {
+        setLoadError("Couldn't load this day. Check your connection and try again.");
+        setEvents([]);
+        setTasks([]);
         setLoading(false);
+        return;
       }
+
+      setLoadError(null);
+      setEvents(resEvents.data || []);
+      setTasks(resTasks.data || []);
+
+      const counts: Record<string, number> = {};
+      (resWeekEvents.data || []).forEach((e) => {
+        const key = dayKey(new Date(e.start_time));
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      (resWeekTasks.data || []).forEach((t) => {
+        if (t.due_date) counts[t.due_date] = (counts[t.due_date] || 0) + 1;
+      });
+      setWeekCounts(counts);
+
+      setLoading(false);
     };
 
     void fetchData();
@@ -284,11 +263,11 @@ export default function SchedulePage() {
           { event: "*", schema: "public", table: "calendar_events" },
           () => { if (!cancelled) void fetchData(); }
         )
-        .on('system', { event: 'disconnect' }, () => {
+        .on("system", { event: "disconnect" }, () => {
           setTimeout(() => { if (!cancelled) setupRealtime(); }, 3000);
         })
         .subscribe();
-        
+
       channelTasks = supabase.channel("tasks_changes")
         .on(
           "postgres_changes",
@@ -297,7 +276,7 @@ export default function SchedulePage() {
         )
         .subscribe();
     };
-    
+
     void setupRealtime();
 
     return () => {
@@ -305,277 +284,232 @@ export default function SchedulePage() {
       if (channelEvents) supabase.removeChannel(channelEvents);
       if (channelTasks) supabase.removeChannel(channelTasks);
     };
-  }, [supabase, selectedDate]);
+  }, [supabase, selectedDate, reload]);
 
   const dateLabel = selectedDate.toLocaleDateString("en-US", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-  
+  const selectedKey = dayKey(selectedDate);
+
   const handleAddTask = async () => {
-    if (!newTaskTitle.trim()) return;
+    const title = newTaskTitle.trim();
+    if (!title) return;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const dateStr = selectedDate.toISOString().split("T")[0];
     const optimisticTask: Task = {
       id: crypto.randomUUID(),
-      title: newTaskTitle.trim(),
-      due_date: dateStr,
+      title,
+      due_date: selectedKey,
       status: "open",
       priority: 0,
     };
-    setTasks(prev => [...prev, optimisticTask]);
+    setTasks((prev) => [...prev, optimisticTask]);
     setNewTaskTitle("");
-    await supabase.from("tasks").insert({
+    const { error: insertError } = await supabase.from("tasks").insert({
       user_id: user.id,
-      title: newTaskTitle.trim(),
-      due_date: dateStr,
+      title,
+      due_date: selectedKey,
       status: "open",
       priority: 0,
     });
+    if (insertError) {
+      setTasks((prev) => prev.filter((t) => t.id !== optimisticTask.id));
+      setError("Couldn't add that task. Try again.");
+    }
   };
 
   const handleCompleteTask = async (taskId: string) => {
     // Optimistic update
-    setTasks((prev) => prev.filter(t => t.id !== taskId));
-    
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    
-    await supabase
+
+    const { error: updateError } = await supabase
       .from("tasks")
       .update({ status: "done" })
       .eq("id", taskId)
       .eq("user_id", user.id);
+    if (updateError) setError("Couldn't complete that task. Try again.");
   };
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "var(--space-8) var(--space-6)", paddingBottom: "100px" }}>
-      <style>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
-        }
-        .skeleton {
-          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-      `}</style>
-      <h1 style={{ fontSize: "1.25rem", fontWeight: 600, marginBottom: "var(--space-1)" }}>
-        Schedule
-      </h1>
-      <p style={{
-        fontSize: "0.875rem", color: "var(--color-text-muted)",
-        marginBottom: "var(--space-6)",
-      }}>
-        {dateLabel}
-      </p>
+    <div className="page">
+      <header className="page-header">
+        <Link href="/" className="back-link" aria-label="Back to Today">
+          <Icon name="arrow-left" size={20} />
+        </Link>
+        <div className="sched-head">
+          <h1 className="page-title">Schedule</h1>
+          <p className="t-sm muted sched-sub">{dateLabel}</p>
+        </div>
+      </header>
 
       <DaySelector selected={selectedDate} onChange={setSelectedDate} weekCounts={weekCounts} />
 
+      {loadError && (
+        <div className="error-bar sched-error" role="alert">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="btn sched-retry"
+            onClick={() => setReload((n) => n + 1)}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <div className="error-bar sched-error" role="alert">
+          {error}
+        </div>
+      )}
+
       {loading ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton" style={{
-              height: "64px",
-              background: "var(--color-surface)",
-              borderRadius: "var(--radius-lg)",
-              border: "1px solid var(--color-border)",
-            }} />
+        <div className="col gap-3" aria-busy="true" aria-label="Loading schedule">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="skeleton sched-skel" />
           ))}
         </div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-          <div>
-            <div style={{ display: "flex", gap: "var(--space-2)", marginBottom: "var(--space-3)" }}>
-              <input
-                type="text"
-                placeholder="Add task for this day..."
-                value={newTaskTitle}
-                onChange={e => setNewTaskTitle(e.target.value)}
-                onKeyDown={e => { if (e.key === "Enter") void handleAddTask(); }}
-                style={{
-                  flex: 1,
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "var(--radius-md)",
-                  padding: "var(--space-2) var(--space-3)",
-                  color: "var(--color-text)",
-                  fontSize: "0.875rem",
-                  outline: "none",
-                }}
-              />
-            </div>
-
-            {(events.length === 0 && tasks.length === 0) ? (
-              <div style={{
-                padding: "var(--space-6)", textAlign: "center",
-                borderRadius: "var(--radius-lg)",
-                border: "1px dashed var(--color-border)",
-                display: "flex", flexDirection: "column", gap: "var(--space-1)",
-              }}>
-                <span style={{ color: "var(--color-text-muted)", fontSize: "0.875rem" }}>
-                  Nothing scheduled
-                </span>
-                <span style={{ color: "var(--color-text-faint)", fontSize: "0.75rem" }}>
-                  Enjoy the free time
-                </span>
-              </div>
-            ) : (
-              <>
-                {tasks.length > 0 && (
-                  <div style={{ marginBottom: "var(--space-6)" }}>
-                    <h2 style={{ fontSize: "0.75rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-faint)", marginBottom: "var(--space-3)", marginLeft: "2px" }}>
-                      Tasks due
-                    </h2>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                      {tasks.map(task => (
-                        <div key={task.id} style={{
-                          background: "var(--color-surface)",
-                          borderRadius: "var(--radius-lg)",
-                          padding: "var(--space-4) var(--space-5)",
-                          border: "1px solid var(--color-border)",
-                          borderLeft: "3px solid var(--color-warning, #e8a020)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "var(--space-3)"
-                        }}>
-                          <button
-                            onClick={() => void handleCompleteTask(task.id)}
-                            style={{
-                              width: 20,
-                              height: 20,
-                              borderRadius: "50%",
-                              border: "2px solid var(--color-border)",
-                              background: "transparent",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              flexShrink: 0,
-                              cursor: "pointer",
-                            }}
-                          />
-                          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                            <div style={{ fontSize: "1rem", fontWeight: 500, color: "var(--color-text)" }}>
-                              {task.title}
-                            </div>
-                            <div style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
-                              Due today
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {events.length > 0 && (
-                  <div>
-                    <h2 style={{ fontSize: "0.75rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-faint)", marginBottom: "var(--space-3)", marginLeft: "2px" }}>
-                      Schedule
-                    </h2>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                      {events.map((event) => (
-                        <div key={event.id} style={{
-                          background: "var(--color-surface)",
-                          borderRadius: "var(--radius-lg)",
-                          padding: "var(--space-4) var(--space-5)",
-                          border: "1px solid var(--color-border)",
-                          borderLeft: "3px solid var(--color-primary)",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: "var(--space-2)"
-                        }}>
-                          <div style={{ fontSize: "1rem", fontWeight: 500, color: "var(--color-text)" }}>
-                            {event.title}
-                          </div>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-4)", fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
-                            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                              {isAllDay(event.start_time) && isAllDay(event.end_time)
-                                ? <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}><Icon name="calendar" size={16} /> All day</span>
-                                : <span>{formatTime(event.start_time)} – {formatTime(event.end_time)}</span>
-                              }
-                            </span>
-                            {event.calendar_name && (
-                              <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                                {event.calendar_name}
-                              </span>
-                            )}
-                            {event.location && (
-                              <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                                {event.location}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
+      ) : loadError ? null : (
+        <div className="col sched-body">
+          <div className="sched-add">
+            <input
+              type="text"
+              className="field"
+              placeholder="Add a task for this day"
+              aria-label="New task for this day"
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") void handleAddTask(); }}
+            />
+            <button
+              type="button"
+              className="btn btn-primary sched-add-btn"
+              onClick={() => void handleAddTask()}
+              disabled={!newTaskTitle.trim()}
+              aria-label="Add task"
+            >
+              <Icon name="plus" size={20} />
+            </button>
           </div>
+
+          {events.length === 0 && tasks.length === 0 ? (
+            <div className="empty">
+              <p>Nothing scheduled</p>
+              <p className="t-2xs">Enjoy the free time.</p>
+            </div>
+          ) : (
+            <>
+              {tasks.length > 0 && (
+                <section>
+                  <div className="section-head">
+                    <h2 className="label sched-section-title">Tasks due</h2>
+                    <span className="t-2xs faint nums">{tasks.length}</span>
+                  </div>
+                  <div className="grouped-list">
+                    {tasks.map((task) => (
+                      <div key={task.id} className="grouped-list-item sched-task">
+                        <button
+                          type="button"
+                          className="tap sched-check"
+                          onClick={() => void handleCompleteTask(task.id)}
+                          aria-label={`Mark “${task.title}” done`}
+                        >
+                          <span aria-hidden className="sched-check-dot" />
+                        </button>
+                        <div className="sched-task-body">
+                          <div className="t-md sched-task-title">{task.title}</div>
+                          <div className="t-xs muted">{dueLabel(task.due_date, selectedKey)}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {events.length > 0 && (
+                <section>
+                  <div className="section-head">
+                    <h2 className="label sched-section-title">Schedule</h2>
+                    <span className="t-2xs faint nums">{events.length}</span>
+                  </div>
+                  <div className="col gap-3">
+                    {events.map((event) => (
+                      <article key={event.id} className="card sched-event">
+                        <h3 className="t-md sched-event-title">{event.title}</h3>
+                        <div className="sched-meta">
+                          <span className="sched-meta-item">
+                            <Icon name="clock" size={14} />
+                            {isAllDay(event.start_time) && isAllDay(event.end_time)
+                              ? "All day"
+                              : `${formatTime(event.start_time)} – ${formatTime(event.end_time)}`}
+                          </span>
+                          {event.calendar_name && (
+                            <span className="sched-meta-item">
+                              <Icon name="calendar" size={14} />
+                              {event.calendar_name}
+                            </span>
+                          )}
+                          {event.location && (
+                            <span className="sched-meta-item sched-meta-loc">
+                              <Icon name="map-pin" size={14} />
+                              {event.location}
+                            </span>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
         </div>
       )}
 
       {services.length > 0 && (
-        <div style={{ marginTop: "var(--space-8)" }}>
-          <h2 style={{ fontSize: "0.9375rem", fontWeight: 600, marginBottom: "var(--space-2)" }}>
-            Services near home
-          </h2>
-          <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "var(--space-4)" }}>
+        <section className="sched-services">
+          <div className="section-head">
+            <h2 className="label sched-section-title">Services near home</h2>
+          </div>
+          <p className="t-xs muted sched-service-note">
             What Sunday searches when planning a trip. Refreshed weekly.
           </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+          <div className="col gap-3">
             {Object.entries(
               services.reduce<Record<string, NearbyService[]>>((acc, service) => {
                 (acc[service.stop_name] ||= []).push(service);
                 return acc;
               }, {})
             ).map(([stopName, atStop]) => (
-              <div
-                key={stopName}
-                style={{
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "var(--space-4) var(--space-5)",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                  <span style={{ fontSize: "0.875rem", fontWeight: 500 }}>{stopName}</span>
+              <div key={stopName} className="card">
+                <div className="sched-service-head">
+                  <span className="t-sm sched-service-stop">{stopName}</span>
                   {atStop[0].walk_min !== null && (
-                    <span style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", flexShrink: 0 }}>
+                    <span className="t-xs muted sched-service-walk">
                       {atStop[0].walk_min} min walk
                     </span>
                   )}
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
+                <div className="sched-chips">
                   {atStop.map((service) => (
                     <span
                       key={service.id}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "baseline",
-                        gap: "6px",
-                        padding: "3px var(--space-3)",
-                        borderRadius: "var(--radius-lg)",
-                        background: "var(--color-surface-2)",
-                        border: service.source === "user"
-                          ? "1px solid var(--color-primary)"
-                          : "1px solid var(--color-border)",
-                        fontSize: "0.75rem",
-                      }}
+                      className={`chip sched-chip${service.source === "user" ? " sched-chip-user" : ""}`}
                       title={service.source === "user" ? "Added by you" : "Found by Sunday"}
                     >
-                      <strong style={{ fontWeight: 600 }}>{service.route}</strong>
+                      <strong>{service.route}</strong>
                       {service.headsign && (
-                        <span style={{ color: "var(--color-text-muted)" }}>to {service.headsign}</span>
+                        <span className="sched-chip-src">to {service.headsign}</span>
                       )}
                       {/* Silent when unknown: a made-up frequency would be read
                           as fact and change when someone leaves the house. */}
                       {service.headway_min ? (
-                        <span style={{ color: "var(--color-text-faint)" }}>~{service.headway_min}m</span>
+                        <span className="sched-chip-src">~{service.headway_min}m</span>
                       ) : null}
                     </span>
                   ))}
@@ -583,7 +517,7 @@ export default function SchedulePage() {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
