@@ -25,7 +25,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | PR (profile cap + page wording; page already existed) |
-| PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | F: todo after the migration PR is merged |
+| PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | PR #119 |
 | PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | todo |
 | PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo |
 | PS-52 | Thumbs up/down on board items (migration, then UI by F), no model ranking call | C then F | todo |
