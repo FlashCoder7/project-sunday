@@ -57,11 +57,14 @@
   color: var(--color-text-faint);
 }
 
-/* Why the run ended. Three tones on one chip, chosen by data-tone. */
+/* Why the run ended. Three tones on one chip, chosen by data-tone.
+   .chip is nowrap, and the longest verdict — "Called the same tool twice with
+   identical arguments" — is wider than a 390px card, so this one wraps. */
 .trace-chip {
   padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
   font-weight: 500;
+  white-space: normal;
 }
 .trace-chip[data-tone="ok"]   { background: var(--color-success-faint); color: var(--color-success); }
 .trace-chip[data-tone="warn"] { background: var(--color-warning-faint); color: var(--color-warning); }
