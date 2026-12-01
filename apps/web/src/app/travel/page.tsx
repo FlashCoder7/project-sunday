@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import OptionCard from "./option_card";
 import Services from "./services";
 import { Plan, Option, isDriven, clock, duration, mapLink } from "./types";
+import "./travel.css";
 
 /**
  * Travel — plan a trip, and see why each option is offered.
@@ -241,42 +242,28 @@ export default function TravelPage() {
   const destinationMap = mapLink(plan?.destination_lat, plan?.destination_lng);
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "var(--space-6) var(--space-4) var(--space-12)" }}>
-      <h1 style={{ fontSize: "1.125rem", fontWeight: 600, marginBottom: "var(--space-5)" }}>
-        Travel
-      </h1>
+    <div className="page">
+      <header className="page-header">
+        <h1 className="page-title">Travel</h1>
+      </header>
 
       {events.length > 0 && (
-        <section style={{ marginBottom: "var(--space-6)" }}>
-          <h2 style={{ fontSize: "0.9375rem", fontWeight: 600, margin: "0 0 var(--space-3)" }}>
-            Today
-          </h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+        <section className="travel-section">
+          <div className="section-head">
+            <h2 className="label travel-section-title">Today</h2>
+          </div>
+          <div className="travel-today">
             {events.map((ev) => (
-              <div
-                key={ev.id}
-                style={{
-                  display: "flex", alignItems: "center", gap: "var(--space-3)",
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "var(--space-3) var(--space-4)",
-                }}
-              >
-                <span
-                  style={{
-                    flexShrink: 0, fontFamily: "var(--font-mono)", fontSize: "0.75rem",
-                    color: "var(--color-text-muted)", fontVariantNumeric: "tabular-nums",
-                  }}
-                >
+              <div key={ev.id} className="card card-tight travel-event">
+                <span className="travel-event-time nums">
                   {clock(ev.start_time)}
                 </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: "0.875rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <div className="travel-event-body">
+                  <div className="travel-event-title">
                     {ev.title}
                   </div>
                   {ev.location && (
-                    <div style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <div className="travel-event-loc">
                       {ev.location}
                     </div>
                   )}
@@ -290,7 +277,7 @@ export default function TravelPage() {
                       setAt(toLocalInput(ev.start_time));
                       void startPlan(ev.location!);
                     }}
-                    style={chipButton}
+                    className="travel-pill"
                   >
                     Plan
                   </button>
@@ -298,42 +285,31 @@ export default function TravelPage() {
               </div>
             ))}
           </div>
-          <Link
-            href="/schedule"
-            style={{ display: "inline-block", marginTop: "var(--space-2)", fontSize: "0.75rem", color: "var(--color-primary)" }}
-          >
+          <Link href="/schedule" className="travel-week">
             Full week →
           </Link>
         </section>
       )}
 
       {/* ── The planner ─────────────────────────────────────── */}
-      <section
-        style={{
-          background: "var(--color-surface)",
-          border: "1px solid var(--color-border)",
-          borderRadius: "var(--radius-lg)",
-          padding: "var(--space-4)",
-          display: "flex", flexDirection: "column", gap: "var(--space-3)",
-          marginBottom: "var(--space-6)",
-        }}
-      >
+      <section className="card travel-planner">
         <input
           value={destination}
           onChange={(e) => setDestination(e.target.value)}
           placeholder="Where to?"
+          aria-label="Destination"
           onKeyDown={(e) => { if (e.key === "Enter") void startPlan(destination); }}
-          className="field" style={{ fontSize: "1rem" }}
+          className="field"
         />
 
         {recent.length > 0 && (
-          <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+          <div className="travel-recents">
             {recent.map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => { setDestination(r); void startPlan(r); }}
-                style={chipButton}
+                className="travel-pill"
               >
                 {r}
               </button>
@@ -341,7 +317,7 @@ export default function TravelPage() {
           </div>
         )}
 
-        <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
+        <div className="travel-row">
           <Segmented
             options={[["now", "Leave now"], ["arrive", "Arrive by"], ["leave", "Leave at"]]}
             value={when}
@@ -352,30 +328,31 @@ export default function TravelPage() {
               type="datetime-local"
               value={at}
               onChange={(e) => setAt(e.target.value)}
-              className="field" style={{ flex: "1 1 12rem" }}
+              aria-label={when === "arrive" ? "Arrive by" : "Leave at"}
+              className="field travel-field-time"
             />
           )}
         </div>
 
         <div>
-          <div style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)", marginBottom: "var(--space-1)" }}>
+          <div className="travel-label">
             Getting there
           </div>
           <Segmented
-            options={[["none", "Transit only"], ["driving", "I have the car"], ["lift", "Someone can drop me"]]}
+            options={[["none", "Transit only"], ["driving", "Car"], ["lift", "Drop-off"]]}
             value={car}
             onChange={(v) => setCar(v as Car)}
           />
           {/* Stated, because the difference is physical: with a lift there is
               no car to leave at a station, so parking is never offered. */}
-          <p style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)", margin: "var(--space-2) 0 0" }}>
+          <p className="travel-note">
             {car === "none" && "No driving options — public transport and walking only."}
             {car === "driving" && "Adds driving to a station and parking, and driving the whole way."}
             {car === "lift" && "Adds being dropped at any stop. No parking, since the car goes home."}
           </p>
         </div>
 
-        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
+        <label className="travel-check">
           <input type="checkbox" checked={useHere} onChange={(e) => setUseHere(e.target.checked)} />
           Start from where I am now
         </label>
@@ -385,6 +362,7 @@ export default function TravelPage() {
             value={origin}
             onChange={(e) => setOrigin(e.target.value)}
             placeholder="From (blank = home)"
+            aria-label="Starting point"
             className="field"
           />
         )}
@@ -393,16 +371,7 @@ export default function TravelPage() {
           type="button"
           disabled={planning || !destination.trim()}
           onClick={() => void startPlan(destination)}
-          style={{
-            padding: "var(--space-3)",
-            borderRadius: "var(--radius-md)",
-            border: "none",
-            background: planning || !destination.trim() ? "var(--color-surface-2)" : "var(--color-primary)",
-            color: planning || !destination.trim() ? "var(--color-text-faint)" : "var(--color-bg)",
-            fontSize: "0.9375rem",
-            fontWeight: 600,
-            cursor: planning || !destination.trim() ? "default" : "pointer",
-          }}
+          className="btn btn-primary travel-plan-btn"
         >
           {planning ? "Planning…" : "Plan"}
         </button>
@@ -412,57 +381,37 @@ export default function TravelPage() {
           map pin. Showing the same sentence here as well printed every
           failure twice. This is for failures with no plan to explain them. */}
       {error && !plan && (
-        <p style={{ fontSize: "0.8125rem", color: "var(--color-danger)", marginBottom: "var(--space-4)" }}>
+        <p className="error-bar travel-error" role="alert">
           {error}
         </p>
       )}
 
       {plan && plan.state !== "ok" && (
-        <div
-          style={{
-            background: "var(--color-warning-faint)",
-            border: "1px solid var(--color-warning)",
-            borderRadius: "var(--radius-lg)",
-            padding: "var(--space-4)",
-            marginBottom: "var(--space-4)",
-          }}
-        >
-          <p style={{ margin: 0, fontSize: "0.875rem" }}>{plan.reason}</p>
+        <div className="travel-warn">
+          <p className="travel-warn-text">{plan.reason}</p>
 
           {/* The candidates, as a choice rather than a sentence. Tapping one
               re-plans against that exact name; the pin beside it is how you
               tell two identically-named suburbs apart before you commit. */}
           {(plan.place_options?.length ?? 0) > 0 && (
-            <div style={{ marginTop: "var(--space-3)" }}>
-              <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "var(--space-2)" }}>
+            <div>
+              <div className="travel-places-intro">
                 Did you mean {plan.unresolved === "origin" ? "one of these to start from" : "one of these"}?
               </div>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+              <ul className="travel-places">
                 {plan.place_options!.map((option, i) => (
-                  <li key={i} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                  <li key={i} className="travel-place-row">
                     <button
                       type="button"
                       onClick={() => {
                         setDestination(option.name);
                         void startPlan(option.name);
                       }}
-                      style={{
-                        flex: 1,
-                        textAlign: "left",
-                        minWidth: 0,
-                        padding: "var(--space-2) var(--space-3)",
-                        borderRadius: "var(--radius-md)",
-                        border: "1px solid var(--color-border)",
-                        background: "var(--color-surface)",
-                        color: "var(--color-text)",
-                        fontSize: "0.8125rem",
-                        fontFamily: "inherit",
-                        cursor: "pointer",
-                      }}
+                      className="travel-place"
                     >
                       {option.name}
                       {option.kind && (
-                        <span style={{ color: "var(--color-text-faint)" }}> · {option.kind}</span>
+                        <span className="travel-place-kind"> · {option.kind}</span>
                       )}
                     </button>
                     {option.map_url && (
@@ -470,7 +419,7 @@ export default function TravelPage() {
                         href={option.map_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ flexShrink: 0, fontSize: "0.75rem", color: "var(--color-primary)" }}
+                        className="travel-maplink"
                       >
                         Map
                       </a>
@@ -485,13 +434,13 @@ export default function TravelPage() {
               place of all to offer the pin: "every option was implausible" and
               "it resolved 400 km away" read identically until you look. */}
           {destinationMap && (
-            <p style={{ margin: "var(--space-2) 0 0", fontSize: "0.75rem" }}>
+            <p className="travel-pin">
               It searched to{" "}
               <a
                 href={destinationMap}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: "var(--color-primary)" }}
+                className="travel-link"
               >
                 this point
               </a>
@@ -502,12 +451,12 @@ export default function TravelPage() {
       )}
 
       {plan && options.length > 0 && (
-        <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", marginBottom: "var(--space-6)" }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "var(--space-3)" }}>
-            <h2 style={{ fontSize: "0.9375rem", fontWeight: 600, margin: 0, minWidth: 0 }}>
+        <section className="col gap-3 travel-section">
+          <div className="travel-plan-head">
+            <h2 className="travel-dest">
               {plan.destination_label || plan.destination_text}
             </h2>
-            <span style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)", flexShrink: 0 }}>
+            <span className="travel-origin">
               from {plan.origin_label || "home"}
               {/* One tap to see where Sunday thinks it is going. Everything
                   below this line is correct *about that coordinate*, so when
@@ -519,7 +468,7 @@ export default function TravelPage() {
                     href={destinationMap}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ color: "var(--color-primary)" }}
+                    className="travel-link"
                   >
                     Map
                   </a>
@@ -533,7 +482,7 @@ export default function TravelPage() {
           ))}
 
           {plan.drive && (
-            <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", margin: 0 }}>
+            <p className="travel-drive">
               Driving door to door: {duration(plan.drive.minutes)}
               {plan.drive.km ? ` (${plan.drive.km.toFixed(1)} km)` : ""}.
             </p>
@@ -544,17 +493,14 @@ export default function TravelPage() {
               <button
                 type="button"
                 onClick={() => setShowRejected((v) => !v)}
-                style={{
-                  alignSelf: "flex-start", background: "none", border: "none", padding: 0,
-                  cursor: "pointer", fontSize: "0.75rem", color: "var(--color-text-muted)",
-                }}
+                className="travel-rejected-toggle"
               >
                 {showRejected ? "Hide" : `${plan.rejected.length} ruled out`}
               </button>
               {showRejected && (
-                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                <ul className="travel-rejected">
                   {plan.rejected.map((r, i) => (
-                    <li key={i} style={{ fontSize: "0.75rem", color: "var(--color-text-faint)" }}>
+                    <li key={i}>
                       {r.summary?.depart ? `${clock(r.summary.depart)} — ` : ""}
                       {r.reason}
                     </li>
@@ -572,7 +518,6 @@ export default function TravelPage() {
 }
 
 /* ── Small pieces ──────────────────────────────────────────── */
-
 function Segmented({
   options, value, onChange,
 }: {
@@ -581,15 +526,7 @@ function Segmented({
   onChange: (v: string) => void;
 }) {
   return (
-    <div
-      role="radiogroup"
-      style={{
-        display: "inline-flex", gap: "2px", padding: "2px",
-        background: "var(--color-surface-2)",
-        borderRadius: "var(--radius-md)",
-        flexWrap: "wrap",
-      }}
-    >
+    <div role="radiogroup" className="seg">
       {options.map(([v, label]) => (
         <button
           key={v}
@@ -597,16 +534,7 @@ function Segmented({
           role="radio"
           aria-checked={value === v}
           onClick={() => onChange(v)}
-          style={{
-            padding: "var(--space-2) var(--space-3)",
-            borderRadius: "var(--radius-sm)",
-            border: "none",
-            cursor: "pointer",
-            fontSize: "0.75rem",
-            fontWeight: value === v ? 600 : 400,
-            background: value === v ? "var(--color-primary)" : "transparent",
-            color: value === v ? "var(--color-bg)" : "var(--color-text-muted)",
-          }}
+          className="seg-btn"
         >
           {label}
         </button>
@@ -621,15 +549,3 @@ function toLocalInput(iso: string): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
-
-
-const chipButton: React.CSSProperties = {
-  padding: "var(--space-1) var(--space-3)",
-  borderRadius: "999px",
-  border: "1px solid var(--color-border)",
-  background: "var(--color-surface-2)",
-  color: "var(--color-text-muted)",
-  fontSize: "0.75rem",
-  cursor: "pointer",
-  whiteSpace: "nowrap",
-};
