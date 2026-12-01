@@ -10,14 +10,17 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 |---|---|---|---|
 | PS-3 to PS-12, PS-15 to PS-21, PS-23, PS-32, PS-33 | Foundations, threads, interview engine, board schema, fetchers and page | C/F | merged |
 | PS-34 to PS-36, PS-47 | UI foundation, chat redesign, five-tab nav, approval cards, currency box | C | merged |
-| PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | PR #105 |
-| PS-24 | Command palette | F | PR #106 |
-| PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | PR #108 |
-| PS-38 to PS-45 | Convert Today, Approvals, Tasks, Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
+| PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | merged |
+| PS-24 | Command palette | F | merged |
+| PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | merged |
+| PS-38 | Convert **Today** (`app/page.tsx`): see spec below | F | todo |
+| PS-39 | Convert **Approvals** (`approvals/page.tsx`): see spec below | F | todo |
+| PS-40 | Convert **Tasks** (`tasks/page.tsx`): see spec below | F | todo |
+| PS-41 to PS-45 | Convert Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
-| PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | PR #109 |
-| PS-62 | **Local fallback speed pack** from PS-61: explicit `num_ctx` 8192, temperature 0.2, `think:false`, windowed messages, `qwen3.5:4b` default (all env-overridable) | F | PR #110 |
+| PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | merged |
+| PS-62 | **Local fallback speed pack** from PS-61: explicit `num_ctx` 8192, temperature 0.2, `think:false`, windowed messages, `qwen3.5:4b` default (all env-overridable) | F | merged |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | todo |
@@ -38,6 +41,13 @@ Numbering starts at PS-3. Each ticket = one PR, under ~300 lines, testable alone
 Builder: **F** = Freebuff, **C** = Claude (migrations, RLS, security, `budget_gate.py`).
 Common out-of-scope for all: dependencies, `.github/`, secrets, anything outside the listed paths.
 Standing tests: `apps/worker/tests/test_brain.py`, `./supabase/tests/run.sh`, `cd apps/web && npx tsc --noEmit && npx eslint src/`.
+
+## Build-ready specs for Freebuff's next three (in this order)
+Common to PS-38, 39, 40: branch `freebuff/ps-<n>-<slug>`, PR title `PS-<n>: <title>`, one page per PR, **no behaviour change**. Replace every inline `style={{...}}` and Tailwind zinc/hex colour on the page with the shared classes in `globals.css` (`.page`, `.page-header`, `.page-title`, `.card`, `.card-tight`, `.label`, `.chip-*`, `.btn`, `.btn-primary`, `.btn-danger`, `.tap`, `.sheet`, `.scrim`, `.error-bar`, `.empty`, `.skeleton`) and tokens (`var(--color-*)`, `var(--space-*)`, `var(--text-*)`). A page-specific class goes in a new `<page>.css` next to it, using tokens only. Loading state = `.skeleton`, errors = `.error-bar` (`role="alert"`), no data = `.empty`. Every tappable target is at least 44px, every input 16px, every icon-only button has an `aria-label`. Done when: `npx tsc --noEmit`, `npx eslint src/`, `node --test` pass; fewer than 5 inline styles remain (only truly dynamic values such as a computed width); a 390px screenshot of the page in loaded, empty and error states is in the PR. Out of scope: other pages, `NavBar`, `More`, `globals.css` changes (ask under "Needs owner"), any data or Supabase logic.
+- **PS-38 Today** (`apps/web/src/app/page.tsx`, ~47 inline styles). Keep sections and order. Schedule stays under Today as before.
+- **PS-39 Approvals** (`apps/web/src/app/approvals/page.tsx`, ~36 inline styles). The status pills use `.chip-*` (no white text on a fill). Keep using `ApprovalCard` and `lib/approvals.ts`; do not fork them.
+- **PS-40 Tasks** (`apps/web/src/app/tasks/page.tsx`, ~19 inline styles). Check and send controls are 44px; soft-delete behaviour untouched.
+After these three: PS-59 (chat and board polish), then PS-60 (voice memo). This repo is public: no personal details about the owner in PRs, issues or screenshots; use fixture data.
 
 ## A. Foundations
 **PS-3 Traces survive message deletion** (C). `supabase/migrations/`: `agent_turns.message_id` CASCADE -> SET NULL; check `cold_storage_archive` does not hard-delete traces.
