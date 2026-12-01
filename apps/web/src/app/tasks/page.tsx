@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Icon from "../components/Icon";
 import {
   type Task,
   isTask,
@@ -14,6 +15,7 @@ import {
   parseTaskFilter,
   matchesTaskFilter,
 } from "@/lib/tasks";
+import "./tasks.css";
 
 /**
  * "Active" is a product rule, not a type rule: an in-progress task is still
@@ -39,12 +41,27 @@ function FilterChip({
   return (
     <Link
       href={href}
-      className={className}
-      style={{ textDecoration: "none" }}
+      className={`${className} tasks-filter`}
       aria-current={active ? "page" : undefined}
     >
       {label} · {count}
     </Link>
+  );
+}
+
+function TaskSkeleton() {
+  return (
+    <div className="col gap-2" aria-busy="true">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="tasks-row">
+          <span className="skeleton tasks-skel-dot" />
+          <div className="col gap-2 tasks-body">
+            <span className="skeleton tasks-skel-title" />
+            <span className="skeleton tasks-skel-meta" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -57,6 +74,9 @@ function TasksPageInner() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Distinguishes "still loading" from "genuinely empty": without it the empty
+  // state flashed before the first query returned, which reads as bad news.
+  const [loaded, setLoaded] = useState(false);
 
   // Read by the polling fallback below, which closes over its initial value
   // and so cannot use state to decide whether Realtime is carrying updates.
@@ -92,11 +112,13 @@ function TasksPageInner() {
       if (cancelled) return;
       if (loadErr) {
         setError(`Failed to load tasks: ${loadErr.message}`);
+        setLoaded(true);
         return;
       }
       if (data) {
         setTasks(data.filter(isTask));
       }
+      setLoaded(true);
     };
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
@@ -231,21 +253,9 @@ function TasksPageInner() {
         : "No active tasks.";
 
   return (
-    <div style={{
-      display: "flex",
-      flexDirection: "column",
-      height: "calc(100dvh - var(--nav-top-total))",
-      paddingBottom: "calc(var(--nav-bottom-h) + var(--safe-area-bottom))",
-    }}>
-      <div style={{
-        flex: 1,
-        overflowY: "auto",
-        padding: "var(--space-4) var(--space-5)",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-2)",
-      }}>
-        <div className="row gap-2" style={{ flexWrap: "wrap", marginBottom: "var(--space-2)" }}>
+    <div className="tasks-shell">
+      <div className="tasks-list">
+        <div className="row gap-2 tasks-filters">
           <FilterChip href="/tasks" label="All" count={active.length} active={filter === "all"} />
           <FilterChip
             href="/tasks?filter=late"
@@ -263,88 +273,41 @@ function TasksPageInner() {
           />
         </div>
 
-        {visible.length === 0 && !error && (
-          <div style={{
-            padding: "var(--space-8)", textAlign: "center",
-            color: "var(--color-text-faint)", fontSize: "0.875rem",
-          }}>
-            {emptyMessage}
+        {!loaded && <TaskSkeleton />}
+
+        {loaded && visible.length === 0 && !error && (
+          <div className="empty">
+            <p>{emptyMessage}</p>
             {filter !== "all" && (
-              <div style={{ marginTop: "var(--space-3)" }}>
+              <div className="tasks-empty-link">
                 <Link href="/tasks" className="link-btn">Show all tasks</Link>
               </div>
             )}
           </div>
         )}
 
-        {visible.map((task) => {
+        {loaded && visible.map((task) => {
           const badge = priorityBadge(task.priority);
+          const done = task.status === "done";
           return (
-            <div
-              key={task.id}
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "var(--space-3)",
-                padding: "var(--space-3)",
-                background: "var(--color-surface-2)",
-                borderRadius: "var(--radius-lg)",
-                border: "1px solid var(--color-border)",
-                opacity: task.status === "done" ? 0.6 : 1,
-              }}
-            >
+            <div key={task.id} className="tasks-row" data-done={done || undefined}>
               <button
                 type="button"
                 onClick={() => void toggleTask(task)}
-                aria-label={task.status === "done" ? `Mark “${task.title}” not done` : `Mark “${task.title}” done`}
-                aria-pressed={task.status === "done"}
-                className="tap"
-                style={{
-                  padding: 0,
-                  border: "none",
-                  background: "none",
-                  cursor: "pointer",
-                  color: "var(--color-primary)",
-                }}
+                aria-label={done ? `Mark “${task.title}” not done` : `Mark “${task.title}” done`}
+                aria-pressed={done}
+                className="tap tasks-check-btn"
               >
-                <span
-                  aria-hidden
-                  style={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: "50%",
-                    border: `2px solid ${task.status === "done" ? "var(--color-primary)" : "var(--color-border)"}`,
-                    background: task.status === "done" ? "var(--color-primary)" : "transparent",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {task.status === "done" && (
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
+                <span aria-hidden className="tasks-check" data-done={done || undefined}>
+                  {done && <Icon name="check" size={12} />}
                 </span>
               </button>
 
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{
-                  fontSize: "0.9375rem",
-                  color: "var(--color-text)",
-                  textDecoration: task.status === "done" ? "line-through" : "none",
-                  wordBreak: "break-word",
-                }}>
+              <div className="tasks-body">
+                <div className="t-md tasks-title" data-done={done || undefined}>
                   {task.title}
                 </div>
-                <div style={{
-                  display: "flex",
-                  gap: "var(--space-3)",
-                  marginTop: "var(--space-1)",
-                  fontSize: "0.75rem",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                }}>
+                <div className="row gap-3 t-xs tasks-meta">
                   {/* 4 and 5 are carried by the badge, so the word "Priority" is
                       not repeated. 1–3 have no badge, so they need the text. */}
                   {task.priority <= 3 && (
@@ -353,12 +316,12 @@ function TasksPageInner() {
                     </span>
                   )}
                   {task.category && (
-                    <span style={{ color: "var(--color-text-faint)" }}>
+                    <span className="faint">
                       {task.category}
                     </span>
                   )}
                   {task.due_date && (
-                    <span style={{ color: "var(--color-text-faint)" }}>
+                    <span className="faint">
                       Due {task.due_date}
                     </span>
                   )}
@@ -372,25 +335,12 @@ function TasksPageInner() {
       </div>
 
       {error && (
-        <div style={{
-          padding: "var(--space-2) var(--space-5)",
-          background: "rgba(196, 77, 77, 0.08)",
-          color: "var(--color-danger)",
-          fontSize: "0.8125rem",
-          borderTop: "1px solid var(--color-border)",
-        }}>
+        <div className="error-bar tasks-error" role="alert">
           {error}
         </div>
       )}
 
-      <div style={{
-        padding: "var(--space-3) var(--space-5)",
-        borderTop: "1px solid var(--color-border)",
-        background: "var(--color-surface)",
-        display: "flex",
-        alignItems: "center",
-        gap: "var(--space-3)",
-      }}>
+      <div className="tasks-composer">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -401,42 +351,15 @@ function TasksPageInner() {
             }
           }}
           placeholder="Add a new task..."
-          style={{
-            flex: 1,
-            background: "var(--color-surface-2)",
-            border: "1px solid var(--color-border)",
-            borderRadius: "var(--radius-lg)",
-            padding: "var(--space-3) var(--space-4)",
-            color: "var(--color-text)",
-            fontSize: "0.9375rem",
-            outline: "none",
-          }}
+          className="field tasks-input"
         />
         <button
           onClick={() => void addTask()}
           disabled={loading || !input.trim()}
           aria-label="Add task"
-          style={{
-            width: 36,
-            height: 36,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: loading || !input.trim() ? "transparent" : "var(--color-primary)",
-            border: loading || !input.trim() ? "1px solid var(--color-border)" : "none",
-            borderRadius: "var(--radius-md)",
-            opacity: loading || !input.trim() ? 0.4 : 1,
-            transition: "opacity 150ms, background 150ms",
-            cursor: loading || !input.trim() ? "not-allowed" : "pointer",
-            flexShrink: 0,
-          }}
+          className="tasks-send"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-            stroke={loading || !input.trim() ? "var(--color-text-faint)" : "#fff"}
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
+          <Icon name="plus" size={16} />
         </button>
       </div>
     </div>
