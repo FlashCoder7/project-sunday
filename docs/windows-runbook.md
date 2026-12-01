@@ -181,7 +181,104 @@ Agent traces are not in the log at all — every step of every answer is a row i
 
 ---
 
-## 5. When something is wrong
+## 5. When the GPU is not being used
+
+The card is only useful if the driver started. Ollama does not guess: if the
+NVIDIA device failed to start in Windows, it discovers the CPU alone and every
+answer is several times slower, with no error anywhere in the app. This laptop
+has already had exactly that.
+
+**Symptom.** `ollama ps` prints `PROCESSOR 100% CPU` for every model, and
+`%LocalAppData%\Ollama\server.log` has an `inference compute` line with
+`id=cpu` and no `library=CUDA` line. NVIDIA Control Panel saying **"NVIDIA
+Display settings are not available. You are not currently using a display
+attached to an NVIDIA GPU"** is *not* the fault: the panel is driven by the
+Intel iGPU in hybrid mode, and the card still computes. Ignore that message and
+check the device instead.
+
+**Diagnose**, in PowerShell:
+
+```powershell
+Get-PnpDevice -Class Display | Format-Table Status,Problem,FriendlyName
+```
+
+Healthy is two rows: `OK` / `CM_PROB_NONE` for both Intel and NVIDIA. The
+failure is `Error` / `CM_PROB_FAILED_POST_START` on the NVIDIA row — Device
+Manager calls that code 31, "Windows cannot load the drivers required for this
+device". `Get-CimInstance Win32_VideoController` shows the same device with
+`Status: Error`.
+
+**Repair without a reboot.** Find the instance id, then restart just that
+device from an **administrator** PowerShell:
+
+```powershell
+Get-PnpDevice -Class Display |
+  Where-Object FriendlyName -like '*NVIDIA*' |
+  Select-Object -ExpandProperty InstanceId
+
+pnputil /restart-device "PCI\VEN_10DE&DEV_2860&SUBSYS_14D31043&REV_A1\4&12188986&0&0008"
+```
+
+Use the id the first command prints — the one above is this laptop's. It
+restarts the card, not the display, so the screen does not blink. Re-run the
+`Get-PnpDevice` line: the NVIDIA row must say `OK` / `CM_PROB_NONE`.
+
+**Ollama caches its discovery at startup**, so a repaired device is still
+invisible to the running server. Quit Ollama from the tray (or
+`Stop-Process -Name 'ollama app','ollama'`) and start it again:
+
+```powershell
+Start-Process "$env:LOCALAPPDATA\Programs\Ollama\ollama app.exe"
+```
+
+**Verify, and do not skip this step.** Both of these must be true before you
+believe it:
+
+```powershell
+curl http://localhost:11434/api/ps      # "size_vram" is non-zero
+Select-String -Path "$env:LOCALAPPDATA\Ollama\server.log" -Pattern 'library=CUDA' | Select-Object -Last 1
+```
+
+The log line should name the card:
+`library=CUDA compute=8.9 name=CUDA0 description="NVIDIA GeForce RTX 4070 Laptop
+GPU"`. `compute=8.9` is Ada; a CUDA line with no description would be worse.
+
+**If code 31 comes back**, the driver installation is damaged rather than the
+card: reinstall the current NVIDIA laptop driver cleanly (DDU in safe mode, then
+the driver), which needs admin and a reboot. Restarting the device is the
+quick recovery; a reinstall is the fix.
+
+## 6. What fits on the 8 GB card
+
+Windows keeps about 1.7 GB of the card, so Ollama gets roughly 6.3 GB. The
+number to watch is `size` in `ollama ps` — weights plus the KV cache for the
+`num_ctx` in use — not the file size in `ollama list`. That listing said 9.0 GB
+for `qwen3.5:9b-mtp-q4_K_M` while it loaded at 2.0 GB, so the listing is not a
+VRAM estimate.
+
+Measured on 2026-11-30, a fresh server, one small request per row, 32 tokens
+generated:
+
+| Model | Largest context fully in VRAM | tok/s there | Next size up | That row |
+|---|---|---|---|---|
+| `llama3.2` | 32768 (5.9 GB) | 106 | 36864 | 91% on GPU, 82 tok/s |
+| `qwen3.5:4b` | 65536 (5.2 GB) | 72 | 131072 | 65% on GPU, 32 tok/s |
+| `qwen3.5:9b` | 4096 (5.6 GB) | 43 | 8192 | 88% on GPU, 36 tok/s |
+
+So: a 4B model can carry a very large window and stay entirely on the card; the
+9B is at the edge at 4k and loses about a fifth of its speed by 8k. The rule is
+to keep `size` under about 6.3 GB. Once it goes over, Ollama spills the remainder
+to RAM and speed falls roughly in step with the GPU share — 72 tok/s at 100%,
+32 tok/s at 65%.
+
+A genuinely larger model (a 14B on 4 bits is about 9 GB of weights) cannot be
+fully resident on this card at any useful context. It will still run, at perhaps
+a quarter to a third of its weights on the CPU, which puts it in the high 20s to
+low 30s tok/s for 8k — around where the 9B sits now, but with better answers. If
+that is ever the goal, quantise it smaller and keep `num_ctx` at 4096, and check
+`ollama ps` rather than assuming it fits.
+
+## 7. When something is wrong
 
 | Symptom | Look at |
 |---|---|
@@ -197,7 +294,7 @@ image has a Python interpreter but no `ps`, `grep` or shell utilities.
 
 ---
 
-## 6. Rollback to the Mac
+## 8. Rollback to the Mac
 
 The Mac path was kept working on purpose. To go back:
 
