@@ -18,7 +18,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-40 | Convert **Tasks** (`tasks/page.tsx`): see spec below | F | PR #117 |
 | PS-41 | Convert **Schedule** (lives under Today): primitives, 44px targets, loading/empty/error, pure date helpers with tests | F | PR #120 |
 | PS-42a | Convert **Travel** page: primitives, 44px targets, token-only CSS, loading/empty/warning/error states | F | PR #122 |
-| PS-42b | Convert **Travel** OptionCard and Services to the primitives | F | todo |
+| PS-42b | Convert **Travel** OptionCard and Services to the primitives | F | PR #125 |
 | PS-43 to PS-45 | Convert Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
