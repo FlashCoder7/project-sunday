@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { APPROVAL_HOLD_SECONDS, ACTION_TIER_COLORS } from "@/lib/constants";
 import Icon from "../components/Icon";
+import "./approvals.css";
 
 type Tier = "auto" | "approve" | "hold";
 
@@ -39,21 +40,29 @@ const TYPE_LABELS: Record<string, string> = {
   save_place: "Remember a Place",
 };
 
+// A tier is a label, not a fill: the chip carries the colour and keeps the
+// text readable, where a solid pill forced white on three different fills.
+const TIER_CHIP: Record<Tier, string> = {
+  auto: "chip chip-warning",
+  approve: "chip chip-primary",
+  hold: "chip chip-danger",
+};
+
 function isAction(x: unknown): x is Action {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
   return typeof o.id === "string" && typeof o.action_type === "string";
 }
 
-function statusBadge(a: Action): { text: string; bg: string; color: string } {
-  if (a.status === "executed")  return { text: "Executed", bg: "var(--color-success)", color: "#fff" };
-  if (a.status === "failed")    return { text: "Failed",   bg: "var(--color-danger)",  color: "#fff" };
-  if (a.status === "denied")    return { text: "Denied",   bg: "var(--color-text-faint)", color: "var(--color-bg)" };
+function statusBadge(a: Action): { text: string; className: string } {
+  if (a.status === "executed")  return { text: "Executed", className: "chip chip-success" };
+  if (a.status === "failed")    return { text: "Failed",   className: "chip chip-danger" };
+  if (a.status === "denied")    return { text: "Denied",   className: "chip" };
   if (a.status === "approved" || a.status === "processing")
-    return { text: "Running", bg: "var(--color-primary)", color: "#fff" };
+    return { text: "Running", className: "chip chip-primary" };
   if (a.status === "awaiting_approval")
-    return { text: "Pending", bg: "var(--color-surface-offset)", color: "var(--color-text-muted)" };
-  return { text: a.status, bg: "var(--color-surface-offset)", color: "var(--color-text-muted)" };
+    return { text: "Pending", className: "chip" };
+  return { text: a.status, className: "chip" };
 }
 
 /* ── Collapsible payload viewer ────────────────────────── */
@@ -65,71 +74,46 @@ function PayloadView({ action_type, payload }: { action_type: string; payload: R
 
   if (action_type === "gmail_draft") {
     return (
-      <div style={{ background: "var(--color-surface-2)", borderRadius: "var(--radius-md)", padding: "var(--space-3) var(--space-4)", fontSize: "0.875rem", color: "var(--color-text)", border: "1px solid var(--color-border)", marginBottom: "var(--space-3)" }}>
-        <div style={{ marginBottom: "var(--space-2)" }}><strong style={{color:"var(--color-text-muted)"}}>To:</strong> {String(payload.to || "")}</div>
-        <div style={{ marginBottom: "var(--space-3)" }}><strong style={{color:"var(--color-text-muted)"}}>Subject:</strong> {String(payload.subject || "")}</div>
-        <div style={{ whiteSpace: "pre-wrap", color: "var(--color-text-muted)", fontSize: "0.8125rem", background: "var(--color-surface)", padding: "var(--space-3)", borderRadius: "var(--radius-sm)", border: "1px solid var(--color-border-subtle)" }}>{String(payload.body || "")}</div>
+      <div className="approvals-box">
+        <div className="approvals-field">
+          <strong className="muted">To:</strong> {String(payload.to || "")}
+        </div>
+        <div className="approvals-field">
+          <strong className="muted">Subject:</strong> {String(payload.subject || "")}
+        </div>
+        <div className="approvals-body">{String(payload.body || "")}</div>
       </div>
     );
   }
-  
+
   if (action_type === "calendar_create") {
     return (
-      <div style={{ background: "var(--color-surface-2)", borderRadius: "var(--radius-md)", padding: "var(--space-3) var(--space-4)", fontSize: "0.875rem", color: "var(--color-text)", border: "1px solid var(--color-border)", marginBottom: "var(--space-3)" }}>
-        <div style={{ marginBottom: "var(--space-2)", fontSize: "1rem", fontWeight: 600 }}>{String(payload.summary || "")}</div>
-        <div style={{ color: "var(--color-text-muted)", marginBottom: "var(--space-1)", display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
+      <div className="approvals-box">
+        <div className="approvals-box-title">{String(payload.summary || "")}</div>
+        <div className="row gap-2 muted t-sm approvals-meta">
           <Icon name="calendar" size={16} /> <span>{new Date(String(payload.start || "")).toLocaleString([], {weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'})}</span>
         </div>
-        {!!payload.location && <div style={{ color: "var(--color-text-muted)", marginBottom: "var(--space-1)", display: "flex", gap: "var(--space-2)", alignItems: "center" }}><Icon name="map-pin" size={16} /> <span>{String(payload.location)}</span></div>}
-        {!!payload.description && <div style={{ color: "var(--color-text-muted)", whiteSpace: "pre-wrap", marginTop: "var(--space-3)", fontSize: "0.8125rem", borderTop: "1px dashed var(--color-border)", paddingTop: "var(--space-2)" }}>{String(payload.description)}</div>}
+        {!!payload.location && <div className="row gap-2 muted t-sm approvals-meta"><Icon name="map-pin" size={16} /> <span>{String(payload.location)}</span></div>}
+        {!!payload.description && <div className="approvals-desc">{String(payload.description)}</div>}
       </div>
     );
   }
 
-
   return (
-    <div style={{ marginBottom: "var(--space-3)" }}>
+    <div className="approvals-payload">
       {isLong ? (
         <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-          <summary style={{
-            fontSize: "0.75rem",
-            color: "var(--color-text-faint)",
-            cursor: "pointer",
-            marginBottom: "var(--space-2)",
-            userSelect: "none",
-          }}>
+          <summary className="approvals-summary">
             {open ? "Hide payload" : "Show payload"}
           </summary>
-          <pre style={preStyle}>{json}</pre>
+          <pre className="approvals-json">{json}</pre>
         </details>
       ) : (
-        <pre style={preStyle}>{json}</pre>
+        <pre className="approvals-json">{json}</pre>
       )}
     </div>
   );
 }
-
-const preStyle: React.CSSProperties = {
-  background: "var(--color-surface-2)",
-  borderRadius: "var(--radius-md)",
-  padding: "var(--space-3) var(--space-4)",
-  fontSize: "0.8125rem",
-  color: "var(--color-text-muted)",
-  overflowX: "auto",
-  whiteSpace: "pre-wrap",
-  lineHeight: 1.5,
-  fontFamily: "var(--font-mono)",
-  margin: 0,
-};
-
-const btnBase: React.CSSProperties = {
-  padding: "var(--space-2) var(--space-5)",
-  borderRadius: "var(--radius-md)",
-  fontSize: "0.8125rem",
-  fontWeight: 500,
-  cursor: "pointer",
-  transition: "opacity 150ms",
-};
 
 export default function ApprovalsPage() {
   const supabase = useMemo(() => createClient(), []);
@@ -261,81 +245,59 @@ export default function ApprovalsPage() {
   const resolved = actions.filter((a) => a.status !== "awaiting_approval");
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "var(--space-8) var(--space-5)" }}>
-      <h1 style={{ fontSize: "1.125rem", fontWeight: 600, marginBottom: "var(--space-1)" }}>
-        Approval Queue
-      </h1>
-      <p style={{
-        fontSize: "0.8125rem", color: "var(--color-text-muted)",
-        marginBottom: "var(--space-6)",
-      }}>
-        Actions execute only after your approval.
-      </p>
+    <div className="page">
+      <header className="page-header approvals-head">
+        <div>
+          <h1 className="page-title">Approval Queue</h1>
+          <p className="muted t-sm approvals-sub">Actions execute only after your approval.</p>
+        </div>
+      </header>
 
       {error && (
-        <div style={{
-          padding: "var(--space-3) var(--space-4)", marginBottom: "var(--space-4)",
-          background: "rgba(196, 77, 77, 0.08)", borderRadius: "var(--radius-md)",
-          color: "var(--color-danger)", fontSize: "0.8125rem",
-        }}>
+        <div className="error-bar approvals-error" role="alert">
           {error}
         </div>
       )}
 
-      <section style={{ marginBottom: "var(--space-10)" }}>
-        <h2 style={{
-          fontSize: "0.6875rem", fontWeight: 600, letterSpacing: "0.08em",
-          textTransform: "uppercase", color: "var(--color-text-faint)",
-          marginBottom: "var(--space-4)",
-        }}>
+      <section className="approvals-pending">
+        <h2 className="approvals-section-title">
           Pending {pending.length > 0 && `(${pending.length})`}
         </h2>
 
-        {loading && <p style={{ color: "var(--color-text-faint)", fontSize: "0.8125rem" }}>Loading…</p>}
-
-        {!loading && pending.length === 0 && (
-          <div style={{
-            padding: "var(--space-8)", textAlign: "center",
-            borderRadius: "var(--radius-lg)",
-            border: "1px dashed var(--color-border)",
-            color: "var(--color-text-faint)", fontSize: "0.8125rem",
-          }}>
-            No pending actions — all clear.
+        {loading && (
+          <div className="col gap-3" aria-busy="true">
+            <div className="card approvals-skel">
+              <div className="skeleton approvals-skel-chip" />
+              <div className="skeleton approvals-skel-line" />
+              <div className="skeleton approvals-skel-block" />
+            </div>
+            <div className="card approvals-skel">
+              <div className="skeleton approvals-skel-chip" />
+              <div className="skeleton approvals-skel-line" />
+              <div className="skeleton approvals-skel-block" />
+            </div>
           </div>
         )}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+        {!loading && pending.length === 0 && (
+          <div className="empty">No pending actions — all clear.</div>
+        )}
+
+        <div className="col gap-3">
           {pending.map((action) => {
             const typeLabel = TYPE_LABELS[action.action_type] ?? action.action_type;
             const isArmed = armed?.id === action.id;
             const remaining = isArmed ? Math.max(0, Math.ceil((armed.expiresAt - now) / 1000)) : 0;
 
             return (
-              <div key={action.id} style={{
-                background: "var(--color-surface)",
-                border: "1px solid var(--color-border)",
+              <div key={action.id} className="card" style={{
                 borderLeft: `3px solid ${ACTION_TIER_COLORS[action.tier]}`,
-                borderRadius: "var(--radius-lg)",
-                padding: "var(--space-4) var(--space-5)",
               }}>
                 {/* Header */}
-                <div style={{
-                  display: "flex", alignItems: "center", gap: "var(--space-2)",
-                  marginBottom: "var(--space-3)", flexWrap: "wrap",
-                }}>
-                  <span style={{
-                    fontSize: "0.625rem", fontWeight: 600,
-                    padding: "2px var(--space-2)", borderRadius: "9999px",
-                    background: ACTION_TIER_COLORS[action.tier],
-                    color: "#fff", letterSpacing: "0.06em", textTransform: "uppercase",
-                  }}>
-                    {action.tier}
-                  </span>
-                  <span style={{ fontSize: "0.875rem", fontWeight: 500 }}>{typeLabel}</span>
-                  <span style={{
-                    fontSize: "0.6875rem", color: "var(--color-text-faint)", marginLeft: "auto",
-                    fontFamily: "var(--font-mono)",
-                  }}>
+                <div className="row gap-2 approvals-card-head">
+                  <span className={TIER_CHIP[action.tier]}>{action.tier}</span>
+                  <span className="t-sm approvals-type">{typeLabel}</span>
+                  <span className="approvals-time">
                     {new Date(action.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                   </span>
                 </div>
@@ -344,42 +306,22 @@ export default function ApprovalsPage() {
                 <PayloadView action_type={action.action_type} payload={action.payload} />
 
                 {/* Actions */}
-                <div style={{ display: "flex", gap: "var(--space-2)", justifyContent: "flex-end" }}>
+                <div className="row gap-2 approvals-actions">
                   {isArmed ? (
                     <>
-                      <button onClick={() => setArmed(null)} style={{
-                        ...btnBase,
-                        border: "1px solid var(--color-border)", background: "transparent",
-                        color: "var(--color-text)",
-                      }}>Cancel</button>
-                      <button disabled style={{
-                        ...btnBase,
-                        background: "var(--color-danger)", border: "none",
-                        color: "#fff", cursor: "not-allowed", fontVariantNumeric: "tabular-nums",
-                      }}>Executing in {remaining}s…</button>
+                      <button onClick={() => setArmed(null)} className="btn">Cancel</button>
+                      <button disabled className="btn btn-danger nums">Executing in {remaining}s…</button>
                     </>
                   ) : (
                     <>
                       <button
                         disabled={acting === action.id}
                         onClick={() => denyById(action.id)}
-                        style={{
-                          ...btnBase,
-                          border: "1px solid var(--color-border)", background: "transparent",
-                          color: "var(--color-text-muted)",
-                          opacity: acting === action.id ? 0.5 : 1,
-                          cursor: acting === action.id ? "not-allowed" : "pointer",
-                        }}>Deny</button>
+                        className="btn">Deny</button>
                       <button
                         disabled={acting === action.id}
                         onClick={() => handleApprove(action)}
-                        style={{
-                          ...btnBase,
-                          background: action.tier === "hold" ? "var(--color-danger)" : "var(--color-primary)",
-                          border: "none", color: "#fff",
-                          opacity: acting === action.id ? 0.5 : 1,
-                          cursor: acting === action.id ? "not-allowed" : "pointer",
-                        }}>
+                        className={action.tier === "hold" ? "btn btn-danger" : "btn btn-primary"}>
                         {acting === action.id ? "…" : action.tier === "hold" ? "Approve (hold)" : "Approve"}
                       </button>
                     </>
@@ -393,38 +335,20 @@ export default function ApprovalsPage() {
 
       {resolved.length > 0 && (
         <section>
-          <h2 style={{
-            fontSize: "0.6875rem", fontWeight: 600, letterSpacing: "0.08em",
-            textTransform: "uppercase", color: "var(--color-text-faint)",
-            marginBottom: "var(--space-4)",
-          }}>History</h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+          <h2 className="approvals-section-title">History</h2>
+          <div className="col gap-2">
             {resolved.map((action) => {
               const badge = statusBadge(action);
               const typeLabel = TYPE_LABELS[action.action_type] ?? action.action_type;
               return (
-                <div key={action.id} style={{
-                  display: "flex", alignItems: "center", gap: "var(--space-3)",
-                  padding: "var(--space-3) var(--space-4)",
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-border)",
+                <div key={action.id} className="card card-tight row t-sm approvals-history-row" style={{
                   borderLeft: `3px solid ${ACTION_TIER_COLORS[action.tier]}`,
-                  borderRadius: "var(--radius-md)", fontSize: "0.8125rem",
                 }}>
-                  <span style={{ fontWeight: 500, minWidth: "100px", flexShrink: 0 }}>{typeLabel}</span>
-                  <span style={{
-                    color: "var(--color-text-faint)", flex: 1,
-                    overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                    fontFamily: "var(--font-mono)", fontSize: "0.75rem",
-                  }}>
+                  <span className="approvals-history-type">{typeLabel}</span>
+                  <span className="approvals-history-payload">
                     {JSON.stringify(action.payload).slice(0, 60)}
                   </span>
-                  <span style={{
-                    fontSize: "0.6875rem", fontWeight: 600,
-                    padding: "2px var(--space-2)", borderRadius: "9999px",
-                    background: badge.bg, color: badge.color, whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}>{badge.text}</span>
+                  <span className={`${badge.className} approvals-history-chip`}>{badge.text}</span>
                 </div>
               );
             })}

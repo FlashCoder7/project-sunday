@@ -1,0 +1,107 @@
+/* PS-39: Approvals. Only what the shared classes in globals.css do not already
+   say. Tokens only — nothing here picks a colour, size or spacing of its own. */
+
+.approvals-head { align-items: flex-start; margin-bottom: var(--space-5); }
+.approvals-sub { margin-top: var(--space-1); }
+.approvals-error { margin-bottom: var(--space-4); }
+
+.approvals-section-title {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  margin-bottom: var(--space-4);
+}
+.approvals-pending { margin-bottom: var(--space-10); }
+
+/* Loading: the shape of a card, not the word "Loading". */
+.approvals-skel { display: flex; flex-direction: column; gap: var(--space-3); }
+.approvals-skel-chip { width: 64px; height: 18px; border-radius: 999px; }
+.approvals-skel-line { width: 45%; height: 14px; }
+.approvals-skel-block { height: 64px; border-radius: var(--radius-md); }
+
+/* One pending action */
+.approvals-card-head { flex-wrap: wrap; margin-bottom: var(--space-3); }
+.approvals-type { font-weight: 500; }
+.approvals-time {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--color-text-faint);
+}
+
+/* Payload */
+.approvals-payload { margin-bottom: var(--space-3); }
+.approvals-box {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.approvals-field { margin-bottom: var(--space-2); }
+.approvals-box-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+.approvals-meta { margin-bottom: var(--space-1); }
+.approvals-body {
+  white-space: pre-wrap;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  background: var(--color-surface);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+.approvals-desc {
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+  border-top: 1px dashed var(--color-border);
+}
+.approvals-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  cursor: pointer;
+  user-select: none;
+}
+.approvals-json {
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  margin: 0;
+}
+
+/* Decisions */
+.approvals-actions { justify-content: flex-end; }
+
+/* History: one line per decided action */
+.approvals-history-row { gap: var(--space-3); }
+.approvals-history-type { font-weight: 500; min-width: 100px; flex-shrink: 0; }
+.approvals-history-payload {
+  flex: 1;
+  color: var(--color-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.approvals-history-chip { flex-shrink: 0; }
