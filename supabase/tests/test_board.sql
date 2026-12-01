@@ -109,3 +109,27 @@ DELETE FROM messages WHERE user_id = 'cccccccc-0000-0000-0000-000000000003';
 DELETE FROM auth.users WHERE id = 'cccccccc-0000-0000-0000-000000000003';
 SELECT assert('deleting a user takes their boxes',
   (SELECT count(*) FROM board_boxes WHERE user_id = 'cccccccc-0000-0000-0000-000000000003') = 0);
+
+-- ── thumbs up/down (PS-52) ─────────────────────────────────────────────────
+INSERT INTO board_items (box_id, source, external_id, title)
+VALUES (current_setting('t.fx')::uuid, 'fb', 'fb-1', 'Feedback target');
+SELECT set_config('t.item', (SELECT id::text FROM board_items WHERE external_id = 'fb-1'), false);
+SET ROLE authenticated;
+SET request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+INSERT INTO board_item_feedback (user_id, item_id, vote)
+VALUES ('aaaaaaaa-0000-0000-0000-000000000001', current_setting('t.item')::uuid, 1);
+UPDATE board_item_feedback SET vote = -1;
+SELECT assert('a user can vote and change the vote',
+  (SELECT vote FROM board_item_feedback) = -1);
+SELECT assert('vote must be -1 or 1',
+  err_of('UPDATE board_item_feedback SET vote = 5') <> '');
+SELECT assert('a user cannot vote as someone else',
+  err_of('INSERT INTO board_item_feedback (user_id, item_id, vote) VALUES (''bbbbbbbb-0000-0000-0000-000000000002'', ''' || current_setting('t.item') || ''', 1)') <> '');
+SET request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
+SELECT assert('another user sees no votes and cannot vote on items in boxes that are not theirs',
+  (SELECT count(*) FROM board_item_feedback) = 0
+  AND err_of('INSERT INTO board_item_feedback (user_id, item_id, vote) VALUES (''bbbbbbbb-0000-0000-0000-000000000002'', ''' || current_setting('t.item') || ''', 1)') <> '');
+SET request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+DELETE FROM board_item_feedback;
+SELECT assert('a user can clear their vote', (SELECT count(*) FROM board_item_feedback) = 0);
+RESET ROLE;

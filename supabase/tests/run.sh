@@ -71,6 +71,7 @@ cp "$MIGRATIONS/20260606200000_create_agent_turns.sql"     "$WORK/agent_turns.sq
 cp "$MIGRATIONS/20260903180000_agent_turns_keep_traces.sql" "$WORK/agent_turns_retention.sql"
 cp "$MIGRATIONS/20261130120000_threads.sql" "$WORK/threads.sql"
 cp "$MIGRATIONS/20261130140000_board.sql"   "$WORK/board.sql"
+cp "$MIGRATIONS/20261201120000_board_item_feedback.sql" "$WORK/board_feedback.sql"
 cp "$MIGRATIONS/20261130180000_interview_state.sql" "$WORK/interview_state.sql"
 cp "$DIR"/_stubs.sql "$DIR"/test_watchdog.sql "$DIR"/test_brain_schema.sql \
    "$DIR"/test_travel_alerts.sql "$DIR"/test_nearby_services.sql \
@@ -147,6 +148,7 @@ echo
 echo "── board ─────────────────────────────────────────────"
 # After threads: auth.users now holds several users, so the seed has real rows to fill.
 psql_run board.sql >/dev/null
+psql_run board_feedback.sql >/dev/null
 psql_run test_board.sql 2>&1 | grep -E "  ok |FAIL|passed|ERROR" | sed 's/^.*NOTICE: //'
 
 echo

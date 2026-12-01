@@ -32,7 +32,8 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | PR #119 |
 | PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | todo |
 | PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo |
-| PS-52 | Thumbs up/down on board items (migration, then UI by F), no model ranking call | C then F | todo |
+| PS-52 | Thumbs up/down: table `board_item_feedback` + RLS + SQL tests (migration `20261201120000`) | C | PR (apply to production after merge) |
+| PS-52b | Thumbs up/down UI on Board item rows and the detail sheet: 44px up and down buttons (`Icon`), tap again clears, optimistic with rollback on error; read the owner's votes with one select per box; `.ts` helper with tests for toggle logic. Web only; reads/writes `board_item_feedback` through the user session (never service role). No ranking or model use. Start only after the migration is applied (board row says `applied`) | F | todo |
 | PS-53 | Scheduling preferences (plain text in profile, used when suggesting events) | C | todo |
 | PS-54 | Export all my data (user-session client only, never service role) | C | todo |
 | PS-55 | Private/free mode: Ollama model picker and badge, 0 of 250 requests; through `budget_gate.py` | C | todo |
