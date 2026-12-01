@@ -13,6 +13,8 @@
  * The embed would be one query fewer and one silent failure mode more — if the
  * FK ever stopped resolving, the whole page would go blank instead of one
  * label.
+ *
+ * Styling comes from globals.css and traces.css; this file carries none.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -20,6 +22,7 @@ import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import Icon, { type IconName } from "../components/Icon";
+import "./traces.css";
 
 /* ── Shapes ─────────────────────────────────────────────── */
 
@@ -95,24 +98,12 @@ function terminationLabel(brk: TurnRow | undefined): { text: string; tone: Tone 
   return { text: e || "Stopped", tone: "bad" };
 }
 
-const TONE_COLOR: Record<Tone, string> = {
-  ok: "var(--color-success)",
-  warn: "var(--color-warning)",
-  bad: "var(--color-danger)",
-};
-
 /* Two different absences, and saying "cleared" for both would be a lie half the
    time. `message_id` is nullable: a run that never had a message (a scheduled
    job driving the loop) is not a run whose message was deleted. */
 function missingPromptLabel(run: TurnRow): string {
   return run.message_id ? "(message deleted)" : "(background run — no message)";
 }
-
-const TONE_BG: Record<Tone, string> = {
-  ok: "var(--color-success-faint)",
-  warn: "var(--color-warning-faint)",
-  bad: "var(--color-danger-faint)",
-};
 
 /* ── Long text, clamped ─────────────────────────────────── */
 
@@ -123,31 +114,12 @@ function ClampedText({ text, mono = false }: { text: string; mono?: boolean }) {
 
   return (
     <div>
-      <pre
-        style={{
-          margin: 0,
-          whiteSpace: "pre-wrap",
-          wordBreak: "break-word",
-          fontFamily: mono ? "var(--font-mono)" : "inherit",
-          fontSize: mono ? "0.75rem" : "0.8125rem",
-          color: "var(--color-text)",
-          lineHeight: 1.55,
-        }}
-      >
-        {shown}
-      </pre>
+      <pre className={`trace-text${mono ? " trace-text-mono" : ""}`}>{shown}</pre>
       {long && (
         <button
+          type="button"
           onClick={() => setOpen((v) => !v)}
-          style={{
-            marginTop: "var(--space-2)",
-            background: "transparent",
-            border: "none",
-            padding: 0,
-            color: "var(--color-primary)",
-            fontSize: "0.75rem",
-            cursor: "pointer",
-          }}
+          className="link-btn trace-more"
         >
           {open ? "Show less" : `Show all ${text.length.toLocaleString()} characters`}
         </button>
@@ -174,71 +146,31 @@ function StepRow({ step }: { step: TurnRow }) {
       : null;
 
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: "var(--space-3)",
-        padding: "var(--space-3) 0",
-        borderTop: "1px solid var(--color-border)",
-      }}
-    >
-      <span style={{ lineHeight: 1.4, flexShrink: 0, width: "1.25rem", color: "var(--color-text-muted)" }}>
+    <div className="trace-step">
+      <span className="trace-step-icon">
         <Icon name={meta.icon} size={16} />
       </span>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            gap: "var(--space-2)",
-            flexWrap: "wrap",
-            marginBottom: "var(--space-2)",
-          }}
-        >
-          <span
-            style={{
-              fontSize: "0.6875rem",
-              fontWeight: 600,
-              textTransform: "uppercase",
-              letterSpacing: "0.04em",
-              color: "var(--color-text-muted)",
-            }}
-          >
-            {meta.label}
-          </span>
+      <div className="trace-step-body">
+        <div className="trace-step-head">
+          <span className="trace-step-label">{meta.label}</span>
           {step.tool_name && (
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--color-primary)" }}>
-              {step.tool_name}
-            </span>
+            <span className="trace-tool">{step.tool_name}</span>
           )}
           {step.latency_ms !== null && (
-            <span style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)", marginLeft: "auto" }}>
-              {formatMs(step.latency_ms)}
-            </span>
+            <span className="trace-latency">{formatMs(step.latency_ms)}</span>
           )}
         </div>
 
         {args && <ClampedText text={args} mono />}
 
         {step.type === "loop_break" ? (
-          <div style={{ fontSize: "0.8125rem", color: TONE_COLOR[terminationLabel(step).tone] }}>
+          <div className="trace-break" data-tone={terminationLabel(step).tone}>
             {terminationLabel(step).text}
           </div>
         ) : (
           <>
-            {step.error && (
-              <div
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.75rem",
-                  color: "var(--color-danger)",
-                  wordBreak: "break-word",
-                }}
-              >
-                {step.error}
-              </div>
-            )}
+            {step.error && <div className="trace-error">{step.error}</div>}
             {step.result && <ClampedText text={step.result} />}
           </>
         )}
@@ -283,74 +215,30 @@ function RunCard({
       .order("created_at", { ascending: true });
     setLoading(false);
     if (err) {
-      setError(err.message);
+      setError(`Could not load those steps: ${err.message}`);
       return;
     }
     setSteps((data ?? []).filter(isTurnRow));
   };
 
   return (
-    <div
-      style={{
-        background: "var(--color-surface)",
-        border: "1px solid var(--color-border)",
-        borderRadius: "var(--radius-lg)",
-        overflow: "hidden",
-      }}
-    >
+    <div className="card trace-run">
       <button
+        type="button"
         onClick={toggle}
         aria-expanded={open}
-        style={{
-          width: "100%",
-          background: "transparent",
-          border: "none",
-          textAlign: "left",
-          padding: "var(--space-4)",
-          color: "var(--color-text)",
-          cursor: "pointer",
-          display: "flex",
-          gap: "var(--space-3)",
-          alignItems: "flex-start",
-        }}
+        className="trace-toggle"
       >
         {/* Spans, not divs: a <button>'s content model is phrasing content. */}
-        <span style={{ display: "block", flex: 1, minWidth: 0 }}>
+        <span className="trace-toggle-body">
           <span
-            style={{
-              fontSize: "0.9375rem",
-              fontWeight: 500,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              color: prompt ? "var(--color-text)" : "var(--color-text-faint)",
-            }}
+            className={`trace-prompt${prompt ? "" : " trace-prompt-missing"}`}
           >
             {prompt ?? missingPromptLabel(run)}
           </span>
 
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "var(--space-2)",
-              flexWrap: "wrap",
-              marginTop: "var(--space-2)",
-              fontSize: "0.6875rem",
-              color: "var(--color-text-faint)",
-            }}
-          >
-            <span
-              style={{
-                padding: "2px 8px",
-                borderRadius: "var(--radius-sm)",
-                background: TONE_BG[reason.tone],
-                color: TONE_COLOR[reason.tone],
-                fontWeight: 500,
-              }}
-            >
+          <span className="trace-meta">
+            <span className="trace-chip" data-tone={reason.tone}>
               {reason.text}
             </span>
             <span>{formatWhen(run.created_at)}</span>
@@ -359,30 +247,24 @@ function RunCard({
           </span>
         </span>
 
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--color-text-faint)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{
-            flexShrink: 0,
-            marginTop: 2,
-            transform: open ? "rotate(90deg)" : "none",
-            transition: "transform 150ms",
-          }}
-        >
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
+        <span className="trace-chevron" aria-hidden="true">
+          <Icon name="chevron-right" size={16} />
+        </span>
       </button>
 
       {open && (
-        <div style={{ padding: "0 var(--space-4) var(--space-3) var(--space-4)" }}>
-          {loading && <div style={{ fontSize: "0.8125rem", color: "var(--color-text-faint)" }}>Loading steps…</div>}
-          {error && <div style={{ fontSize: "0.8125rem", color: "var(--color-danger)" }}>{error}</div>}
+        <div className="trace-steps">
+          {loading && (
+            <div className="col gap-2" aria-busy="true" aria-label="Loading steps">
+              <span className="skeleton trace-skel" />
+              <span className="skeleton trace-skel" />
+            </div>
+          )}
+          {error && (
+            <p className="error-bar" role="alert">
+              {error}
+            </p>
+          )}
           {steps?.map((s) => <StepRow key={s.id} step={s} />)}
         </div>
       )}
@@ -420,7 +302,7 @@ export default function TracesPage() {
       if (cancelled) return;
 
       if (finalsErr) {
-        setError(finalsErr.message);
+        setError(`Could not load traces: ${finalsErr.message}`);
         setLoading(false);
         return;
       }
@@ -467,7 +349,7 @@ export default function TracesPage() {
     // the page sits on "Loading…" forever with nothing to show for it.
     void load().catch((e: unknown) => {
       if (cancelled) return;
-      setError(e instanceof Error ? e.message : "Could not load traces.");
+      setError(e instanceof Error ? `Could not load traces: ${e.message}` : "Could not load traces.");
       setLoading(false);
     });
 
@@ -477,86 +359,51 @@ export default function TracesPage() {
   }, [supabase, reloadKey]);
 
   return (
-    <div
-      style={{
-        padding: "var(--space-6) var(--space-5)",
-        maxWidth: "800px",
-        margin: "0 auto",
-        paddingBottom: "100px",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", marginBottom: "var(--space-2)" }}>
-        <Link href="/settings" style={{ color: "var(--color-text-muted)", textDecoration: "none" }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
+    <div className="page">
+      <header className="page-header">
+        <Link href="/settings" className="back-link" aria-label="Back to Settings">
+          <Icon name="arrow-left" size={20} />
         </Link>
-        <h1 style={{ fontSize: "1.25rem", fontWeight: 600, margin: 0 }}>Traces</h1>
+        <h1 className="page-title">Traces</h1>
         <button
+          type="button"
           onClick={() => {
             setLoading(true);
             setError(null);
             setReloadKey((k) => k + 1);
           }}
-          style={{
-            marginLeft: "auto",
-            background: "transparent",
-            border: "1px solid var(--color-border)",
-            borderRadius: "var(--radius-md)",
-            color: "var(--color-text-muted)",
-            fontSize: "0.75rem",
-            padding: "var(--space-1) var(--space-3)",
-            cursor: "pointer",
-          }}
+          className="btn trace-refresh"
         >
           Refresh
         </button>
-      </div>
+      </header>
 
-      <p style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginTop: 0, marginBottom: "var(--space-5)" }}>
+      <p className="t-sm muted trace-sub">
         Each answer, and the steps it took to get there.
       </p>
 
       {error && (
-        <div
-          style={{
-            padding: "var(--space-3) var(--space-4)",
-            background: "var(--color-danger-faint)",
-            color: "var(--color-danger)",
-            borderRadius: "var(--radius-lg)",
-            fontSize: "0.8125rem",
-            marginBottom: "var(--space-4)",
-          }}
-        >
+        <div className="error-bar trace-alert" role="alert">
           {error}
         </div>
       )}
 
       {loading && runs.length === 0 && (
-        <div style={{ color: "var(--color-text-faint)", fontSize: "0.875rem" }}>Loading…</div>
-      )}
-
-      {!loading && runs.length === 0 && !error && (
-        <div
-          style={{
-            color: "var(--color-text-faint)",
-            fontSize: "0.875rem",
-            textAlign: "center",
-            padding: "var(--space-8) var(--space-5)",
-            background: "var(--color-surface)",
-            borderRadius: "var(--radius-lg)",
-            border: "1px dashed var(--color-border)",
-            lineHeight: 1.6,
-          }}
-        >
-          No traces yet.
-          <br />
-          Sunday writes one of these every time it answers.
+        <div className="col gap-3" aria-busy="true" aria-label="Loading traces">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="skeleton trace-skel-run" />
+          ))}
         </div>
       )}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      {!loading && runs.length === 0 && !error && (
+        <div className="empty">
+          <p>No traces yet.</p>
+          <p className="t-2xs">Sunday writes one of these every time it answers.</p>
+        </div>
+      )}
+
+      <div className="col gap-3">
         {runs.map((run) => (
           <RunCard
             key={run.id}
