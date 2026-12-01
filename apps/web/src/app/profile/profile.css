@@ -1,6 +1,6 @@
-/* PS-13: the interview card on Profile.
-   The page around it is still Tailwind zinc (PS-45 converts it), so anything
-   this card needs beyond .card/.chip/.btn lives here rather than in globals. */
+/* Profile. The interview card came first (PS-13); PS-45 moved the page, the
+   editor and the learned-rules panel off Tailwind zinc and onto the tokens.
+   Anything beyond .card/.chip/.btn/.field lives here rather than in globals. */
 
 .interview-section {
   margin-bottom: var(--space-6);
@@ -44,3 +44,96 @@
   text-underline-offset: 4px;
 }
 .interview-link:hover { color: var(--color-text); }
+
+/* ── Page frame (PS-45) ─────────────────────────────────────── */
+.profile-body { gap: var(--space-10); }
+.profile-title { margin-bottom: var(--space-2); }
+.profile-sub { margin-bottom: var(--space-6); max-width: 34rem; }
+.profile-anchor { scroll-margin-top: var(--space-6); }
+.profile-rules {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-8);
+  scroll-margin-top: var(--space-6);
+}
+
+/* ── Facts editor ───────────────────────────────────────────── */
+/* 16px, not the code-sized 14px: an input under 16px makes iOS zoom the page
+   on focus, and the facts are read far more often than they are typed. */
+.profile-textarea {
+  height: 400px;
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  resize: vertical;
+}
+.profile-save-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.profile-save-note { min-width: 0; color: var(--color-text-muted); }
+.profile-save-note-error { color: var(--color-danger-text); }
+
+/* ── Learned rules ──────────────────────────────────────────── */
+.rules-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.rules-title { font-size: var(--text-lg); font-weight: 600; }
+.rules-count { font-size: var(--text-xs); color: var(--color-text-faint); }
+
+.rules-empty {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  text-align: center;
+}
+.rules-empty-hint { margin-top: var(--space-2); }
+
+.rules-list { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.rules-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.rules-text { font-size: var(--text-sm); line-height: 1.45; }
+
+.rules-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+/* One neutral chip for every scope: the warm palette has no seven hues, and a
+   rule's scope is a word to read, not a colour to decode. */
+.rules-meta .chip { text-transform: uppercase; letter-spacing: 0.04em; }
+.rules-source,
+.rules-weight {
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-faint);
+}
+
+.rules-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.rule-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+}
+.rule-retire { color: var(--color-danger-text); font-weight: 600; }
+.rule-cancel { color: var(--color-text-muted); }
