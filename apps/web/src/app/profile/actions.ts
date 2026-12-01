@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
+import { PROFILE_MAX_CHARS } from "./limits";
 import { isInterviewState, type InterviewState } from "./interview";
 
 export async function getProfileContent(): Promise<string> {
@@ -87,6 +88,9 @@ export async function retireDirective(id: string): Promise<{ success: boolean; e
 }
 
 export async function saveProfileContent(content: string): Promise<{ success: boolean; error?: string }> {
+  if (content.length > PROFILE_MAX_CHARS) {
+    return { success: false, error: `Too long: ${content.length} of ${PROFILE_MAX_CHARS} characters. Trim it first.` };
+  }
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { success: false, error: "Not authenticated" };

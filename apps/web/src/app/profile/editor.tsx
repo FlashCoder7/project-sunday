@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveProfileContent } from "./actions";
+import { PROFILE_MAX_CHARS } from "./limits";
 
 export default function ProfileEditor({ initialContent }: { initialContent: string }) {
   const [content, setContent] = useState(initialContent);
@@ -30,11 +31,11 @@ export default function ProfileEditor({ initialContent }: { initialContent: stri
       />
       <div className="flex items-center justify-between">
         <span className="text-xs text-zinc-400">
-          {message}
+          {message || `${content.length.toLocaleString()} / ${PROFILE_MAX_CHARS.toLocaleString()} characters`}
         </span>
         <button
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || content.length > PROFILE_MAX_CHARS}
           className="bg-white text-black px-4 py-2 rounded font-medium disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Profile"}

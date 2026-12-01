@@ -24,7 +24,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-63 | **GPU runbook**: Device Manager code 31 repair (repeatable), the measured context/VRAM ladder and what fits in 8 GB | F | PR #111 |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
-| PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | todo |
+| PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | PR (profile cap + page wording; page already existed) |
 | PS-49 | Live steps under each answer (from `agent_turns`, Realtime). Freebuff builds `LiveSteps.tsx` once C merges the data contract | C then F | todo |
 | PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | todo |
 | PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo |

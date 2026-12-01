@@ -21,10 +21,10 @@ export default async function ProfilePage() {
     <div className="max-w-[390px] mx-auto p-4 pt-8 flex flex-col gap-10">
       <section>
         <h1 className="text-xl font-semibold mb-2 text-zinc-100">
-          Profile Context
+          What Sunday knows about me
         </h1>
         <p className="text-sm text-zinc-400 mb-6">
-          What Sunday knows about you. Facts, read on every request.
+          Facts, read on every request, so they have a size limit. Edit or delete anything here; learned rules are below.
         </p>
 
         <div className="interview-section">

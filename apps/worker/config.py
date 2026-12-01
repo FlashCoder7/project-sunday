@@ -58,6 +58,10 @@ MAX_TOOL_ITERS = 5
 # roughly 1.5k tokens on all 250 daily requests. Raise deliberately.
 BRAIN_MAX_DIRECTIVES = 40
 BRAIN_MAX_CHARS = 6000
+# The whole profile also rides every request (no summarising), so it is capped too.
+# Mirrored in apps/web/src/app/profile/actions.ts; the worker is the enforcer for
+# model-proposed writes, the web action for the owner's own edits.
+PROFILE_MAX_CHARS = 8000
 # The summariser proposes at most this many inferred directives per run, so a
 # single chatty conversation cannot flood the approvals queue.
 BRAIN_MAX_PROPOSALS_PER_RUN = 2
