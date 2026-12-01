@@ -21,6 +21,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
 | PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | merged |
 | PS-62 | **Local fallback speed pack** from PS-61: explicit `num_ctx` 8192, temperature 0.2, `think:false`, windowed messages, `qwen3.5:4b` default (all env-overridable) | F | merged |
+| PS-63 | **GPU runbook**: Device Manager code 31 repair (repeatable), the measured context/VRAM ladder and what fits in 8 GB | F | PR #111 |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | todo |
