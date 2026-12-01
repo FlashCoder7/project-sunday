@@ -18,7 +18,7 @@ import {
   type Item,
   type Tile,
 } from "./board";
-import { FxDetail, FxTileBody } from "./Fx";
+import { FxDetail, FxTileBody } from "./FxPanels";
 import { ratesFromItems } from "./fx";
 
 export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
