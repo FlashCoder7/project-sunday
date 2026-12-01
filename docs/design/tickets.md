@@ -13,7 +13,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | merged |
 | PS-24 | Command palette | F | merged |
 | PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | merged |
-| PS-38 | Convert **Today** (`app/page.tsx`): see spec below | F | todo |
+| PS-38 | Convert **Today** (`app/page.tsx`): see spec below | F | PR #113 |
 | PS-39 | Convert **Approvals** (`approvals/page.tsx`): see spec below | F | todo |
 | PS-40 | Convert **Tasks** (`tasks/page.tsx`): see spec below | F | todo |
 | PS-41 to PS-45 | Convert Schedule (under Today), Travel (a, b), Traces (into Settings), Health, Settings/Profile to the primitives, one PR each | F | todo |
