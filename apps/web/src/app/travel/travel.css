@@ -1,0 +1,165 @@
+/* PS-42a: Travel page. Only what the shared classes in globals.css do not
+   already say. Tokens only. */
+
+.travel-section { margin-bottom: var(--space-6); }
+.travel-section-title { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+/* ── Today's events ─────────────────────────────────────────── */
+.travel-today { display: flex; flex-direction: column; gap: var(--space-2); }
+.travel-event { display: flex; align-items: center; gap: var(--space-3); }
+.travel-event-time {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.travel-event-body { flex: 1; min-width: 0; }
+.travel-event-title {
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.travel-event-loc {
+  font-size: var(--text-2xs);
+  color: var(--color-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.travel-week {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+/* ── Planner ────────────────────────────────────────────────── */
+.travel-planner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.travel-recents { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.travel-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.travel-pill:hover { background: var(--color-surface-hover); }
+.travel-row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.travel-field-time { flex: 1 1 12rem; }
+.travel-label { font-size: var(--text-2xs); color: var(--color-text-faint); margin-bottom: var(--space-1); }
+.travel-note { font-size: var(--text-2xs); color: var(--color-text-faint); margin: var(--space-2) 0 0; }
+.travel-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.travel-check input { width: 20px; height: 20px; accent-color: var(--color-primary); }
+.travel-plan-btn { padding: var(--space-3); font-size: var(--text-md); }
+
+/* Segmented control. The selected segment uses the fill's own text colour:
+   the page colour on primary passes, white does not. */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  /* No wrapping: three segments that break onto two rows read as two groups.
+     They shrink and their labels wrap inside instead. */
+}
+.seg-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+.seg-btn[aria-checked="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+/* ── Warning card (place unclear, or nothing plausible) ─────── */
+.travel-warn {
+  background: var(--color-warning-faint);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.travel-warn-text { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.travel-places-intro { font-size: var(--text-xs); color: var(--color-text-muted); margin: var(--space-3) 0 var(--space-2); }
+.travel-places { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.travel-place-row { display: flex; align-items: center; gap: var(--space-2); }
+.travel-place {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-family: inherit;
+  overflow-wrap: anywhere;
+}
+.travel-place:hover { background: var(--color-surface-hover); }
+.travel-place-kind { color: var(--color-text-faint); }
+.travel-maplink {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+}
+.travel-pin { margin: var(--space-2) 0 0; font-size: var(--text-xs); overflow-wrap: anywhere; }
+.travel-link { color: var(--color-primary); }
+
+/* ── Options ────────────────────────────────────────────────── */
+.travel-plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.travel-dest { font-size: var(--text-md); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.travel-origin { font-size: var(--text-2xs); color: var(--color-text-faint); flex-shrink: 0; }
+.travel-drive { font-size: var(--text-xs); color: var(--color-text-muted); }
+.travel-rejected-toggle {
+  align-self: flex-start;
+  min-height: 44px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.travel-rejected { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.travel-rejected li { font-size: var(--text-xs); color: var(--color-text-faint); }
+
+.travel-error { margin-bottom: var(--space-4); }
