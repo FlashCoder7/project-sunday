@@ -90,6 +90,8 @@ const STARTERS: { icon: IconName; label: string; text: string }[] = [
   { icon: "user", label: "Interview me", text: "interview me" },
   { icon: "calendar", label: "Plan my day", text: "What is on my calendar today, and when do I need to leave for each thing?" },
   { icon: "map-pin", label: "Where do I need to be next?", text: "Where do I need to be next, and when should I leave?" },
+  { icon: "calendar", label: "Add something to my calendar", text: "Add something to my calendar — ask me what and when." },
+  { icon: "edit", label: "Draft an email", text: "Draft an email for me — ask me who to and what to say." },
 ];
 
 /* ── Chat page ──────────────────────────────────────────── */
