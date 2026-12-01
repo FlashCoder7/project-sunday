@@ -1,0 +1,115 @@
+/* PS-41: Schedule. Only what the shared classes in globals.css do not already
+   say. Tokens only — no colour, size or spacing picked here. */
+
+.sched-head { flex: 1; min-width: 0; }
+.sched-sub { margin-top: 2px; }
+
+/* ── Week strip ─────────────────────────────────────────────── */
+.sched-days {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+  scrollbar-width: none;
+}
+.sched-days::-webkit-scrollbar { display: none; }
+
+.sched-day {
+  flex: 1 0 44px;
+  min-width: 44px;
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Selected uses the fill's own text colour: white on primary is 3.31:1. */
+.sched-day[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+.sched-day-today { border-color: var(--color-primary); }
+
+.sched-day-name {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.sched-day[aria-pressed="true"] .sched-day-name { color: var(--color-on-primary); }
+
+.sched-day-num { margin-top: 2px; font-size: var(--text-md); font-weight: 500; line-height: 1.2; }
+.sched-day-today .sched-day-num,
+.sched-day[aria-pressed="true"] .sched-day-num { font-weight: 700; }
+
+.sched-dots { display: flex; gap: 3px; height: 5px; margin-top: var(--space-1); }
+.sched-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-primary); opacity: 0.55; }
+.sched-day[aria-pressed="true"] .sched-dot { background: var(--color-on-primary); opacity: 0.75; }
+
+/* ── States ─────────────────────────────────────────────────── */
+.sched-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.sched-retry { min-height: 44px; }
+.sched-skel { display: block; height: 72px; border-radius: var(--radius-lg); }
+
+.sched-body { gap: var(--space-6); }
+
+/* ── Add a task ─────────────────────────────────────────────── */
+.sched-add { display: flex; gap: var(--space-2); }
+.sched-add .field { flex: 1; min-width: 0; }
+.sched-add-btn { min-width: 44px; min-height: 44px; padding: 0 var(--space-3); flex-shrink: 0; }
+
+/* ── Lists ──────────────────────────────────────────────────── */
+.sched-section-title { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+.sched-task { gap: var(--space-2); }
+.sched-check { margin: 0; color: var(--color-success); }
+.sched-check-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-strong);
+}
+.sched-task-body { flex: 1; min-width: 0; }
+.sched-task-title { overflow-wrap: anywhere; }
+
+.sched-event { border-left: 3px solid var(--color-primary); padding: var(--space-3) var(--space-4); }
+.sched-event-title { font-weight: 600; overflow-wrap: anywhere; }
+.sched-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.sched-meta-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sched-meta-item svg { flex-shrink: 0; }
+.sched-meta-loc { overflow-wrap: anywhere; }
+
+/* ── Services near home ─────────────────────────────────────── */
+.sched-services { margin-top: var(--space-8); }
+.sched-service-note { margin: 0 0 var(--space-3); }
+.sched-service-head { display: flex; justify-content: space-between; gap: var(--space-3); }
+.sched-service-stop { font-weight: 500; min-width: 0; }
+.sched-service-walk { flex-shrink: 0; }
+.sched-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.sched-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px var(--space-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.sched-chip-user { border: 1px solid var(--color-primary); }
+.sched-chip-src { color: var(--color-text-muted); }

@@ -457,6 +457,23 @@ export default function DashboardPage() {
         </section>
       )}
 
+      {/* Schedule. It lives under Today rather than in the tab bar; this row is
+          the way in even when nothing is coming up. */}
+      <section>
+        <div className="section-head">
+          <h2 className="label today-section-title">
+            Schedule
+          </h2>
+        </div>
+        <Link href="/schedule" className="today-link">
+          <div className="card card-tight tappable today-nav-row">
+            <Icon name="calendar" size={18} />
+            <span className="t-md today-nav-label">Full week</span>
+            <Icon name="chevron-right" size={18} />
+          </div>
+        </Link>
+      </section>
+
       {/* Daily brief */}
       <section>
         <div className="section-head">
