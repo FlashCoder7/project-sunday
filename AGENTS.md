@@ -19,3 +19,6 @@ a second copy of the constraints would drift from the one in `CLAUDE.md`.
   to get subtly wrong (OAuth publishing, arming the watchdog).
 - **[apps/web/AGENTS.md](./apps/web/AGENTS.md)** — the Next.js version there is
   ahead of most training data, and that file says where its own docs live.
+- **[docs/design/local-ai-conductor.md](./docs/design/local-ai-conductor.md)** —
+  the local conductor and watchdog plan (PS-66 to PS-71): local-first turns with
+  tools, `delegate` to the cloud tiers, jobs, and the GPU watchdog.

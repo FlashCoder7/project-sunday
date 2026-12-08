@@ -39,6 +39,12 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-55 | Private/free mode: Ollama model picker and badge, 0 of 250 requests; through `budget_gate.py` | C | todo |
 | PS-56 | Sunday writes its own skills: approve-tier only, never from fetched content; **last** | C | todo |
 | PS-57 | Currency trend lines (needs stored daily rates; decide after PS-22) | C | todo |
+| PS-66 | Add `docs/design/local-ai-conductor.md` to the repo, its six rows here, a pointer in `AGENTS.md`. Docs only | F | doing |
+| PS-67 | Local tool calling: `_ask_ollama` gains an OpenAI-tools path (reuse `_nvidia_tools` / `_nvidia_messages`, `OLLAMA_HOST/v1`) behind `LOCAL_TOOLS=1`; `router.py` only | C | doing (`claude/ps-68-local-first`) |
+| PS-68 | Local-first cascade: `LOCAL_FIRST=1` puts Ollama first in `pick_model` when `_probe_ollama()` is true; `budget_gate.py` | C | doing (`claude/ps-68-local-first`) |
+| PS-69 | `delegate` tool: declaration, `auto` tier, executor that returns `{"delegate": brief}`; the loop runs the next round with `allow_local=False`; `agent_loop.py` | C | doing (`claude/ps-68-local-first`) |
+| PS-70 | Jobs: `job_open`, `job_note`, `job_list` over `tasks` (`category='job'`) plus `/data/jobs/<id>.md`, 4 KB cap per file, oldest lines dropped. Default `OLLAMA_MODEL` to `gemma4:e4b`. Tests in `tests/` | F | todo, after PS-67 |
+| PS-71 | Watchdog into the repo: `scripts/windows/gpu-watchdog.ps1` (reads `NTFY_TOPIC` from `.env`, never prints it), scheduled-task install and removal steps in `docs/windows-runbook.md` | F | todo |
 | PS-26 to PS-31 | Team phase | C/F | todo, last |
 
 Send questions or blockers in the PR description under "Needs owner", not in chat; Claude reads the board and open PRs on every session.
