@@ -183,6 +183,7 @@ async def fetch_thread_summary(client: Client, thread_id: str | None) -> str:
 
 # ── Partial answers ────────────────────────────────────────────────────────
 
+_DELEGATE_BRIEF_CAP = 1500  # the brief rides every later round of this turn
 _BUDGET_SUFFIX = " [Running in local/low-power mode: budget exhausted]"
 _NO_ANSWER = "I couldn't complete that request with the current budget."
 
@@ -263,8 +264,9 @@ async def run_agent_loop(
         await insert_reply(text, model_used)
         return True
 
+    allow_local = True  # cleared by `delegate`: later rounds go to the cloud tiers
     while step < MAX_TOOL_ITERS:
-        turn = await route_turn(client, contents, user_id, gemini_api_key)
+        turn = await route_turn(client, contents, user_id, gemini_api_key, allow_local=allow_local)
         status = turn.get("status")
 
         # ── Budget gone, or only non-tool-calling providers left ───────────
@@ -325,6 +327,22 @@ async def run_agent_loop(
             )
             return await _final(best_partial_answer(last_result, last_thought))
         last_call = (tool, _freeze(args))
+
+        # ── Delegate (PS-69): the local model hands this step up ─────────
+        # Not a tool run and not a model call: it only steers the next round,
+        # which still goes through route_turn and the budget gate. The brief is
+        # added as plain text, not a function_response, because the cloud tiers
+        # were never declared `delegate` and Gemini rejects calls it did not offer.
+        if tool == "delegate":
+            brief = str(args.get("brief") or "")[:_DELEGATE_BRIEF_CAP]
+            await _trace(step, "tool_call", tool_name=tool, args=args, model=model_used)
+            allow_local = False
+            contents.append(types.Content(role="user", parts=[types.Part(text=(
+                "[The local assistant handed this step to you.] "
+                f"Brief: {brief}\nAnswer the original request directly."
+            ))]))
+            step += 1
+            continue
 
         tier = TOOL_TIER_MAP.get(tool, "approve")
 

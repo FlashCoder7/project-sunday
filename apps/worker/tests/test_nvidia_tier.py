@@ -169,7 +169,7 @@ async def run():
                turn.get("provider") in ("groq", "ollama"), turn.get("provider"))
 
     print("\n── route_turn hands an exhausted Gemini day to NVIDIA ─")
-    async def picks_nvidia(client, user_id, allow_flash=True):
+    async def picks_nvidia(client, user_id, allow_flash=True, prefer_local=False):
         return NVIDIA_MODEL
 
     original_pick, original_turn = router.pick_model, router._nvidia_turn
@@ -189,6 +189,39 @@ async def run():
         router.pick_model, router._nvidia_turn = original_pick, original_turn
     check("the NVIDIA path ran", called["nvidia"], 1)
     check("...and its result is what comes back", turn.get("model_used"), NVIDIA_MODEL)
+
+    print("\n── LOCAL_FIRST: local turn first, cloud when it fails (PS-67/68) ─")
+    seen = []
+
+    async def picks(client, user_id, allow_flash=True, prefer_local=False):
+        seen.append(prefer_local)
+        return "ollama" if prefer_local else NVIDIA_MODEL
+
+    async def local_down(client, contents, user_id):
+        return {"status": "degraded", "provider": "ollama"}
+
+    async def local_ok(client, contents, user_id):
+        return {"status": "ok", "content": None, "text": "hi", "function_call": None,
+                "model_used": "ollama"}
+
+    saved = (router.pick_model, router._nvidia_turn, router._local_turn, router.LOCAL_FIRST)
+    router.pick_model, router._nvidia_turn, router.LOCAL_FIRST = picks, spy, True
+    called["nvidia"] = 0
+    try:
+        router._local_turn = local_ok
+        turn = await router.route_turn(Ledger(), contents_with_history(), "user-a", "key")
+        check("local answers when it can", turn.get("model_used"), "ollama")
+        router._local_turn = local_down
+        turn = await router.route_turn(Ledger(), contents_with_history(), "user-a", "key")
+        check("a failed local turn falls through to the cloud", turn.get("model_used"), NVIDIA_MODEL)
+        seen.clear()
+        await router.route_turn(Ledger(), contents_with_history(), "user-a", "key", allow_local=False)
+        check("after a delegate the gate is not asked for local", seen, [False])
+    finally:
+        router.pick_model, router._nvidia_turn, router._local_turn, router.LOCAL_FIRST = saved
+
+    tools = [t["function"]["name"] for t in router._nvidia_tools()]
+    check_true("the cloud tiers are never offered delegate", "delegate" not in tools)
 
     print()
     if failures:

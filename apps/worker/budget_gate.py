@@ -162,7 +162,9 @@ def _reset_nvidia_rpm() -> None:
     _nvidia_calls.clear()
 
 
-async def pick_model(client: Client, user_id: str, allow_flash: bool = True) -> str:
+async def pick_model(
+    client: Client, user_id: str, allow_flash: bool = True, prefer_local: bool = False,
+) -> str:
     """Return the best available model for this user right now.
 
     Cascade (highest quality first):
@@ -170,10 +172,14 @@ async def pick_model(client: Client, user_id: str, allow_flash: bool = True) -> 
 
     NVIDIA is skipped when it has no key, when the last minute is already full,
     or when its daily ledger is at the cap — all three are ordinary states, not
-    errors. Ollama is last because it does not call tools here.
+    errors. Ollama is last because only the chat path can call tools on it, and
+    only when `prefer_local` is set (LOCAL_FIRST, see router.route_turn); then it
+    goes first, while it answers the probe.
 
     Does NOT increment — caller must call check_and_increment() after choosing.
     """
+    if prefer_local and await _probe_ollama():
+        return "ollama"
     if allow_flash:
         if await get_usage(client, user_id, TIER_FLASH) < DAILY_FLASH_LIMIT:
             return GEMINI_MODEL

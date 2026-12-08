@@ -158,6 +158,16 @@ async def run():
           [overrides[k] for k in overrides])
     check_true("...and exits cleanly", out.returncode == 0, out.stderr[-300:])
 
+    print("\n── local first, chat path only (PS-68) ────────────────")
+    reset()
+    check("prefer_local with Ollama up → Ollama before Flash",
+          await pick_model(CLIENT, "user-a", prefer_local=True), "ollama")
+    reset(ollama=False)
+    check("prefer_local with Ollama down → the normal ladder",
+          await pick_model(CLIENT, "user-a", prefer_local=True), GEMINI_MODEL)
+    reset()
+    check("callers that do not ask never get it", await pick(), GEMINI_MODEL)
+
     print()
     if failures:
         print(f"✗ {len(failures)} failure(s):\n")

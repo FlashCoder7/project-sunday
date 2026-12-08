@@ -100,9 +100,11 @@ class Harness:
         self.calls_made = 0
         self.contents_seen = []
         self.degraded_calls = []
+        self.allow_local_seen = []
 
-    async def _route_turn(self, client, contents, user_id, key):
+    async def _route_turn(self, client, contents, user_id, key, allow_local=True):
         self.calls_made += 1
+        self.allow_local_seen.append(allow_local)
         # Snapshot how many turns the model is being shown each round.
         self.contents_seen.append(len(contents))
         if not self.script:
@@ -369,6 +371,29 @@ check("the model got another round", h.calls_made, 2)
 check_true("the error was fed back, not raised",
            "unknown tool" in (h.rows_of("tool_result")[0]["error"] or ""))
 check("and it answered", h.reply_text(), "Sorry — I'll use a real tool. Two tasks open.")
+
+print("\n── delegate hands the next round to the cloud (PS-69) ─")
+
+h = Harness(
+    script=[
+        model_calls("delegate", {"brief": "Write a 5-step lesson plan on fractions."}, model="ollama"),
+        model_says_text("Here is the plan.", model="gemini-flash"),
+    ],
+    tiers={"delegate": "auto"},
+)
+check("the turn completes", h.run(), True)
+check("first round may go local, the next may not", h.allow_local_seen, [True, False])
+check("the cloud answer reaches the user", h.reply_text(), "Here is the plan.")
+check("no executor ran and nothing was queued", (h.rows_of("tool_result"), h.queued), ([], []))
+check("the brief is one plain-text turn, not a function_response", h.contents_seen, [1, 2])
+
+h = Harness(
+    script=[model_calls("delegate", {"brief": "x" * 5000}, model="ollama"),
+            model_says_text("ok")],
+    tiers={"delegate": "auto"},
+)
+h.run()
+check_true("a long brief is capped", h.contents_seen == [1, 2])
 
 print("\n── a failing tool is an observation, not a crash ──────")
 

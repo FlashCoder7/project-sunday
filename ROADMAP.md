@@ -19,7 +19,7 @@ Last updated: **2026-11-30** (refreshed with the owner; PS-4)
 | Local model | Running | Ollama, native on the Windows laptop (RTX 4070, 8 GB): `llama3.2`, `qwen3.5:4b`, `qwen3.5:9b` |
 | Phone | In use | Galaxy Z Flip 8, PWA installed (main screen; the cover screen is out of scope). ntfy app not installed: not needed for now (owner, 2026-11-30) |
 | Google OAuth | **In production** | Re-authorised 2026-09-02 via a Desktop-app client; background code never opens a browser (`ReauthRequired`) |
-| LLM router | Built | Flash → Flash-Lite → NVIDIA → Groq → Ollama, budget-gated, IDs verified 2026-11-17. **Real usage is small:** 4, 2, 2, 3 and 7 requests a day over 26–30 Nov, against the ~250 cap |
+| LLM router | Built | Flash → Flash-Lite → NVIDIA → Groq → Ollama, budget-gated, IDs verified 2026-11-17. With `LOCAL_FIRST=1` (off by default, PS-68) chat turns try the local model first, with tools, and it can `delegate` a step to the cloud ladder (PS-69); background jobs never go local. **Real usage is small:** 4, 2, 2, 3 and 7 requests a day over 26–30 Nov, against the ~250 cap |
 | Learning brain | Built | `brain_directives`, approve-tier, capped, superseding; facts to `update_profile`, rules to `brain_learn` |
 | Watchdog | **Armed & proven** | Topic set; ntfy returned 200 on a live alert |
 | **Agentic loop** | Built | `agent_loop.py`, 5 rounds max, budget-gated per round; history is per thread (PS-7) |

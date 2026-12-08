@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
-from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
+from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, LOCAL_FIRST, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
 from utils import generate_with_retry
 from context.loader import get_profile, get_directives
 from ollama_prompt import build_messages, chat_options
@@ -206,37 +206,85 @@ def _nvidia_tools() -> list[dict]:
     ]
 
 
+# Offered only to the local model. The cloud tiers never see it, so it costs
+# them no prompt tokens and they cannot bounce work back down.
+DELEGATE_TOOL = {
+    "name": "delegate",
+    "description": (
+        "Hand this step to a larger cloud model when it needs deep reasoning, "
+        "long writing, code you are unsure of, or facts you do not know. "
+        "Give a short, self-contained brief."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "brief": {"type": "string", "description": "The task and what you already know."},
+        },
+        "required": ["brief"],
+    },
+}
+
+
 async def _nvidia_turn(client: Client, contents: list, user_id: str) -> dict:
-    """One think step on NVIDIA's OpenAI-compatible endpoint.
+    """One think step on NVIDIA's OpenAI-compatible endpoint."""
+    return await _openai_turn(
+        client, contents, user_id, label="NVIDIA", model=NVIDIA_MODEL,
+        url=f"{NVIDIA_BASE_URL}/chat/completions", api_key=NVIDIA_API_KEY,
+        tools=_nvidia_tools(),
+    )
+
+
+async def _local_turn(client: Client, contents: list, user_id: str) -> dict:
+    """One think step on the local Ollama model, with tools plus `delegate` (PS-67).
+
+    shortcut: the OpenAI endpoint takes no num_ctx or think flag, so the window
+    is the server's OLLAMA_CONTEXT_LENGTH and a thinking model (qwen3.5) may
+    answer empty; fine for gemma4:e4b, move to /api/chat if qwen comes back.
+    """
+    return await _openai_turn(
+        client, contents, user_id, label="local", model=OLLAMA_MODEL,
+        url=f"{OLLAMA_HOST}/v1/chat/completions", api_key="ollama",
+        tools=_nvidia_tools() + [{"type": "function", "function": DELEGATE_TOOL}],
+        ledger_model="ollama", temperature=OLLAMA_TEMPERATURE,
+    )
+
+
+async def _openai_turn(
+    client: Client, contents: list, user_id: str, *, label: str, model: str,
+    url: str, api_key: str, tools: list, ledger_model: str | None = None,
+    temperature: float = GEMINI_TEMPERATURE,
+) -> dict:
+    """One think step on an OpenAI-compatible endpoint.
 
     Returns the same shape route_turn promises: a real Gemini Content object,
     so the loop's history threading and `_observe` keep working unchanged.
     """
     payload = {
-        "model": NVIDIA_MODEL,
+        "model": model,
         "messages": [{"role": "system", "content": build_system_prompt()}]
         + _nvidia_messages(contents),
-        "tools": _nvidia_tools(),
-        "temperature": GEMINI_TEMPERATURE,
+        "tools": tools,
+        "temperature": temperature,
         "max_tokens": GEMINI_MAX_TOKENS,
     }
-    print(f"[router] Attempting generation with {NVIDIA_MODEL} (NVIDIA)...")
+    print(f"[router] Attempting generation with {model} ({label})...")
     try:
         async with httpx.AsyncClient(timeout=90.0) as hc:
             r = await hc.post(
-                f"{NVIDIA_BASE_URL}/chat/completions",
-                headers={"Authorization": f"Bearer {NVIDIA_API_KEY}"},
+                url,
+                headers={"Authorization": f"Bearer {api_key}"},
                 json=payload,
             )
     except Exception as e:
-        print(f"[router] NVIDIA failed: {e}")
+        print(f"[router] {label} failed: {e}")
         return {"status": "degraded", "provider": "groq" if _groq_available() else "ollama"}
 
     if r.status_code != 200:
-        print(f"[router] NVIDIA HTTP {r.status_code}: {r.text[:200]}")
+        print(f"[router] {label} HTTP {r.status_code}: {r.text[:200]}")
         return {"status": "degraded", "provider": "groq" if _groq_available() else "ollama"}
 
-    await check_and_increment(client, user_id, NVIDIA_MODEL)
+    await check_and_increment(client, user_id, ledger_model or model)
+    model_used = ledger_model or model
 
     data = r.json()
     choice = ((data.get("choices") or [{}])[0] or {}).get("message") or {}
@@ -259,13 +307,13 @@ async def _nvidia_turn(client: Client, contents: list, user_id: str) -> dict:
             "content": types.Content(role="model", parts=parts),
             "text": text,
             "function_call": {"name": fn.get("name", ""), "args": args},
-            "model_used": NVIDIA_MODEL,
+            "model_used": model_used,
         }
 
     if not text:
         return {
             "status": "error",
-            "message": "NVIDIA returned an empty response. This is not a budget "
+            "message": f"{label} returned an empty response. This is not a budget "
                        "problem — try rephrasing, or ask for one thing at a time.",
         }
 
@@ -274,7 +322,7 @@ async def _nvidia_turn(client: Client, contents: list, user_id: str) -> dict:
         "content": types.Content(role="model", parts=[types.Part(text=text)]),
         "text": text,
         "function_call": None,
-        "model_used": NVIDIA_MODEL,
+        "model_used": model_used,
     }
 
 
@@ -432,7 +480,9 @@ def build_contents(history: list[dict], message: str, thread_summary: str = "") 
     return contents
 
 
-async def route_turn(client: Client, contents: list, user_id: str, gemini_api_key: str) -> dict:
+async def route_turn(
+    client: Client, contents: list, user_id: str, gemini_api_key: str, allow_local: bool = True,
+) -> dict:
     """One think step: the budget gate, then the Gemini tier cascade over `contents`.
 
     Returns exactly one of:
@@ -445,8 +495,17 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
 
     This is the loop's only path to a model, so the budget gate runs on every
     call: check_and_increment fires once per round, not once per user turn.
+    With LOCAL_FIRST the local model is tried first; `allow_local=False` is how
+    the loop sends the rounds after a `delegate` to the cloud.
     """
-    budget_model = await pick_model(client, user_id)
+    prefer_local = LOCAL_FIRST and allow_local
+    budget_model = await pick_model(client, user_id, prefer_local=prefer_local)
+    if prefer_local and budget_model == "ollama":
+        turn = await _local_turn(client, contents, user_id)
+        if turn.get("status") != "degraded":
+            return turn
+        # The local model is down or refused: carry on down the cloud ladder.
+        budget_model = await pick_model(client, user_id)
     if budget_model == "EXHAUSTED":
         print("[router] All LLMs exhausted for user.")
         return {"status": "exhausted"}

@@ -37,6 +37,11 @@ OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "8192"))
 # 0.2 followed the rules better than 0.9 in the twelve fixed prompts, at the
 # same speed.
 OLLAMA_TEMPERATURE = float(os.getenv("OLLAMA_TEMPERATURE", "0.2"))
+# PS-68: chat turns try the local model first, with tools, and it hands hard
+# steps to the cloud tiers through `delegate`. Off by default: only a machine
+# whose GPU model passed the tool-call eval (gemma4:e4b on the laptop) should
+# set it. Background jobs and the summariser never go local either way.
+LOCAL_FIRST = os.getenv("LOCAL_FIRST", "0") == "1"
 
 # Per-user daily LLM budget limits (tunable)
 DAILY_FLASH_LIMIT = 100
@@ -179,6 +184,9 @@ TOOL_TIER_MAP = {
     "task_create":          "auto",
     "task_update":          "auto",
     "task_list":            "auto",
+    # Handled inside agent_loop (PS-69), never queued: it only routes the next
+    # round to the cloud. Declared to the local model alone, in router.py.
+    "delegate":             "auto",
     # Web
     "web_fetch":            "auto",
     "web_search":           "auto",
