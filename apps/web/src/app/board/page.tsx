@@ -24,6 +24,7 @@ export default function BoardPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [pull, setPull] = useState(0);
   const loadRef = useRef<() => Promise<void>>(async () => {});
+  const refreshingRef = useRef(false);
   const pullStart = useRef<number | null>(null);
   const pullRef = useRef(0);
 
@@ -101,18 +102,19 @@ export default function BoardPage() {
 
     return () => {
       cancelled = true;
-      loadRef.current = async () => {};
       if (timer) clearTimeout(timer);
       void supabase.removeChannel(channel);
     };
   }, [supabase]);
 
   const refresh = async () => {
-    if (refreshing) return;
+    if (refreshingRef.current) return;
+    refreshingRef.current = true;
     setRefreshing(true);
     try {
       await loadRef.current();
     } finally {
+      refreshingRef.current = false;
       setRefreshing(false);
     }
   };
@@ -123,7 +125,7 @@ export default function BoardPage() {
   };
 
   const onTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    if (refreshing || window.scrollY > 0) {
+    if (openId !== null || refreshing || window.scrollY > 0) {
       pullStart.current = null;
       return;
     }
@@ -132,6 +134,11 @@ export default function BoardPage() {
 
   const onTouchMove = (e: TouchEvent<HTMLDivElement>) => {
     if (pullStart.current === null) return;
+    if (openId !== null) {
+      pullStart.current = null;
+      setPullDistance(0);
+      return;
+    }
     const y = e.touches[0]?.clientY;
     if (y === undefined) return;
     if (window.scrollY > 0) {
@@ -148,7 +155,7 @@ export default function BoardPage() {
     const d = pullRef.current;
     pullStart.current = null;
     setPullDistance(0);
-    if (pullPhase(d, false) === "ready") void refresh();
+    if (openId === null && pullPhase(d, false) === "ready") void refresh();
   };
 
   const cancelPull = () => {

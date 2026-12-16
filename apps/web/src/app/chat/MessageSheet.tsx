@@ -5,12 +5,13 @@
 // "Make a task" writes a plain open task through the user's own session, the
 // same row shape the Tasks screen inserts; it never calls a model.
 
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useRef, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import Icon from "../components/Icon";
 import { taskTitleFrom } from "./message";
 
 const FEEDBACK_MS = 1200;
+const FOCUSABLE = "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : "unknown error";
@@ -18,19 +19,48 @@ function errorText(e: unknown): string {
 
 export default function MessageSheet({
   content,
+  supabase,
   onClose,
 }: {
   content: string;
+  supabase: SupabaseClient;
   onClose: () => void;
 }) {
-  const supabase = useMemo(() => createClient(), []);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<"copy" | "task" | null>(null);
   const [feedback, setFeedback] = useState<"copied" | "task" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Focus moves into the dialog on open and returns to the trigger on close.
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    sheetRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    return () => {
+      previous?.focus();
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const root = sheetRef.current;
+      if (!root) return;
+      const focusables = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE))
+        .filter((el) => !el.hasAttribute("disabled"));
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -85,7 +115,13 @@ export default function MessageSheet({
   return (
     <>
       <div className="scrim" onClick={onClose} aria-hidden="true" />
-      <div className="sheet msg-sheet" role="dialog" aria-modal="true" aria-label="Message actions">
+      <div
+        ref={sheetRef}
+        className="sheet msg-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Message actions"
+      >
         <div className="row msg-sheet-head">
           <h2 className="t-md">Message</h2>
           <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
