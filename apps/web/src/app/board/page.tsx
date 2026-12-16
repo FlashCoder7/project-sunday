@@ -5,10 +5,13 @@
 // three board tables, and nothing here polls — Realtime says a box changed and
 // we re-read once per burst.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import Icon from "../components/Icon";
 import { isBox, isItem, isSummary, orderBoxes, type Box, type Summary, type Tile } from "./board";
+import { PULL_LABEL, pullDistance, pullPhase } from "./pull";
 import { Detail, TileCard } from "./Tiles";
+import "./board.css";
 
 export default function BoardPage() {
   const supabase = useMemo(() => createClient(), []);
@@ -16,6 +19,13 @@ export default function BoardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  // PS-59: pull to refresh. The load function lives inside the effect below, so
+  // a ref is how the pull gesture (and the header button) calls the same read.
+  const [refreshing, setRefreshing] = useState(false);
+  const [pull, setPull] = useState(0);
+  const loadRef = useRef<() => Promise<void>>(async () => {});
+  const pullStart = useRef<number | null>(null);
+  const pullRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +77,8 @@ export default function BoardPage() {
       setLoading(false);
     };
 
+    loadRef.current = load;
+
     // The worker writes a batch of items at once, so one change arrives as
     // several events; a single re-read after the burst is enough.
     const schedule = () => {
@@ -89,19 +101,94 @@ export default function BoardPage() {
 
     return () => {
       cancelled = true;
+      loadRef.current = async () => {};
       if (timer) clearTimeout(timer);
       void supabase.removeChannel(channel);
     };
   }, [supabase]);
 
+  const refresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await loadRef.current();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const setPullDistance = (d: number) => {
+    pullRef.current = d;
+    setPull(d);
+  };
+
+  const onTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (refreshing || window.scrollY > 0) {
+      pullStart.current = null;
+      return;
+    }
+    pullStart.current = e.touches[0]?.clientY ?? null;
+  };
+
+  const onTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    if (pullStart.current === null) return;
+    const y = e.touches[0]?.clientY;
+    if (y === undefined) return;
+    if (window.scrollY > 0) {
+      pullStart.current = null;
+      setPullDistance(0);
+      return;
+    }
+    const d = pullDistance(y - pullStart.current, true);
+    if (d !== pullRef.current) setPullDistance(d);
+  };
+
+  const endPull = () => {
+    if (pullStart.current === null) return;
+    const d = pullRef.current;
+    pullStart.current = null;
+    setPullDistance(0);
+    if (pullPhase(d, false) === "ready") void refresh();
+  };
+
+  const cancelPull = () => {
+    pullStart.current = null;
+    setPullDistance(0);
+  };
+
+  const phase = pullPhase(pull, refreshing);
   const openTile = tiles.find((t) => t.box.id === openId) ?? null;
 
   return (
-    <div style={{ padding: "var(--space-4) var(--space-5)" }}>
+    <div
+      className="board-page"
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={endPull}
+      onTouchCancel={cancelPull}
+    >
       <div className="section-head">
         <h1 style={{ fontSize: "var(--text-md)", fontWeight: 600 }}>Board</h1>
-        <span className="label">Fills itself</span>
+        <div className="board-head-right">
+          <span className="label">Fills itself</span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Refresh board"
+            onClick={() => { void refresh(); }}
+            disabled={refreshing}
+          >
+            <Icon name="refresh" size={18} />
+          </button>
+        </div>
       </div>
+
+      {phase !== "idle" && (
+        <div className="board-pull" data-phase={phase} role="status" aria-live="polite">
+          {phase === "refreshing" && <span className="board-pull-spin" aria-hidden="true" />}
+          <span>{PULL_LABEL[phase]}</span>
+        </div>
+      )}
 
       {error && (
         <div
@@ -119,7 +206,12 @@ export default function BoardPage() {
       )}
 
       {loading && tiles.length === 0 ? (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)" }}>
+        <div
+          role="status"
+          aria-label="Loading the board"
+          aria-busy="true"
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)" }}
+        >
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="skeleton" style={{ height: 140 }} />
           ))}

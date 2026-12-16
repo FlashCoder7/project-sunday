@@ -35,6 +35,13 @@
 .conn-wait { background: var(--color-warning); }
 .conn-bad  { background: var(--color-danger); }
 
+.chat-stream-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .chat-stream {
   flex: 1;
   overflow-y: auto;
@@ -56,7 +63,27 @@
   overflow-wrap: anywhere;
 }
 .msg-text { overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
-.msg-meta { margin-top: var(--space-1); font-size: var(--text-xs); color: var(--color-text-faint); }
+.msg-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+/* PS-59: a 44px target with negative margins, so the meta line stays compact
+   while the thumb still gets the full touch area. */
+.msg-actions-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px calc(var(--space-2) * -1) -12px 0;
+  border-radius: 999px;
+  color: var(--color-text-faint);
+}
+.msg-actions-btn:hover { color: var(--color-text); background: var(--color-surface-hover); }
 
 /* Sunday is working: three dots, shown from send until the reply lands. */
 .typing { display: inline-flex; align-items: center; gap: 5px; padding: var(--space-2) 0; }
@@ -292,6 +319,68 @@
 @keyframes step-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .step-spin { animation: none; border-top-color: var(--color-primary); }
+}
+
+/* PS-59: the "New message" pill floats at the bottom of the stream, above the
+   composer, when new content arrives while the reader is scrolled up. */
+.new-msg-pill {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+}
+.new-msg-pill:active { background: var(--color-primary-hover); }
+
+/* PS-59: history is loading — placeholder rows instead of the "Hey there"
+   empty state flashing before the thread is read. */
+.chat-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-1) 0;
+}
+.chat-skel-line { display: block; height: 18px; }
+.chat-skel-user {
+  align-self: flex-end;
+  width: 55%;
+  height: 44px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+}
+.chat-skel-user.short { height: 18px; }
+.chat-skel-reply { width: 86%; }
+.chat-skel-reply.short { width: 64%; }
+
+/* PS-59: the message actions sheet (Copy / Make a task). */
+.msg-sheet-head {
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.msg-sheet-head h2 { font-weight: 600; }
+.msg-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.msg-sheet-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
 }
 
 /* The answer has landed: the steps become a way into Traces. 44px, like every
