@@ -1,4 +1,5 @@
 import asyncio
+import time
 import json
 import httpx
 from datetime import datetime
@@ -474,7 +475,8 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
 
     for model_id in models_to_try:
         try:
-            print(f"[router] Attempting generation with {model_id}...")
+            print(f"[router] Attempting generation with {model_id} (thinking={level or 'default'})...")
+            _t0 = time.monotonic()
             response = await generate_with_retry(
                 # m=model_id binds per iteration — a bare closure over the loop
                 # variable is the bug this project already fixed once in the
@@ -491,6 +493,7 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
                     )
                 )
             )
+            print(f"[router] {model_id} replied in {int((time.monotonic() - _t0) * 1000)}ms", flush=True)
             await check_and_increment(client, user_id, model_id)
 
             candidate = response.candidates[0].content

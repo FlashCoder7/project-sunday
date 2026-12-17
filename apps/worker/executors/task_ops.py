@@ -44,7 +44,8 @@ async def task_create(client: Client, user_id: str, **kwargs) -> str:
         "category": args.get("category"),
         "description": args.get("description"),
         "is_archived": False,
-        "flexibility_score": 0,
+        # flexibility_score is left to the column default (3): the table CHECK is 1..5,
+        # and the 0 that used to be sent made every chat task_create fail.
     }
     result = client.table("tasks").insert(row).execute()
     if not result.data:
