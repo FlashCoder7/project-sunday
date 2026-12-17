@@ -314,3 +314,102 @@ The Mac path was kept working on purpose. To go back:
 
 No data migration is involved: all state is in Supabase. The only thing the
 laptop holds is the container, its logs and `./data`.
+
+---
+
+## 9. Local hub scripts
+
+Three scripts in `scripts/windows/` run the local hub on Windows. None of them
+contains a password, token, URL or clone path. Run them from the repo folder in
+PowerShell. If you schedule them, use the full path of your clone; the task
+keeps that path on Windows, not in git.
+
+### Start the hub
+
+`start-hub.ps1` starts Docker Desktop if it is not running, waits for the
+Docker engine, runs `supabase start`, then builds and starts the worker with
+`docker compose up -d --build`. It sets `GIT_SHA` from the current commit so the
+worker's first log line and heartbeat match the checkout.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\start-hub.ps1
+```
+
+To run it at sign-in, register a task from the repo folder (use an
+administrator PowerShell if Windows asks):
+
+```powershell
+$repo = (Get-Location).Path
+$action = New-ScheduledTaskAction -Execute "powershell.exe" `
+  -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$repo\scripts\windows\start-hub.ps1`""
+$trigger = New-ScheduledTaskTrigger -AtLogOn
+Register-ScheduledTask -TaskName "Sunday local hub" -Action $action -Trigger $trigger
+```
+
+The worker still needs `apps/worker/.env` and the Google token files before
+first start (see §0 and §2).
+
+### Nightly database backup
+
+`backup-db.ps1` runs `pg_dump` against the local database and writes a plain
+SQL file named `sunday-YYYYMMDD-HHmmss.sql`. It deletes only `sunday-*.sql`
+files older than 14 days. It reads the database password from the
+`PGPASSWORD` environment variable and never stores it.
+
+1. Install the PostgreSQL client tools so `pg_dump` and `psql` are on PATH.
+2. Set `PGPASSWORD` as a Windows user environment variable (System Properties →
+   Environment Variables). Do not put the password in a script, `.env.example`
+   or the repo. Open a new PowerShell window after setting it.
+3. Choose a backup folder. In this example it is under your user profile; any
+   folder you control works:
+   ```powershell
+   $backupDir = Join-Path $env:USERPROFILE "SundayBackups"
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\backup-db.ps1 -BackupDir $backupDir
+   ```
+   You can set `SUNDAY_BACKUP_DIR` instead of passing `-BackupDir`.
+4. Schedule it nightly (register the task as a user whose environment has
+   `PGPASSWORD`):
+   ```powershell
+   $repo = (Get-Location).Path
+   $backupDir = Join-Path $env:USERPROFILE "SundayBackups"
+   $action = New-ScheduledTaskAction -Execute "powershell.exe" `
+     -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$repo\scripts\windows\backup-db.ps1`" -BackupDir `"$backupDir`""
+   $trigger = New-ScheduledTaskTrigger -Daily -At 2:30am
+   Register-ScheduledTask -TaskName "Sunday DB backup" -Action $action -Trigger $trigger
+   ```
+
+To restore a dump, stop the worker, use a fresh local database (`supabase
+start`), and run `psql` with the same `PGPASSWORD` environment variable:
+
+```powershell
+psql --host 127.0.0.1 --port 58322 --username postgres --dbname postgres --file "$backupDir\sunday-YYYYMMDD-HHmmss.sql"
+```
+
+The dump includes the `public` and `auth` schemas. Do not restore over a
+database that is in use. The default port and database match
+`supabase/config.toml`; use `PGHOST`, `PGPORT`, `PGUSER` or `PGDATABASE` to
+change them.
+
+### External healthcheck ping
+
+`ping-healthcheck.ps1` sends one HTTPS GET to `HEALTHCHECK_PING_URL` from
+`apps/worker/.env` (or the root `.env` if the worker file is absent) and never
+prints the URL. Add the variable to `apps/worker/.env` with a free uptime
+service's ping URL. The URL is a secret, so keep the real value out of git.
+
+Test it once, then schedule it every minute:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\ping-healthcheck.ps1
+
+$repo = (Get-Location).Path
+$action = New-ScheduledTaskAction -Execute "powershell.exe" `
+  -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$repo\scripts\windows\ping-healthcheck.ps1`""
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) `
+  -RepetitionInterval (New-TimeSpan -Minutes 1) `
+  -RepetitionDuration (New-TimeSpan -Days 3650)
+Register-ScheduledTask -TaskName "Sunday healthcheck ping" -Action $action -Trigger $trigger
+```
+
+The script exits 0 on a 2xx response and 1 on any failure. If the URL is
+missing or is not `https`, it exits with an error and sends nothing.
