@@ -372,7 +372,9 @@ TOOLS = [
                 "status": {"type": "string", "enum": ["open", "done"], "description": "New status: 'open' or 'done' (optional)"},
                 "priority": {"type": "string", "enum": ["low", "normal", "high"], "description": "New priority (optional)"},
                 "due_date": {"type": "string", "description": "New due date YYYY-MM-DD (optional)"},
-                "category": {"type": "string", "description": "New category (optional)"}
+                "category": {"type": "string", "description": "New category (optional)"},
+                "progress_pct": {"type": "integer", "description": "How far along the task is, 0 to 100 (optional)"},
+                "next_step": {"type": "string", "description": "The single next action, under 200 characters (optional)"}
             },
             "required": ["task_id"]
         }
