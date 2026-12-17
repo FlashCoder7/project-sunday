@@ -177,6 +177,7 @@ export default function DashboardPage() {
   // Distinguishes "still loading" from "genuinely empty". Without it the empty
   // state flashed before the first query returned, which reads as bad news.
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const refreshBrief = async () => {
     setRefreshingBrief(true);
@@ -260,6 +261,14 @@ export default function DashboardPage() {
 
       if (cancelled) return;
 
+      const queryError =
+        resBrief.error ??
+        resTasks.error ??
+        resApprovals.error ??
+        resNextEvent.error ??
+        resHeartbeat.error ??
+        resRecentMessage.error;
+      setLoadError(queryError ? `Could not load today: ${queryError.message}` : null);
       setBrief(resBrief.data && isMessage(resBrief.data) ? resBrief.data : null);
       if (resTasks.data) setTasks(resTasks.data.filter(isTask));
       if (resApprovals.count !== null) setApprovalsCount(resApprovals.count);
@@ -374,6 +383,12 @@ export default function DashboardPage() {
           />
         )}
       </div>
+
+      {loadError && (
+        <div className="error-bar" role="alert">
+          {loadError}
+        </div>
+      )}
 
       {/* Offline is a state, not a dot. The old screen showed a red dot with no
           explanation, so "Sunday is asleep" and "something is broken" looked
