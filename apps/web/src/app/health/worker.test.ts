@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   WORKER_STALE_MS,
   buildLabel,
+  healthErrors,
   isHeartbeat,
   isWorkerStale,
   lastSeenLabel,
@@ -49,4 +50,20 @@ test("heartbeat rows must carry both fields as strings or null", () => {
   assert.equal(isHeartbeat({ version: 12, last_seen: null }), false);
   assert.equal(isHeartbeat({ version: "abc" }), false);
   assert.equal(isHeartbeat(null), false);
+});
+
+test("heartbeat ok + log read fails: figures hide, worker card unaffected", () => {
+  assert.deepEqual(healthErrors("Could not load today's log: x", null, null), {
+    unknown: true, error: "Could not load today's log: x", workerError: null,
+  });
+});
+
+test("heartbeat fails + log write fails: figures stay, both errors shown", () => {
+  assert.deepEqual(healthErrors(null, "Could not save that: y", "Could not load worker status: z"), {
+    unknown: false, error: "Could not save that: y", workerError: "Could not load worker status: z",
+  });
+});
+
+test("read and write both fail: the read error wins and figures hide", () => {
+  assert.deepEqual(healthErrors("r", "w", null), { unknown: true, error: "r", workerError: null });
 });

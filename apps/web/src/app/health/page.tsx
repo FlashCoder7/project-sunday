@@ -6,6 +6,7 @@ import Link from "next/link";
 import Icon, { type IconName } from "../components/Icon";
 import {
   buildLabel,
+  healthErrors,
   isHeartbeat,
   isWorkerStale,
   lastSeenLabel,
@@ -186,8 +187,7 @@ export default function HealthPage() {
 
   // A read that failed says nothing about the day, so the figures and Timeline
   // hide on a failed read only. A failed write keeps what the good read showed.
-  const unknown = readError !== null;
-  const error = readError ?? writeError;
+  const { unknown, error, workerError } = healthErrors(readError, writeError, heartbeatError);
   const workerStale =
     heartbeatLoaded && now !== null && isWorkerStale(heartbeat?.last_seen ?? null, now);
 
@@ -322,9 +322,9 @@ export default function HealthPage() {
           <div className="section-head">
             <h2 className="t-xs muted health-section-title">Worker</h2>
           </div>
-          {heartbeatError ? (
+          {workerError ? (
             <p className="error-bar" role="alert">
-              {heartbeatError}
+              {workerError}
             </p>
           ) : !heartbeatLoaded || now === null ? (
             <span className="skeleton health-worker-skel" aria-hidden="true" />

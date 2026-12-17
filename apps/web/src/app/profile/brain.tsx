@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { retireDirective, type Directive } from "./actions";
+import { scopeChip } from "./scopes";
 import "./profile.css";
 
 export default function BrainPanel({
@@ -70,7 +71,7 @@ export default function BrainPanel({
               <p className="rules-text">{d.directive}</p>
 
               <div className="rules-meta">
-                <span className="chip" data-scope={d.scope}>{d.scope}</span>
+                <span className={`chip ${scopeChip(d.scope)}`}>{d.scope}</span>
                 <span className="rules-source">
                   {d.source === "inferred" ? "inferred" : "you asked"}
                 </span>

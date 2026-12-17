@@ -128,27 +128,12 @@ export default function NotificationPanel() {
       </button>
       {/* Slide-over panel */}
       {open && (
-        <div style={{
-          position: "fixed", inset: 0, zIndex: 100,
-          background: "rgba(0,0,0,0.4)",
-        }}>
-          <div ref={panelRef} style={{
-            position: "absolute", top: 0, right: 0,
-            width: "min(340px, 100vw)",
-            height: "100dvh",
-            background: "var(--color-surface)",
-            borderLeft: "1px solid var(--color-border)",
-            display: "flex",
-            flexDirection: "column",
-          }}>
+        <div className="notif-overlay">
+          <div ref={panelRef} className="notif-panel">
             {/* Header */}
-            <div style={{
-              padding: "var(--space-4) var(--space-5)",
-              borderBottom: "1px solid var(--color-border)",
-              display: "flex", justifyContent: "space-between", alignItems: "center",
-            }}>
-              <span style={{ fontWeight: 600, fontSize: "0.9375rem" }}>Notifications</span>
-              <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
+            <div className="notif-head">
+              <span className="notif-title">Notifications</span>
+              <div className="notif-actions">
                 {unreadCount > 0 && (
                   <button type="button" className="link-btn notif-mark" onClick={markAllRead}>
                     Mark all read
@@ -160,21 +145,15 @@ export default function NotificationPanel() {
               </div>
             </div>
             {/* List */}
-            <div style={{ flex: 1, overflowY: "auto", padding: "var(--space-2) 0" }}>
+            <div className="notif-list">
               {items.length === 0 ? (
                 <div className="empty">All quiet</div>
               ) : (
                 items.map((item) => {
                   const content = (
-                    <div style={{
-                      padding: "var(--space-3) var(--space-5)",
-                      borderBottom: "1px solid var(--color-border)",
-                      opacity: item.read ? 0.6 : 1,
-                      display: "flex", flexDirection: "column", gap: "var(--space-1)",
-                      background: item.read ? "transparent" : "var(--color-surface-2)",
-                    }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-2)" }}>
-                        <span style={{ fontSize: "0.875rem", fontWeight: item.read ? 400 : 500, color: "var(--color-text)", flex: 1 }}>
+                    <div className="notif-item" data-read={item.read ? "true" : "false"}>
+                      <div className="notif-item-head">
+                        <span className="notif-item-title">
                           {item.title}
                         </span>
                         {item.type === "approval" && (
@@ -186,7 +165,7 @@ export default function NotificationPanel() {
                     </div>
                   );
                   return item.href ? (
-                    <Link key={item.id} href={item.href} style={{ textDecoration: "none", display: "block" }} onClick={() => setOpen(false)}>
+                    <Link key={item.id} href={item.href} className="notif-link" onClick={() => setOpen(false)}>
                       {content}
                     </Link>
                   ) : (

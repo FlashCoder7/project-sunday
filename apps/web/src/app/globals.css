@@ -30,6 +30,7 @@
   --color-success-faint:   rgba(109, 170, 69, 0.12);
   --color-warning:         #c47a3b;
   --color-warning-faint:   rgba(196, 122, 59, 0.12);
+  --color-warning-text:    #c78c59;  /* warning on its 12% tint: 5.13:1 (raw warning is 4.44) */
   --color-danger:          #c44d4d;
   --color-danger-faint:    rgba(196, 77, 77, 0.12);
   /* The red fill is fine as a fill but fails as TEXT on dark (3.78:1 on a card).
@@ -251,7 +252,7 @@ button { cursor: pointer; background: none; border: none; }
 }
 .chip-primary { background: var(--color-primary-faint); color: var(--color-primary); }
 .chip-success { background: var(--color-success-faint); color: var(--color-success); }
-.chip-warning { background: var(--color-warning-faint); color: var(--color-warning); }
+.chip-warning { background: var(--color-warning-faint); color: var(--color-warning-text); }
 .chip-danger  { background: var(--color-danger-faint);  color: var(--color-danger-text); }
 
 /* A button that reads as a link. The single most repeated inline style in the
