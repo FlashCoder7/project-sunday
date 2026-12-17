@@ -20,6 +20,8 @@ import {
 } from "./board";
 import { FxDetail, FxTileBody } from "./FxPanels";
 import { ratesFromItems } from "./fx";
+import { voteOf, type Vote } from "./feedback";
+import VoteButtons from "./VoteButtons";
 
 export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
   const fresh = freshness(tile.box);
@@ -105,7 +107,19 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
   );
 }
 
-export function Detail({ tile, onClose }: { tile: Tile; onClose: () => void }) {
+export function Detail({
+  tile,
+  onClose,
+  onVote,
+  pendingVotes,
+  voteError,
+}: {
+  tile: Tile;
+  onClose: () => void;
+  onVote: (itemId: string, vote: Vote) => void;
+  pendingVotes: Record<string, boolean>;
+  voteError: string | null;
+}) {
   const fresh = freshness(tile.box);
   const summary = tile.summary?.summary.trim() ?? "";
   const fxRates = tile.box.kind === "fx" ? ratesFromItems(tile.items) : null;
@@ -203,6 +217,12 @@ export function Detail({ tile, onClose }: { tile: Tile; onClose: () => void }) {
             </div>
           )}
 
+          {voteError && (
+            <div className="error-bar board-vote-error" role="alert">
+              {voteError}
+            </div>
+          )}
+
           {fxRates ? (
             <FxDetail rates={fxRates} items={tile.items} />
           ) : summary ? (
@@ -233,31 +253,33 @@ export function Detail({ tile, onClose }: { tile: Tile; onClose: () => void }) {
                 {tile.items.map((item: Item) => {
                   const href = safeHttps(item.url);
                   return (
-                    <li
-                      key={item.id}
-                      style={{
-                        padding: "var(--space-2) 0",
-                        borderTop: "1px solid var(--color-border)",
-                      }}
-                    >
-                      <div style={{ fontSize: "var(--text-sm)", lineHeight: 1.45 }}>{item.title}</div>
-                      <div className="label" style={{ marginTop: 3 }}>
-                        {item.source}
-                        {item.published_at ? ` · ${shortAge(item.published_at)}` : ""}
-                        {href && (
-                          <>
-                            {" · "}
-                            <a
-                              href={href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{ color: "var(--color-primary)" }}
-                            >
-                              {hostOf(href)}
-                            </a>
-                          </>
-                        )}
+                    <li key={item.id} className="board-item-row">
+                      <div className="board-item-body">
+                        <div style={{ fontSize: "var(--text-sm)", lineHeight: 1.45 }}>{item.title}</div>
+                        <div className="label" style={{ marginTop: 3 }}>
+                          {item.source}
+                          {item.published_at ? ` · ${shortAge(item.published_at)}` : ""}
+                          {href && (
+                            <>
+                              {" · "}
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ color: "var(--color-primary)" }}
+                              >
+                                {hostOf(href)}
+                              </a>
+                            </>
+                          )}
+                        </div>
                       </div>
+                      <VoteButtons
+                        title={item.title}
+                        vote={voteOf(tile.votes, item.id)}
+                        pending={Boolean(pendingVotes[item.id])}
+                        onVote={(vote) => onVote(item.id, vote)}
+                      />
                     </li>
                   );
                 })}

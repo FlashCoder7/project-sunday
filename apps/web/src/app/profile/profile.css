@@ -114,28 +114,18 @@
   gap: var(--space-2);
   flex-wrap: wrap;
 }
-/* Per-scope coloured chips (PS-75). Every colour is derived from a token in
-   globals.css with color-mix; no new palette colours are introduced. */
+/* Per-scope chips (PS-75). The scope → class map is SCOPE_CHIP in scopes.ts;
+   code/email/tasks/health use the .chip-* primitives, the rest are below.
+   Contrast is measured on the 12% tint over --color-surface; all ≥ 4.5:1. */
 .rules-meta .chip {
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  color: var(--color-text-muted);
 }
-.rules-meta .chip[data-scope="general"] { color: var(--color-text-muted); }
-.rules-meta .chip[data-scope="code"] { color: var(--color-primary); }
-.rules-meta .chip[data-scope="calendar"] {
-  color: color-mix(in srgb, var(--color-primary) 45%, var(--color-danger-text));
-}
-.rules-meta .chip[data-scope="email"] { color: var(--color-warning); }
-.rules-meta .chip[data-scope="tasks"] { color: var(--color-success); }
-.rules-meta .chip[data-scope="news"] {
-  color: color-mix(in srgb, var(--color-primary) 55%, var(--color-text));
-}
-.rules-meta .chip[data-scope="health"] { color: var(--color-danger-text); }
-.rules-meta .chip[data-scope="travel"] {
-  color: color-mix(in srgb, var(--color-success) 55%, var(--color-primary));
-}
+.chip-scope { background: color-mix(in srgb, currentColor 12%, transparent); }
+.chip-scope-general { color: var(--color-text-muted); }
+.chip-scope-calendar { color: color-mix(in srgb, var(--color-primary) 45%, var(--color-danger-text)); }
+.chip-scope-news { color: color-mix(in srgb, var(--color-primary) 55%, var(--color-text)); }
+.chip-scope-travel { color: color-mix(in srgb, var(--color-success) 55%, var(--color-primary)); }
 .rules-source,
 .rules-weight {
   font-size: var(--text-2xs);

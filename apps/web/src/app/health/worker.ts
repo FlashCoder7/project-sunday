@@ -53,3 +53,14 @@ export function lastSeenLabel(lastSeen: string | null | undefined, now: number):
   const days = Math.floor(hours / 24);
   return `last seen ${days} d ago`;
 }
+
+/** What the page shows for each failure, kept independent: a failed log read
+ *  hides the figures (it says nothing about the day), a failed write keeps them,
+ *  and the worker card has its own error whatever the log did. */
+export function healthErrors(
+  readError: string | null,
+  writeError: string | null,
+  heartbeatError: string | null,
+): { unknown: boolean; error: string | null; workerError: string | null } {
+  return { unknown: readError !== null, error: readError ?? writeError, workerError: heartbeatError };
+}

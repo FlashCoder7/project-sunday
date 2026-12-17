@@ -6,6 +6,7 @@ import Link from "next/link";
 import Icon, { type IconName } from "../components/Icon";
 import {
   buildLabel,
+  healthErrors,
   isHeartbeat,
   isWorkerStale,
   lastSeenLabel,
@@ -35,7 +36,8 @@ export default function HealthPage() {
   const [logs, setLogs] = useState<HealthLog[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [writeError, setWriteError] = useState<string | null>(null);
   const [heartbeat, setHeartbeat] = useState<Heartbeat | null>(null);
   const [heartbeatLoaded, setHeartbeatLoaded] = useState(false);
   const [heartbeatError, setHeartbeatError] = useState<string | null>(null);
@@ -48,8 +50,12 @@ export default function HealthPage() {
       .eq("user_id", uid)
       .eq("log_date", localToday())
       .order("created_at", { ascending: false });
-    if (err) setError(`Could not load today's log: ${err.message}`);
-    else setLogs(data ?? []);
+    if (err) {
+      setReadError(`Could not load today's log: ${err.message}`);
+    } else {
+      setReadError(null);
+      setLogs(data ?? []);
+    }
     setLoading(false);
   }, [supabase]);
 
@@ -159,10 +165,10 @@ export default function HealthPage() {
       { onConflict: "user_id,log_date,metric,meal_type" },
     );
     if (err) {
-      setError(`Could not save that: ${err.message}`);
+      setWriteError(`Could not save that: ${err.message}`);
       return;
     }
-    setError(null);
+    setWriteError(null);
     void fetchLogs(userId); // Optimistic refresh; realtime also catches it.
   };
 
@@ -179,10 +185,9 @@ export default function HealthPage() {
 
   const meals = logs.filter((l) => l.metric === "meal");
 
-  // A read that failed says nothing about the day. Without this the page shows
-  // "0 ml" and "No meals logged yet" over an empty array it never read, which
-  // is a claim, not a placeholder. A write failure keeps the rows it has.
-  const unknown = error !== null && logs.length === 0;
+  // A read that failed says nothing about the day, so the figures and Timeline
+  // hide on a failed read only. A failed write keeps what the good read showed.
+  const { unknown, error, workerError } = healthErrors(readError, writeError, heartbeatError);
   const workerStale =
     heartbeatLoaded && now !== null && isWorkerStale(heartbeat?.last_seen ?? null, now);
 
@@ -317,9 +322,9 @@ export default function HealthPage() {
           <div className="section-head">
             <h2 className="t-xs muted health-section-title">Worker</h2>
           </div>
-          {heartbeatError ? (
+          {workerError ? (
             <p className="error-bar" role="alert">
-              {heartbeatError}
+              {workerError}
             </p>
           ) : !heartbeatLoaded || now === null ? (
             <span className="skeleton health-worker-skel" aria-hidden="true" />
