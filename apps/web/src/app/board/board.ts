@@ -3,6 +3,8 @@
 // everything in board_items is untrusted internet text, so it is only ever
 // rendered as a plain string, and only an https:// url becomes a link.
 
+import type { VoteMap } from "./feedback";
+
 export type BoxKind = "fx" | "policy" | "watchlist" | "tech" | "space";
 
 export type Box = {
@@ -30,7 +32,7 @@ export type Item = {
 
 export type Summary = { summary: string; generated_at: string | null };
 
-export type Tile = { box: Box; items: Item[]; summary: Summary | null };
+export type Tile = { box: Box; items: Item[]; summary: Summary | null; votes: VoteMap };
 
 /** Always shown on the Watchlist tile: prices and headlines are not advice. */
 export const NOT_ADVICE = "Information, not financial advice";

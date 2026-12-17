@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import Icon from "../components/Icon";
 import { isBox, isItem, isSummary, orderBoxes, type Box, type Summary, type Tile } from "./board";
 import { PULL_LABEL, pullDistance, pullPhase } from "./pull";
+import { toggleVote, voteOf, votesFromRows, withVote, type Vote, type VoteMap } from "./feedback";
 import { Detail, TileCard } from "./Tiles";
 import "./board.css";
 
@@ -27,6 +28,8 @@ export default function BoardPage() {
   const refreshingRef = useRef(false);
   const pullStart = useRef<number | null>(null);
   const pullRef = useRef(0);
+  const [pendingVotes, setPendingVotes] = useState<Record<string, boolean>>({});
+  const [voteError, setVoteError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,10 +51,21 @@ export default function BoardPage() {
           .maybeSingle(),
       ]);
 
+      const itemRows = (items.data ?? []).filter(isItem);
+      let votes: VoteMap = {};
+      if (itemRows.length > 0) {
+        const { data: feedback } = await supabase
+          .from("board_item_feedback")
+          .select("item_id,vote")
+          .in("item_id", itemRows.map((item) => item.id));
+        votes = votesFromRows(feedback);
+      }
+
       return {
         box,
-        items: (items.data ?? []).filter(isItem),
+        items: itemRows,
         summary: isSummary(summary.data) ? (summary.data as Summary) : null,
+        votes,
       };
     };
 
@@ -164,6 +178,55 @@ export default function BoardPage() {
   };
 
   const phase = pullPhase(pull, refreshing);
+
+  const handleVote = async (boxId: string, itemId: string, tapped: Vote) => {
+    if (pendingVotes[itemId]) return;
+    const tile = tiles.find((t) => t.box.id === boxId);
+    if (!tile || !tile.items.some((item) => item.id === itemId)) return;
+
+    const previous = voteOf(tile.votes, itemId);
+    const next = toggleVote(tile.votes, itemId, tapped)[itemId] ?? null;
+    setVoteError(null);
+    setPendingVotes((p) => ({ ...p, [itemId]: true }));
+    setTiles((prev) =>
+      prev.map((t) => (t.box.id === boxId ? { ...t, votes: withVote(t.votes, itemId, next) } : t)),
+    );
+
+    try {
+      const { data, error: userError } = await supabase.auth.getUser();
+      if (userError || !data.user) throw new Error("not signed in");
+      if (next === null) {
+        const { error: deleteError } = await supabase
+          .from("board_item_feedback")
+          .delete()
+          .eq("user_id", data.user.id)
+          .eq("item_id", itemId);
+        if (deleteError) throw deleteError;
+      } else {
+        const { error: saveError } = await supabase
+          .from("board_item_feedback")
+          .upsert({ user_id: data.user.id, item_id: itemId, vote: next }, { onConflict: "user_id,item_id" });
+        if (saveError) throw saveError;
+      }
+    } catch {
+      setTiles((prev) =>
+        prev.map((t) => (t.box.id === boxId ? { ...t, votes: withVote(t.votes, itemId, previous) } : t)),
+      );
+      setVoteError("Could not save your vote. Your vote was put back.");
+    } finally {
+      setPendingVotes((p) => {
+        const rest = { ...p };
+        delete rest[itemId];
+        return rest;
+      });
+    }
+  };
+
+  const closeDetail = () => {
+    setOpenId(null);
+    setVoteError(null);
+  };
+
   const openTile = tiles.find((t) => t.box.id === openId) ?? null;
 
   return (
@@ -240,7 +303,15 @@ export default function BoardPage() {
         </p>
       )}
 
-      {openTile && <Detail tile={openTile} onClose={() => setOpenId(null)} />}
+      {openTile && (
+        <Detail
+          tile={openTile}
+          onClose={closeDetail}
+          onVote={(itemId, vote) => { void handleVote(openTile.box.id, itemId, vote); }}
+          pendingVotes={pendingVotes}
+          voteError={voteError}
+        />
+      )}
     </div>
   );
 }
