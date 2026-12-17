@@ -20,6 +20,7 @@ import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import Icon, { type IconName } from "../components/Icon";
+import ErrorText from "./ErrorText";
 
 /* ── Shapes ─────────────────────────────────────────────── */
 
@@ -91,8 +92,9 @@ function terminationLabel(brk: TurnRow | undefined): { text: string; tone: Tone 
   if (e === "budget-exhausted") return { text: "Daily budget exhausted", tone: "warn" };
   if (e.startsWith("degraded-"))
     return { text: `Degraded to ${e.slice("degraded-".length)} — chat only, no further tools`, tone: "warn" };
-  // Anything else is a model error, passed through verbatim.
-  return { text: e || "Stopped", tone: "bad" };
+  // Anything else is a model error. Its verbatim text sits below the verdict,
+  // cut to 300 characters, so the chip stays a short verdict.
+  return { text: e ? "Run failed" : "Stopped", tone: "bad" };
 }
 
 const TONE_COLOR: Record<Tone, string> = {
@@ -222,23 +224,15 @@ function StepRow({ step }: { step: TurnRow }) {
         {args && <ClampedText text={args} mono />}
 
         {step.type === "loop_break" ? (
-          <div style={{ fontSize: "0.8125rem", color: TONE_COLOR[terminationLabel(step).tone] }}>
-            {terminationLabel(step).text}
-          </div>
+          <>
+            <div style={{ fontSize: "0.8125rem", color: TONE_COLOR[terminationLabel(step).tone] }}>
+              {terminationLabel(step).text}
+            </div>
+            <ErrorText text={step.error} />
+          </>
         ) : (
           <>
-            {step.error && (
-              <div
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.75rem",
-                  color: "var(--color-danger)",
-                  wordBreak: "break-word",
-                }}
-              >
-                {step.error}
-              </div>
-            )}
+            <ErrorText text={step.error} />
             {step.result && <ClampedText text={step.result} />}
           </>
         )}
@@ -378,6 +372,12 @@ function RunCard({
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </button>
+
+      {breakRow?.error && (
+        <div style={{ padding: "0 var(--space-4) var(--space-3) var(--space-4)" }}>
+          <ErrorText text={breakRow.error} />
+        </div>
+      )}
 
       {open && (
         <div style={{ padding: "0 var(--space-4) var(--space-3) var(--space-4)" }}>
