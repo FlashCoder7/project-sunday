@@ -496,7 +496,7 @@ export default function ChatPage() {
     const load = async () => {
       let query = supabase
         .from("action_queue")
-        .select("id,action_type,payload,status,tier,error,created_at,approved_at,executed_at,thread_id")
+        .select("id,action_type,payload,status,tier,error,created_at,approved_at,executed_at,revised_at,thread_id")
         .neq("tier", "auto")
         .order("created_at", { ascending: false })
         .limit(60);
