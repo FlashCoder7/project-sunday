@@ -15,7 +15,7 @@ import {
   parseTaskFilter,
   matchesTaskFilter,
 } from "@/lib/tasks";
-import { groupTasksByAttention, taskProgress, PROGRESS_STEPS } from "@/lib/task-progress";
+import { groupTasksByAttention, nearestProgressStep, taskProgress, PROGRESS_STEPS } from "@/lib/task-progress";
 import "./tasks.css";
 
 /**
@@ -238,7 +238,7 @@ function TasksPageInner() {
   const openEditor = (task: Task) => {
     if (saving) return;
     setEditingId(task.id);
-    setEditProgress(taskProgress(task));
+    setEditProgress(nearestProgressStep(taskProgress(task)));
     setEditNextStep(task.next_step ?? "");
     setEditError(null);
   };
@@ -327,7 +327,16 @@ function TasksPageInner() {
     const editing = editingId === task.id;
     const nextStep = task.next_step?.trim();
     return (
-      <div key={task.id} className="tasks-row" data-done={done || undefined} data-editing={editing || undefined}>
+      <div
+        key={task.id}
+        className="tasks-row"
+        data-done={done || undefined}
+        data-editing={editing || undefined}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("button")) return;
+          if (!editing) openEditor(task);
+        }}
+      >
         <button
           type="button"
           onClick={() => void toggleTask(task)}

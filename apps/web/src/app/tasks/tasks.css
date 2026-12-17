@@ -122,11 +122,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 1 1 44px;
+  flex: 0 0 44px;
+  width: 44px;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 var(--space-2);
-  font-size: var(--text-sm);
+  padding: 0;
+  font-size: var(--text-xs);
 }
 .tasks-progress-option:disabled { opacity: 0.5; cursor: default; }
 .tasks-editor-actions { display: flex; gap: var(--space-2); }

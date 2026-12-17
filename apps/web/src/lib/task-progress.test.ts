@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   groupTasksByAttention,
   lastTouchedAt,
+  nearestProgressStep,
   needsAttention,
   taskProgress,
   STALE_DAYS,
@@ -68,4 +69,12 @@ test("progress is clamped to 0..100 and defaults to 0", () => {
   assert.equal(taskProgress({ progress_pct: -5 }), 0);
   assert.equal(taskProgress({}), 0);
   assert.equal(taskProgress({ progress_pct: Number.NaN }), 0);
+});
+
+test("an arbitrary stored progress maps to the nearest offered step", () => {
+  assert.equal(nearestProgressStep(0), 0);
+  assert.equal(nearestProgressStep(30), 25);
+  assert.equal(nearestProgressStep(60), 50);
+  assert.equal(nearestProgressStep(90), 100);
+  assert.equal(nearestProgressStep(150), 100);
 });

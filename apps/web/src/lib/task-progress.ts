@@ -14,6 +14,16 @@ export function taskProgress(task: Pick<Task, "progress_pct">): number {
   return Math.max(0, Math.min(100, Math.round(raw)));
 }
 
+/** The nearest offered step, so an arbitrary stored value still has a selected chip. */
+export function nearestProgressStep(pct: number): (typeof PROGRESS_STEPS)[number] {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  let best: (typeof PROGRESS_STEPS)[number] = PROGRESS_STEPS[0];
+  for (const step of PROGRESS_STEPS) {
+    if (Math.abs(step - clamped) < Math.abs(best - clamped)) best = step;
+  }
+  return best;
+}
+
 /** The latest time the task was touched: review, update, or creation. */
 export function lastTouchedAt(task: Task): Date | null {
   let latest: Date | null = null;
