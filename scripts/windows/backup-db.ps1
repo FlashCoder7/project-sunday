@@ -56,17 +56,26 @@ if (-not (Test-Path -LiteralPath $BackupDir)) {
 
 $outFile = Join-Path $BackupDir ("sunday-{0}.sql" -f (Get-Date -Format "yyyyMMdd-HHmmss"))
 
-& $PgDump `
-    --host $DbHost `
-    --port $Port `
-    --username $User `
-    --dbname $Database `
-    --no-password `
-    --format=plain `
-    --no-owner `
-    --no-privileges `
-    --file $outFile
-$dumpExit = $LASTEXITCODE
+$previous = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+try {
+    & $PgDump `
+        --host $DbHost `
+        --port $Port `
+        --username $User `
+        --dbname $Database `
+        --no-password `
+        --format=plain `
+        --no-owner `
+        --no-privileges `
+        --file $outFile
+    $dumpExit = $LASTEXITCODE
+} catch {
+    [Console]::Error.WriteLine("pg_dump could not run: $($_.Exception.Message)")
+    $dumpExit = 1
+} finally {
+    $ErrorActionPreference = $previous
+}
 
 if ($dumpExit -ne 0) {
     if (Test-Path -LiteralPath $outFile) {
