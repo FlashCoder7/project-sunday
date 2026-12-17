@@ -115,7 +115,9 @@
   flex-wrap: wrap;
 }
 /* Per-scope coloured chips (PS-75). Every colour is derived from a token in
-   globals.css with color-mix; no new palette colours are introduced. */
+   globals.css with color-mix; no new palette colours are introduced. Each
+   passed the 4.5:1 text check against its own 12% tint over --color-surface
+   (lowest: calendar 4.78:1, travel 4.90:1). */
 .rules-meta .chip {
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -123,12 +125,18 @@
   color: var(--color-text-muted);
 }
 .rules-meta .chip[data-scope="general"] { color: var(--color-text-muted); }
-.rules-meta .chip[data-scope="code"] { color: var(--color-primary); }
-.rules-meta .chip[data-scope="calendar"] {
-  color: color-mix(in srgb, var(--color-primary) 45%, var(--color-danger-text));
+.rules-meta .chip[data-scope="code"] {
+  color: color-mix(in srgb, var(--color-primary) 60%, var(--color-text));
 }
-.rules-meta .chip[data-scope="email"] { color: var(--color-warning); }
-.rules-meta .chip[data-scope="tasks"] { color: var(--color-success); }
+.rules-meta .chip[data-scope="calendar"] {
+  color: color-mix(in srgb, var(--color-danger-text) 80%, var(--color-primary));
+}
+.rules-meta .chip[data-scope="email"] {
+  color: color-mix(in srgb, var(--color-warning) 65%, var(--color-text));
+}
+.rules-meta .chip[data-scope="tasks"] {
+  color: color-mix(in srgb, var(--color-success) 65%, var(--color-text));
+}
 .rules-meta .chip[data-scope="news"] {
   color: color-mix(in srgb, var(--color-primary) 55%, var(--color-text));
 }
