@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
-from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
+from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, GEMINI_THINKING_LEVEL, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
 from utils import generate_with_retry
 from context.loader import get_profile, get_directives
 from ollama_prompt import build_messages, chat_options
@@ -485,6 +485,8 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
                         tools=gemini_tools,
                         max_output_tokens=GEMINI_MAX_TOKENS,
                         temperature=GEMINI_TEMPERATURE,
+                        thinking_config=(types.ThinkingConfig(thinking_level=GEMINI_THINKING_LEVEL)
+                                         if GEMINI_THINKING_LEVEL else None),
                     )
                 )
             )
