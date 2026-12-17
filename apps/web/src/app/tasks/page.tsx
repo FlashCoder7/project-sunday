@@ -15,6 +15,7 @@ import {
   parseTaskFilter,
   matchesTaskFilter,
 } from "@/lib/tasks";
+import { groupTasksByAttention, nearestProgressStep, taskProgress, PROGRESS_STEPS } from "@/lib/task-progress";
 import "./tasks.css";
 
 /**
@@ -77,6 +78,11 @@ function TasksPageInner() {
   // Distinguishes "still loading" from "genuinely empty": without it the empty
   // state flashed before the first query returned, which reads as bad news.
   const [loaded, setLoaded] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editProgress, setEditProgress] = useState(0);
+  const [editNextStep, setEditNextStep] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   // Read by the polling fallback below, which closes over its initial value
   // and so cannot use state to decide whether Realtime is carrying updates.
@@ -229,12 +235,74 @@ function TasksPageInner() {
     }
   };
 
+  const openEditor = (task: Task) => {
+    if (saving) return;
+    setEditingId(task.id);
+    setEditProgress(nearestProgressStep(taskProgress(task)));
+    setEditNextStep(task.next_step ?? "");
+    setEditError(null);
+  };
+
+  const closeEditor = () => {
+    if (saving) return;
+    setEditingId(null);
+    setEditError(null);
+  };
+
+  const saveTask = async (task: Task) => {
+    if (saving) return;
+    setSaving(true);
+    setEditError(null);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      const reviewedAt = new Date().toISOString();
+      const nextStep = editNextStep.trim().slice(0, 200);
+      const updates = {
+        progress_pct: editProgress,
+        next_step: nextStep || null,
+        last_reviewed_at: reviewedAt,
+        ...(editProgress === 100 ? { status: "done", completed_at: reviewedAt } : {}),
+      };
+
+      const { error: updateErr } = await supabase
+        .from("tasks")
+        .update(updates)
+        .eq("id", task.id)
+        .eq("user_id", user.id);
+
+      if (updateErr) throw updateErr;
+
+      if (editProgress === 100) {
+        setTasks((prev) => prev.filter((t) => t.id !== task.id));
+      } else {
+        setTasks((prev) =>
+          prev.map((t) =>
+            t.id === task.id
+              ? { ...t, progress_pct: editProgress, next_step: nextStep || null, last_reviewed_at: reviewedAt }
+              : t
+          )
+        );
+      }
+      setEditingId(null);
+    } catch (e) {
+      setEditError(`Failed to update task: ${e instanceof Error ? e.message : "unknown error"}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   // Sorted once, then filtered — so the counts below are read off the same
   // rows the list shows, not off a second pass with its own rules.
   const active = useMemo(() => sortTasksByDueDate(tasks), [tasks]);
   const visible = useMemo(
     () => active.filter((t) => matchesTaskFilter(t, filter, now)),
     [active, filter, now]
+  );
+  const { attention, rest } = useMemo(
+    () => groupTasksByAttention(visible, now),
+    [visible, now]
   );
   const lateCount = useMemo(
     () => active.filter((t) => matchesTaskFilter(t, "late", now)).length,
@@ -251,6 +319,122 @@ function TasksPageInner() {
       : filter === "today"
         ? "Nothing due today."
         : "No active tasks.";
+
+  const renderTask = (task: Task) => {
+    const badge = priorityBadge(task.priority);
+    const done = task.status === "done";
+    const pct = taskProgress(task);
+    const editing = editingId === task.id;
+    const nextStep = task.next_step?.trim();
+    return (
+      <div
+        key={task.id}
+        className="tasks-row"
+        data-done={done || undefined}
+        data-editing={editing || undefined}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("button")) return;
+          if (!editing) openEditor(task);
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => void toggleTask(task)}
+          aria-label={done ? `Mark “${task.title}” not done` : `Mark “${task.title}” done`}
+          aria-pressed={done}
+          className="tap tasks-check-btn"
+        >
+          <span aria-hidden className="tasks-check" data-done={done || undefined}>
+            {done && <Icon name="check" size={12} />}
+          </span>
+        </button>
+
+        <div className="tasks-body">
+          <button
+            type="button"
+            className="tasks-open"
+            onClick={() => { if (!editing) openEditor(task); }}
+            aria-expanded={editing}
+            aria-label={`Edit task: ${task.title}, ${pct}% complete${nextStep ? `, next step: ${nextStep}` : ""}`}
+          >
+            <span className="t-md tasks-title" data-done={done || undefined}>
+              {task.title}
+            </span>
+            <span className="row gap-3 t-xs tasks-meta">
+              {/* 4 and 5 are carried by the badge, so the word "Priority" is
+                  not repeated. 1–3 have no badge, so they need the text. */}
+              {task.priority <= 3 && (
+                <span style={{ color: PRIORITY_COLORS[task.priority] }}>
+                  {PRIORITY_LABELS[task.priority]}
+                </span>
+              )}
+              {task.category && (
+                <span className="faint">
+                  {task.category}
+                </span>
+              )}
+              {task.due_date && (
+                <span className="faint">
+                  Due {task.due_date}
+                </span>
+              )}
+            </span>
+            <span className="tasks-progress" aria-hidden="true">
+              <span className="tasks-progress-fill" style={{ width: `${pct}%` }} />
+            </span>
+            {nextStep && (
+              <span className="tasks-next t-sm muted">Next: {nextStep}</span>
+            )}
+          </button>
+
+          {editing && (
+            <div className="tasks-editor">
+              <div className="tasks-editor-field">
+                <span className="label">Progress</span>
+                <div className="tasks-progress-options" role="group" aria-label="Progress">
+                  {PROGRESS_STEPS.map((step) => (
+                    <button
+                      key={step}
+                      type="button"
+                      className={`chip tasks-progress-option${editProgress === step ? " chip-primary" : ""}`}
+                      aria-pressed={editProgress === step}
+                      onClick={() => setEditProgress(step)}
+                      disabled={saving}
+                    >
+                      {step}%
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <label className="tasks-editor-field">
+                <span className="label">Next step</span>
+                <input
+                  className="field"
+                  type="text"
+                  maxLength={200}
+                  value={editNextStep}
+                  onChange={(e) => setEditNextStep(e.target.value)}
+                  placeholder="What happens next?"
+                  disabled={saving}
+                />
+              </label>
+              {editError && <div className="error-bar" role="alert">{editError}</div>}
+              <div className="tasks-editor-actions">
+                <button type="button" className="btn btn-primary" disabled={saving} onClick={() => { void saveTask(task); }}>
+                  {saving ? "Saving…" : "Save"}
+                </button>
+                <button type="button" className="btn" disabled={saving} onClick={closeEditor}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {badge && <span className={badge.className}>{badge.label}</span>}
+      </div>
+    );
+  };
 
   return (
     <div className="tasks-shell">
@@ -286,52 +470,22 @@ function TasksPageInner() {
           </div>
         )}
 
-        {loaded && visible.map((task) => {
-          const badge = priorityBadge(task.priority);
-          const done = task.status === "done";
-          return (
-            <div key={task.id} className="tasks-row" data-done={done || undefined}>
-              <button
-                type="button"
-                onClick={() => void toggleTask(task)}
-                aria-label={done ? `Mark “${task.title}” not done` : `Mark “${task.title}” done`}
-                aria-pressed={done}
-                className="tap tasks-check-btn"
-              >
-                <span aria-hidden className="tasks-check" data-done={done || undefined}>
-                  {done && <Icon name="check" size={12} />}
-                </span>
-              </button>
-
-              <div className="tasks-body">
-                <div className="t-md tasks-title" data-done={done || undefined}>
-                  {task.title}
-                </div>
-                <div className="row gap-3 t-xs tasks-meta">
-                  {/* 4 and 5 are carried by the badge, so the word "Priority" is
-                      not repeated. 1–3 have no badge, so they need the text. */}
-                  {task.priority <= 3 && (
-                    <span style={{ color: PRIORITY_COLORS[task.priority] }}>
-                      {PRIORITY_LABELS[task.priority]}
-                    </span>
-                  )}
-                  {task.category && (
-                    <span className="faint">
-                      {task.category}
-                    </span>
-                  )}
-                  {task.due_date && (
-                    <span className="faint">
-                      Due {task.due_date}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {badge && <span className={badge.className}>{badge.label}</span>}
-            </div>
-          );
-        })}
+        {loaded && visible.length > 0 && (
+          <>
+            {attention.length > 0 && (
+              <section className="tasks-group" aria-labelledby="tasks-attention-heading">
+                <h2 id="tasks-attention-heading" className="tasks-group-title">Needs attention</h2>
+                {attention.map(renderTask)}
+              </section>
+            )}
+            {rest.length > 0 && (
+              <section className="tasks-group" aria-label={attention.length > 0 ? "Other tasks" : undefined}>
+                {attention.length > 0 && <h2 className="tasks-group-title">Other tasks</h2>}
+                {rest.map(renderTask)}
+              </section>
+            )}
+          </>
+        )}
       </div>
 
       {error && (
