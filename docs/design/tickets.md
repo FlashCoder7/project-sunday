@@ -19,7 +19,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-41 | Convert **Schedule** (lives under Today): primitives, 44px targets, loading/empty/error, pure date helpers with tests | F | PR #120 |
 | PS-42a | Convert **Travel** page: primitives, 44px targets, token-only CSS, loading/empty/warning/error states | F | PR #122 |
 | PS-42b | Convert **Travel** OptionCard and Services to the primitives | F | todo |
-| PS-43 | Traces into Settings (row in Settings, gone from More), then convert it to the primitives | F | PR #126 |
+| PS-43 | Traces into Settings (row in Settings, gone from More), then convert it to the primitives | F | merged |
 | PS-44 | Convert **Health** to the primitives; no emoji icons | F | PR #127 |
 | PS-45 | Convert **Settings** and Saved places; Profile off Tailwind zinc onto tokens | F | PR #128 |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
