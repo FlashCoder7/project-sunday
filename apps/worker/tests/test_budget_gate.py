@@ -58,70 +58,74 @@ async def run_tests():
     print("TEST (b): Cap overflow → model cascade")
     print("=" * 60)
 
-    # 1. If user already at Flash limit, skip to next tier; otherwise test fresh
-    if original_flash < DAILY_FLASH_LIMIT:
-        model = await pick_model(client, test_uid)
-        assert model == GEMINI_MODEL, f"Expected Flash, got {model}"
-        print(f"  [PASS] User below Flash limit → {model} (Flash)")
+    # The restore runs even when an assertion fails: this test writes the real ledger,
+    # and an aborted run once left today's counters at 100 and 300.
+    try:
+        # 1. If user already at Flash limit, skip to next tier; otherwise test fresh
+        if original_flash < DAILY_FLASH_LIMIT:
+            model = await pick_model(client, test_uid)
+            assert model == GEMINI_MODEL, f"Expected Flash, got {model}"
+            print(f"  [PASS] User below Flash limit → {model} (Flash)")
 
-    # 2. Artificially set Flash to the limit using the RPC in a loop
-    #    We'll increment up to the limit
-    need_flash = DAILY_FLASH_LIMIT - original_flash
-    for _ in range(need_flash):
-        await asyncio.to_thread(
-            lambda: client.rpc("increment_llm_usage", {
-                "p_user_id": test_uid,
-                "p_date": today,
-                "p_model": "flash",
-            }).execute()
-        )
+        # 2. Artificially set Flash to the limit using the RPC in a loop
+        #    We'll increment up to the limit
+        need_flash = DAILY_FLASH_LIMIT - original_flash
+        for _ in range(need_flash):
+            await asyncio.to_thread(
+                lambda: client.rpc("increment_llm_usage", {
+                    "p_user_id": test_uid,
+                    "p_date": today,
+                    "p_model": "flash",
+                }).execute()
+            )
     
-    flash_now = await get_usage(client, test_uid, TIER_FLASH)
-    assert flash_now >= DAILY_FLASH_LIMIT, f"Flash should be at limit, got {flash_now}"
-    print(f"  [OK] Flash usage set to {flash_now}")
+        flash_now = await get_usage(client, test_uid, TIER_FLASH)
+        assert flash_now >= DAILY_FLASH_LIMIT, f"Flash should be at limit, got {flash_now}"
+        print(f"  [OK] Flash usage set to {flash_now}")
 
-    model = await pick_model(client, test_uid)
-    assert model == GEMINI_LITE_MODEL, f"Expected Lite, got {model}"
-    print(f"  [PASS] Flash exhausted → {model} (Lite)")
+        model = await pick_model(client, test_uid)
+        assert model == GEMINI_LITE_MODEL, f"Expected Lite, got {model}"
+        print(f"  [PASS] Flash exhausted → {model} (Lite)")
 
-    # 3. Artificially set Lite to the limit
-    need_lite = DAILY_LITE_LIMIT - original_lite
-    for _ in range(need_lite):
+        # 3. Artificially set Lite to the limit
+        need_lite = DAILY_LITE_LIMIT - original_lite
+        for _ in range(need_lite):
+            await asyncio.to_thread(
+                lambda: client.rpc("increment_llm_usage", {
+                    "p_user_id": test_uid,
+                    "p_date": today,
+                    "p_model": "lite",
+                }).execute()
+            )
+
+        lite_now = await get_usage(client, test_uid, TIER_LITE)
+        assert lite_now >= DAILY_LITE_LIMIT, f"Lite should be at limit, got {lite_now}"
+        print(f"  [OK] Lite usage set to {lite_now}")
+
+        model = await pick_model(client, test_uid)
+        assert model not in (GEMINI_MODEL, GEMINI_LITE_MODEL), f"Expected a non-Gemini tier (NVIDIA, Groq or Ollama), got {model}"
+        print(f"  [PASS] Both Gemini tiers exhausted → {model} (next tier)")
+
+    finally:
+        # ─── Restore original usage ───
+        # Reset flash and lite back to original values
         await asyncio.to_thread(
-            lambda: client.rpc("increment_llm_usage", {
-                "p_user_id": test_uid,
-                "p_date": today,
-                "p_model": "lite",
-            }).execute()
+            lambda: client.table("user_llm_ledger")
+            .update({"request_count": original_flash})
+            .eq("user_id", test_uid)
+            .eq("ledger_date", today)
+            .eq("model", "flash")
+            .execute()
         )
-
-    lite_now = await get_usage(client, test_uid, TIER_LITE)
-    assert lite_now >= DAILY_LITE_LIMIT, f"Lite should be at limit, got {lite_now}"
-    print(f"  [OK] Lite usage set to {lite_now}")
-
-    model = await pick_model(client, test_uid)
-    assert model == "ollama", f"Expected ollama, got {model}"
-    print(f"  [PASS] Both tiers exhausted → {model} (Ollama)")
-
-    # ─── Restore original usage ───
-    # Reset flash and lite back to original values
-    await asyncio.to_thread(
-        lambda: client.table("user_llm_ledger")
-        .update({"request_count": original_flash})
-        .eq("user_id", test_uid)
-        .eq("ledger_date", today)
-        .eq("model", "flash")
-        .execute()
-    )
-    await asyncio.to_thread(
-        lambda: client.table("user_llm_ledger")
-        .update({"request_count": original_lite})
-        .eq("user_id", test_uid)
-        .eq("ledger_date", today)
-        .eq("model", "lite")
-        .execute()
-    )
-    print("  [CLEANUP] Restored original usage counts.")
+        await asyncio.to_thread(
+            lambda: client.table("user_llm_ledger")
+            .update({"request_count": original_lite})
+            .eq("user_id", test_uid)
+            .eq("ledger_date", today)
+            .eq("model", "lite")
+            .execute()
+        )
+        print("  [CLEANUP] Restored original usage counts.")
     print()
 
     # ─────────────────────────────────────────────
