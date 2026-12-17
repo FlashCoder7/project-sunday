@@ -12,6 +12,7 @@ import DriftPrompt from "./DriftPrompt";
 import CommandPalette from "./CommandPalette";
 import ThreadSheet from "./ThreadSheet";
 import { LiveSteps, StepChip, useLiveSteps } from "./LiveSteps";
+import VoiceButton from "./VoiceButton";
 import "./chat.css";
 import { topicDrift } from "./drift";
 import {
@@ -136,6 +137,9 @@ export default function ChatPage() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   // PS-49: the user message whose steps are live (or whose chip is showing).
   const [liveStepsFor, setLiveStepsFor] = useState<string | null>(null);
+  // PS-60: while the mic is listening the composer is shown as text arrives and
+  // stays read-only, so a send cannot race the dictation.
+  const [voiceListening, setVoiceListening] = useState(false);
   const searchSeq = useRef(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The polling fallback below runs inside an interval created once, so it
@@ -481,7 +485,7 @@ export default function ChatPage() {
 
   const send = async (override?: string) => {
     const text = (override ?? input).trim();
-    if (!text || loading) return;
+    if (!text || loading || voiceListening) return;
     if (override === undefined) setInput("");
     setLoading(true);
     setError(null);
@@ -738,7 +742,7 @@ export default function ChatPage() {
   const waiting = awaitingThread === activeThreadId && lastMessage?.role === "user" && !workerOffline;
   const connLabel = connStatus === "connected" ? "Connected" : connStatus === "reconnecting" ? "Reconnecting" : "Offline";
   const connClass = connStatus === "connected" ? "conn-ok" : connStatus === "reconnecting" ? "conn-wait" : "conn-bad";
-  const canSend = !loading && !!input.trim() && !!activeThreadId;
+  const canSend = !loading && !voiceListening && !!input.trim() && !!activeThreadId;
 
   return (
     <div className="chat">
@@ -816,7 +820,7 @@ export default function ChatPage() {
             {activeThreadId && (
               <div className="starters">
                 {STARTERS.map((st) => (
-                  <button key={st.label} className="starter" onClick={() => { void send(st.text); }} disabled={loading}>
+                  <button key={st.label} className="starter" onClick={() => { void send(st.text); }} disabled={loading || voiceListening}>
                     <Icon name={st.icon} size={20} />
                     <span>{st.label}</span>
                   </button>
@@ -911,12 +915,13 @@ export default function ChatPage() {
         />
       )}
 
-      {/* Composer: 16px text so phones do not zoom in, a 44px send button */}
+      {/* Composer: 16px text so phones do not zoom in, 44px mic and send buttons */}
       <div className="chat-composer">
         <textarea
           className="chat-input"
           ref={textareaRef}
           disabled={!activeThreadId}
+          readOnly={voiceListening}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -926,9 +931,16 @@ export default function ChatPage() {
               void send();
             }
           }}
-          placeholder={activeThreadId ? "Message Sunday…" : "Start a thread first…"}
+          placeholder={voiceListening ? "Listening… speak now" : activeThreadId ? "Message Sunday…" : "Start a thread first…"}
           aria-label="Message Sunday"
           rows={1}
+        />
+        <VoiceButton
+          value={input}
+          onChange={setInput}
+          onError={setError}
+          onListeningChange={setVoiceListening}
+          threadId={activeThreadId}
         />
         <button className="chat-send" onClick={() => { void send(); }} disabled={!canSend} aria-label="Send message">
           <Icon name="send" size={20} />

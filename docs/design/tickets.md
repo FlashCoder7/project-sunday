@@ -23,7 +23,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-44 | Convert **Health** to the primitives; no emoji icons | F | PR #127 |
 | PS-45 | Convert **Settings** and Saved places; Profile off Tailwind zinc onto tokens | F | PR #128 |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | todo |
-| PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | todo |
+| PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | PR #132 |
 | PS-65 | Chat actions made visible: approval cards read as what they are (calendar day/time/place/people, email preview, tasks, reminders); two new chat starters | F | PR #121 |
 | PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | merged |
 | PS-62 | **Local fallback speed pack** from PS-61: explicit `num_ctx` 8192, temperature 0.2, `think:false`, windowed messages, `qwen3.5:4b` default (all env-overridable) | F | merged |
