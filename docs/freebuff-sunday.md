@@ -8,8 +8,9 @@ ClickUp is **not used** right now. The repo is the board.
 2. Take the first row built by F with status `todo` whose dependencies are `merged` (or the one the owner names). A row marked `doing` that has no open PR is yours to finish.
 3. Read that ticket's full text in `docs/design/tickets.md` (and `ui-plan.md` / `ui.md` for UI). The ticket is the spec: do what it says, nothing more.
 4. Branch `freebuff/ps-<n>-<slug>` from `origin/main`. **Never push to a branch that already has an open PR**; open a new one.
-5. In your PR, change that ticket's row on the board to `PR #<n>` (edit only your own row).
-6. Push **every** commit before you open the PR. Title `PS-<n>: <title>`. Body: what changed, test output, what you did not do, and a "Needs owner" line if blocked. Then stop and report one line: ticket, PR link.
+5. **Do not edit `docs/design/tickets.md` in your PR.** Every PR touching the board conflicted with every other one. Report the PR number; the lead updates the board after merging.
+6. One ticket per branch; never stack a branch on another unmerged Freebuff branch. If `main` moved and your open PR conflicts, stop and report it: the lead resolves it (do not push to that branch again).
+7. Push **every** commit before you open the PR. Title `PS-<n>: <title>`. Body: what changed, test output, what you did not do, and a "Needs owner" line if blocked. Then stop and report one line: ticket, PR link.
 
 ## Lane
 Web UI conversions, small fixes, tests, docs. **Never** touch `supabase/`, `.github/`, `.claude/`, `apps/worker/budget_gate.py`, `apps/worker/agent_loop.py`, `apps/worker/executors/brain_ops.py`, auth code, `src/proxy.ts`, dependencies or secrets (`.env`, tokens). If a ticket needs one of these, stop and put it under "Needs owner".
