@@ -7,6 +7,7 @@ from pathlib import Path
 from supabase import create_client, Client
 from auth import get_service_role_key
 from config import (
+    USER_TIMEZONE,
     SUPABASE_URL, GEMINI_API_KEY,
     HEARTBEAT_INTERVAL_SECONDS,
     WORKER_RECONNECT_MAX_RETRIES,
@@ -20,7 +21,7 @@ from version import VERSION
 from router import route_special, degraded_chat
 from agent_loop import run_agent_loop, fetch_thread_history
 from summariser import maybe_summarise
-from context.loader import fetch_and_cache_profile, fetch_and_cache_directives
+from context.loader import fetch_and_cache_profile, fetch_and_cache_directives, refresh_task_digest
 from google_auth import verify_all_tokens
 from scheduler import Scheduler
 # The board's scheduled job is in its own package: board/ holds the fetcher
@@ -247,6 +248,7 @@ async def handle_message(client: Client, message: dict, history: list, user_id: 
     # that know it can pass it explicitly.
     thread_id = thread_id or message.get("thread_id")
     print(f"[router] routing: {content[:60]}")
+    await refresh_task_digest(client, user_id, USER_TIMEZONE)
 
     async def _insert_reply(text: str, model_used: str) -> None:
         row = {
