@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
@@ -18,6 +19,14 @@ import MessageSheet from "./MessageSheet";
 import { isNearBottom, nextPill } from "./scroll";
 import "./chat.css";
 import { topicDrift } from "./drift";
+import {
+  FAILED_REPLY_TEXT,
+  SLOW_REPLY_MS,
+  SLOW_REPLY_TEXT,
+  TRACES_HREF,
+  showFailedReply,
+  showSlowReply,
+} from "./reply";
 import {
   defaultThread,
   isThread,
@@ -181,6 +190,9 @@ export default function ChatPage() {
   });
   const [loadedThreadId, setLoadedThreadId] = useState<string | null>(null);
   const [actionMsgId, setActionMsgId] = useState<string | null>(null);
+  // PS-73: the user message whose reply has passed 20 s, so the slow line can
+  // show without a second clock state on every render.
+  const [slowFor, setSlowFor] = useState<string | null>(null);
   const searchSeq = useRef(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The polling fallback below runs inside an interval created once, so it
@@ -189,7 +201,7 @@ export default function ChatPage() {
   const connStatusRef = useRef<"connected" | "reconnecting" | "error">("reconnecting");
   const offlineTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
-  const liveSteps = useLiveSteps(liveStepsFor, supabase);
+  const { lines: liveSteps, failed: liveTurnFailed } = useLiveSteps(liveStepsFor, supabase);
 
   const clearOfflineTimer = () => {
     if (offlineTimerRef.current) {
@@ -847,7 +859,18 @@ export default function ChatPage() {
     ? messages.slice(liveIndex + 1).find((m) => m.role === "assistant")
     : undefined;
   const lastMessage = messages.length ? messages[messages.length - 1] : null;
-  const waiting = awaitingThread === activeThreadId && lastMessage?.role === "user" && !workerOffline;
+  const pendingReply = awaitingThread === activeThreadId && lastMessage?.role === "user";
+  const waiting = pendingReply && !workerOffline;
+
+  // Start the 20 s slow clock when a message starts waiting. The callback is
+  // the only setState, so the effect does not cascade a render.
+  useEffect(() => {
+    if (!pendingReply || !liveStepsFor) return;
+    const messageId = liveStepsFor;
+    const timer = setTimeout(() => setSlowFor(messageId), SLOW_REPLY_MS);
+    return () => clearTimeout(timer);
+  }, [pendingReply, liveStepsFor]);
+  const slow = showSlowReply(pendingReply, slowFor === liveStepsFor);
   const connLabel = connStatus === "connected" ? "Connected" : connStatus === "reconnecting" ? "Reconnecting" : "Offline";
   const connClass = connStatus === "connected" ? "conn-ok" : connStatus === "reconnecting" ? "conn-wait" : "conn-bad";
   const canSend = !loading && !voiceListening && !!input.trim() && !!activeThreadId;
@@ -962,6 +985,11 @@ export default function ChatPage() {
                     {/* PS-49: the steps while this message has no reply yet, then a
                         chip into Traces once the answer has landed. */}
                     {msg.id === liveStepsFor && !liveReply && <LiveSteps lines={liveSteps} />}
+                    {showFailedReply(liveReply?.id === msg.id, liveTurnFailed) && (
+                      <Link href={TRACES_HREF} className="chat-problem">
+                        {FAILED_REPLY_TEXT}
+                      </Link>
+                    )}
                     {liveReply?.id === msg.id && <StepChip count={liveSteps.length} />}
                   </Fragment>
                 );
@@ -969,6 +997,12 @@ export default function ChatPage() {
 
               {waiting && liveSteps.length === 0 && <Typing />}
             </>
+          )}
+
+          {slow && (
+            <div className="chat-notice" role="status">
+              {SLOW_REPLY_TEXT}
+            </div>
           )}
 
           {workerOffline && (
@@ -985,6 +1019,7 @@ export default function ChatPage() {
             New message
           </button>
         )}
+
       </div>
 
       {error && (

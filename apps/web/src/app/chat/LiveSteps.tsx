@@ -24,8 +24,11 @@ import {
   type StepLine,
   type StepRow,
 } from "./steps";
+import { hasLoopBreak } from "./reply";
 
 type Loaded = { messageId: string; rows: StepRow[] };
+
+export type LiveStepsState = { lines: StepLine[]; failed: boolean };
 
 /**
  * Rows for one message, kept for as long as the page holds that id. Every row
@@ -35,7 +38,7 @@ type Loaded = { messageId: string; rows: StepRow[] };
 export function useLiveSteps(
   messageId: string | null,
   supabase: SupabaseClient
-): StepLine[] {
+): LiveStepsState {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   useEffect(() => {
@@ -92,7 +95,7 @@ export function useLiveSteps(
 
   return useMemo(() => {
     const rows = loaded && loaded.messageId === messageId ? loaded.rows : [];
-    return foldTurns(rows);
+    return { lines: foldTurns(rows), failed: hasLoopBreak(rows) };
   }, [loaded, messageId]);
 }
 
