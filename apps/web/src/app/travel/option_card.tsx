@@ -102,7 +102,7 @@ export default function OptionCard({
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            aria-controls={stepsId}
+            aria-controls={open ? stepsId : undefined}
             className="link-btn travel-steps-toggle"
           >
             {open ? "Hide steps" : `Show ${option.legs.length} steps`}
