@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import Icon, { type IconName } from "../components/Icon";
+import "./health.css";
 
 type HealthLog = {
   id: string;
@@ -36,7 +37,7 @@ export default function HealthPage() {
       .eq("user_id", uid)
       .eq("log_date", localToday())
       .order("created_at", { ascending: false });
-    if (err) setError(err.message);
+    if (err) setError(`Could not load today's log: ${err.message}`);
     else setLogs(data ?? []);
     setLoading(false);
   }, [supabase]);
@@ -106,7 +107,7 @@ export default function HealthPage() {
       { onConflict: "user_id,log_date,metric,meal_type" },
     );
     if (err) {
-      setError(err.message);
+      setError(`Could not save that: ${err.message}`);
       return;
     }
     setError(null);
@@ -126,71 +127,85 @@ export default function HealthPage() {
 
   const meals = logs.filter((l) => l.metric === "meal");
 
-  return (
-    <div style={{ padding: "var(--space-6) var(--space-5)", maxWidth: "800px", margin: "0 auto", paddingBottom: "100px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", marginBottom: "var(--space-6)" }}>
-        <Link href="/settings" aria-label="Back to Settings" style={{ color: "var(--color-text-muted)", textDecoration: "none" }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
-        </Link>
-        <h1 style={{ fontSize: "1.25rem", fontWeight: 600, margin: 0 }}>Health Dashboard</h1>
-      </div>
+  // A read that failed says nothing about the day. Without this the page shows
+  // "0 ml" and "No meals logged yet" over an empty array it never read, which
+  // is a claim, not a placeholder. A write failure keeps the rows it has.
+  const unknown = error !== null && logs.length === 0;
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-        {/* Quick Actions */}
+  return (
+    <div className="page">
+      <header className="page-header">
+        <Link href="/settings" className="back-link" aria-label="Back to Settings">
+          <Icon name="arrow-left" size={20} />
+        </Link>
+        <h1 className="page-title">Health Dashboard</h1>
+      </header>
+
+      <div className="col health-body">
+        {/* Quick actions. Five 44px targets, two to a row at 390px. */}
         <section>
-          <h2 style={{ fontSize: "0.9375rem", color: "var(--color-text-muted)", marginBottom: "var(--space-3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Quick Log</h2>
-          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
-            <button onClick={addWater} style={btnStyle}>
-              <Icon name="droplet" size={18} /> Add 250ml Water
+          <div className="section-head">
+            <h2 className="t-xs muted health-section-title">Quick log</h2>
+          </div>
+          <div className="health-quick">
+            <button type="button" onClick={addWater} className="btn health-quick-btn">
+              <Icon name="droplet" size={18} /> 250 ml water
             </button>
-            <button onClick={() => logMeal("breakfast")} style={btnStyle}>
+            <button type="button" onClick={() => logMeal("breakfast")} className="btn health-quick-btn">
               <Icon name="coffee" size={18} /> Breakfast
             </button>
-            <button onClick={() => logMeal("lunch")} style={btnStyle}>
+            <button type="button" onClick={() => logMeal("lunch")} className="btn health-quick-btn">
               <Icon name="meal" size={18} /> Lunch
             </button>
-            <button onClick={() => logMeal("dinner")} style={btnStyle}>
+            <button type="button" onClick={() => logMeal("dinner")} className="btn health-quick-btn">
               <Icon name="meal" size={18} /> Dinner
             </button>
-            <button onClick={() => logMeal("snack")} style={btnStyle}>
+            <button type="button" onClick={() => logMeal("snack")} className="btn health-quick-btn">
               <Icon name="apple" size={18} /> Snack
             </button>
           </div>
         </section>
 
-        {/* Today's Summary */}
         <section>
-          <h2 style={{ fontSize: "0.9375rem", color: "var(--color-text-muted)", marginBottom: "var(--space-3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Today&apos;s Summary</h2>
+          <div className="section-head">
+            <h2 className="t-xs muted health-section-title">Today</h2>
+          </div>
+
           {error && (
-            <p style={{ fontSize: "0.8125rem", color: "var(--color-danger)", margin: "0 0 var(--space-3)" }}>
+            <p className="error-bar health-error" role="alert">
               {error}
             </p>
           )}
+
           {loading && logs.length === 0 ? (
-            <div style={{ color: "var(--color-text-faint)" }}>Loading...</div>
-          ) : (
-            <div style={{ display: "grid", gap: "var(--space-3)" }}>
-              <div style={cardStyle}>
-                <div aria-hidden="true" style={{ padding: "var(--space-2)", color: "var(--color-primary)" }}>
+            <div className="col gap-3" aria-busy="true" aria-label="Loading today's log">
+              <span className="skeleton health-skel" />
+              <span className="skeleton health-skel" />
+            </div>
+          ) : unknown ? null : (
+            <div className="col gap-3">
+              <div className="card health-stat">
+                <span className="health-stat-icon" aria-hidden="true">
                   <Icon name="droplet" size={28} />
-                </div>
+                </span>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: "1.125rem", color: "var(--color-text)" }}>{waterToday} ml</div>
-                  <div style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginTop: "2px" }}>Total Water Logged</div>
+                  <div className="health-value nums">{waterToday} ml</div>
+                  <div className="label">Total water logged</div>
                 </div>
               </div>
 
-              <div style={cardStyle}>
-                <div aria-hidden="true" style={{ padding: "var(--space-2)", color: "var(--color-primary)" }}>
+              <div className="card health-stat">
+                <span className="health-stat-icon" aria-hidden="true">
                   <Icon name="meal" size={28} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600, fontSize: "1.125rem", color: "var(--color-text)" }}>Meals</div>
-                  <div style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginTop: "2px", textTransform: "capitalize" }}>
-                    {meals.length > 0 ? meals.map(m => m.meal_type).join(", ") : "No meals logged yet"}
+                </span>
+                <div className="health-stat-body">
+                  <div className="health-value">Meals</div>
+                  {/* Capitalised only when it is meal names: the fallback is a
+                      sentence, and title case makes it read like a heading. */}
+                  <div className={`label${meals.length > 0 ? " health-meals" : ""}`}>
+                    {meals.length > 0
+                      ? meals.map((m) => m.meal_type).join(", ")
+                      : "No meals logged yet"}
                   </div>
                 </div>
               </div>
@@ -198,70 +213,52 @@ export default function HealthPage() {
           )}
         </section>
 
-        {/* Recent Logs */}
-        <section>
-          <h2 style={{ fontSize: "0.9375rem", color: "var(--color-text-muted)", marginBottom: "var(--space-3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Timeline</h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-            {logs.map((log) => {
-              const time = new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              let label = log.metric;
-              let icon: IconName = "note";
-              if (log.metric === "water") {
-                label = `Water (${log.value}ml)`;
-                icon = "droplet";
-              }
-              if (log.metric === "meal") {
-                label = `Meal (${log.meal_type})`;
-                icon = "meal";
-              }
-              
-              return (
-                <div key={log.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "var(--space-3) var(--space-4)", background: "var(--color-surface)", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-                    <span aria-hidden="true" style={{ color: "var(--color-text-muted)" }}>
-                      <Icon name={icon} size={18} />
-                    </span>
-                    <span style={{ fontSize: "0.9375rem", color: "var(--color-text)", textTransform: "capitalize" }}>{label}</span>
-                  </div>
-                  <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", fontWeight: 500 }}>{time}</span>
-                </div>
-              )
-            })}
-            {logs.length === 0 && !loading && (
-              <div style={{ color: "var(--color-text-faint)", fontSize: "0.875rem", textAlign: "center", padding: "var(--space-6) 0", background: "var(--color-surface)", borderRadius: "var(--radius-lg)", border: "1px dashed var(--color-border)" }}>
-                No activity logged today.
-              </div>
+        <section hidden={unknown}>
+          <div className="section-head">
+            <h2 className="t-xs muted health-section-title">Timeline</h2>
+            {logs.length > 0 && (
+              <span className="t-2xs faint nums">{logs.length}</span>
             )}
           </div>
+
+          {logs.length === 0 ? (
+            // Not while a read is failing: "nothing logged" would be a claim
+            // about a list that was never read.
+            unknown ? null : (
+              <div className="empty">
+                <p>Nothing logged today.</p>
+                <p className="t-2xs">Tap a quick-log button above to start the day.</p>
+              </div>
+            )
+          ) : (
+            <div className="grouped-list">
+              {logs.map((log) => {
+                const time = new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                let label = log.metric;
+                let icon: IconName = "note";
+                if (log.metric === "water") {
+                  label = `Water (${log.value}ml)`;
+                  icon = "droplet";
+                }
+                if (log.metric === "meal") {
+                  label = `Meal (${log.meal_type})`;
+                  icon = "meal";
+                }
+
+                return (
+                  <div key={log.id} className="grouped-list-item">
+                    <span className="health-log-icon" aria-hidden="true">
+                      <Icon name={icon} size={18} />
+                    </span>
+                    <span className="t-sm health-log-label">{label}</span>
+                    <span className="label nums health-log-time">{time}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       </div>
     </div>
   );
 }
-
-const btnStyle = {
-  padding: "var(--space-3) var(--space-4)",
-  background: "var(--color-surface-2)",
-  border: "1px solid var(--color-border-strong)",
-  borderRadius: "var(--radius-xl)",
-  color: "var(--color-text)",
-  fontSize: "0.875rem",
-  fontWeight: 500,
-  cursor: "pointer",
-  display: "flex",
-  alignItems: "center",
-  gap: "var(--space-2)",
-  transition: "background 150ms, transform 100ms",
-  boxShadow: "var(--shadow-sm)",
-};
-
-const cardStyle = {
-  padding: "var(--space-4)",
-  background: "var(--color-surface)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "var(--radius-lg)",
-  display: "flex",
-  alignItems: "center",
-  gap: "var(--space-4)",
-  boxShadow: "var(--shadow-sm)",
-};
