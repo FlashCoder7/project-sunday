@@ -22,6 +22,10 @@ GEMINI_LITE_MODEL = os.getenv("GEMINI_LITE_MODEL", "gemini-3.5-flash-lite")
 # tokens, so a higher ceiling costs nothing against the 250/day cap.
 GEMINI_MAX_TOKENS = 8192
 GEMINI_TEMPERATURE = 0.3
+# Gemini 3 thinks for a long time by default (60 to 85 s before the first tool call
+# was measured on 2026-12-17). "low" keeps chat snappy; set GEMINI_THINKING_LEVEL=""
+# to leave the model default.
+GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "low")
 
 # PS-61 scored qwen3.5:4b 10/12 on the fixed prompts, level with the 9B at 1.7x
 # the speed; llama3.2 scored 8/12 and repeated its whole system prompt under the
