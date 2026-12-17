@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import Icon from "./Icon";
+import "./NotificationPanel.css";
 type Notif = {
   id: string;
   title: string;
@@ -116,23 +118,13 @@ export default function NotificationPanel() {
     <>
       {/* Bell button */}
       <button
+        type="button"
+        className="icon-btn notif-bell"
         onClick={() => setOpen(v => !v)}
-        style={{ position: "relative", padding: "var(--space-2)", lineHeight: 1 }}
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
-        {unreadCount > 0 && (
-          <span style={{
-            position: "absolute", top: 2, right: 2,
-            width: 8, height: 8,
-            borderRadius: "50%",
-            background: "var(--color-danger)",
-            border: "1.5px solid var(--color-bg)",
-          }} />
-        )}
+        <Icon name="bell" size={20} />
+        {unreadCount > 0 && <span className="notif-dot" aria-hidden="true" />}
       </button>
       {/* Slide-over panel */}
       {open && (
@@ -158,21 +150,19 @@ export default function NotificationPanel() {
               <span style={{ fontWeight: 600, fontSize: "0.9375rem" }}>Notifications</span>
               <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
                 {unreadCount > 0 && (
-                  <button onClick={markAllRead} style={{ fontSize: "0.75rem", color: "var(--color-primary)" }}>
+                  <button type="button" className="link-btn notif-mark" onClick={markAllRead}>
                     Mark all read
                   </button>
                 )}
-                <button onClick={() => setOpen(false)} style={{ color: "var(--color-text-muted)", lineHeight: 1 }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                <button type="button" className="icon-btn" aria-label="Close notifications" onClick={() => setOpen(false)}>
+                  <Icon name="x" size={18} />
                 </button>
               </div>
             </div>
             {/* List */}
             <div style={{ flex: 1, overflowY: "auto", padding: "var(--space-2) 0" }}>
               {items.length === 0 ? (
-                <div style={{ padding: "var(--space-8)", textAlign: "center", color: "var(--color-text-faint)", fontSize: "0.875rem" }}>
-                  All quiet
-                </div>
+                <div className="empty">All quiet</div>
               ) : (
                 items.map((item) => {
                   const content = (
@@ -188,15 +178,11 @@ export default function NotificationPanel() {
                           {item.title}
                         </span>
                         {item.type === "approval" && (
-                          <span style={{ fontSize: "0.6875rem", background: "var(--color-warning-faint)", color: "var(--color-warning)", padding: "2px 6px", borderRadius: "var(--radius-sm)", whiteSpace: "nowrap" }}>
-                            Needs action
-                          </span>
+                          <span className="chip chip-warning">Needs action</span>
                         )}
                       </div>
-                      {item.body && (
-                        <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>{item.body}</span>
-                      )}
-                      <span style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)" }}>{relativeTime(item.created_at)}</span>
+                      {item.body && <span className="t-sm muted">{item.body}</span>}
+                      <span className="t-2xs faint">{relativeTime(item.created_at)}</span>
                     </div>
                   );
                   return item.href ? (
