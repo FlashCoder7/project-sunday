@@ -4,6 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import Icon, { type IconName } from "../components/Icon";
+import {
+  buildLabel,
+  isHeartbeat,
+  isWorkerStale,
+  lastSeenLabel,
+  type Heartbeat,
+} from "./worker";
 import "./health.css";
 
 type HealthLog = {
@@ -29,6 +36,10 @@ export default function HealthPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [heartbeat, setHeartbeat] = useState<Heartbeat | null>(null);
+  const [heartbeatLoaded, setHeartbeatLoaded] = useState(false);
+  const [heartbeatError, setHeartbeatError] = useState<string | null>(null);
+  const [now, setNow] = useState<number | null>(null);
 
   const fetchLogs = useCallback(async (uid: string) => {
     const { data, error: err } = await supabase
@@ -62,6 +73,47 @@ export default function HealthPage() {
     void start();
     return () => { cancelled = true; };
   }, [supabase, fetchLogs]);
+
+  // The worker's last heartbeat, read on mount and every 30 s while the page
+  // is open. It is a single row and the authenticated role can read it.
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const { data, error: err } = await supabase
+        .from("mac_heartbeat")
+        .select("version,last_seen")
+        .eq("id", 1)
+        .maybeSingle();
+      if (cancelled) return;
+      if (err) {
+        setHeartbeatError(`Could not load worker status: ${err.message}`);
+        setHeartbeatLoaded(true);
+        return;
+      }
+      setHeartbeatError(null);
+      setHeartbeat(data && isHeartbeat(data) ? data : null);
+      setHeartbeatLoaded(true);
+    };
+    void load();
+    const every = setInterval(() => { void load(); }, 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(every);
+    };
+  }, [supabase]);
+
+  // Tick the clock so "last seen" and the red state age while the page is open.
+  // The first write is in a timeout, not the effect body, to avoid hydration
+  // drift and the cascading-render lint rule.
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const soon = setTimeout(tick, 0);
+    const every = setInterval(tick, 30_000);
+    return () => {
+      clearTimeout(soon);
+      clearInterval(every);
+    };
+  }, []);
 
   useEffect(() => {
     if (!userId) return;
@@ -131,6 +183,8 @@ export default function HealthPage() {
   // "0 ml" and "No meals logged yet" over an empty array it never read, which
   // is a claim, not a placeholder. A write failure keeps the rows it has.
   const unknown = error !== null && logs.length === 0;
+  const workerStale =
+    heartbeatLoaded && now !== null && isWorkerStale(heartbeat?.last_seen ?? null, now);
 
   return (
     <div className="page">
@@ -255,6 +309,35 @@ export default function HealthPage() {
                   </div>
                 );
               })}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <div className="section-head">
+            <h2 className="t-xs muted health-section-title">Worker</h2>
+          </div>
+          {heartbeatError ? (
+            <p className="error-bar" role="alert">
+              {heartbeatError}
+            </p>
+          ) : !heartbeatLoaded || now === null ? (
+            <span className="skeleton health-worker-skel" aria-hidden="true" />
+          ) : (
+            <div
+              className={`card health-worker-card${workerStale ? " health-worker-stale" : ""}`}
+              data-state={workerStale ? "stale" : "ok"}
+            >
+              <div className="health-worker-head">
+                <span className="label">Build</span>
+                <span className={`chip ${workerStale ? "chip-danger" : "chip-success"}`}>
+                  {workerStale ? "Stale" : "Online"}
+                </span>
+              </div>
+              <div className="t-sm health-worker-build">{buildLabel(heartbeat?.version)}</div>
+              <div className="t-xs muted health-worker-seen">
+                {lastSeenLabel(heartbeat?.last_seen, now)}
+              </div>
             </div>
           )}
         </section>
