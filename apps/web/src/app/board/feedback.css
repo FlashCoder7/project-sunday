@@ -1,0 +1,40 @@
+/* Board item feedback (PS-52b). Tokens only. */
+.board-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.board-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.board-votes {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.board-vote {
+  width: 44px;
+  height: 44px;
+}
+
+.board-vote-up[aria-pressed="true"],
+.board-vote-up[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--color-success);
+  background: var(--color-success-faint);
+}
+
+.board-vote-down[aria-pressed="true"],
+.board-vote-down[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--color-danger-text);
+  background: var(--color-danger-faint);
+}
+
+.board-vote-error {
+  margin-bottom: var(--space-3);
+}
