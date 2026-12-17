@@ -126,12 +126,15 @@
 }
 .chat-problem:hover { color: var(--color-primary); }
 
+.chat-composer-wrap {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
 .chat-composer {
   display: flex;
   align-items: flex-end;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 .chat-input {

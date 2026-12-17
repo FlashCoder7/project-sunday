@@ -1,0 +1,21 @@
+/* PS-78: the thinking-level chip sits just above the composer. */
+.thinking-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) 0;
+  background: var(--color-surface);
+}
+.thinking-label { margin-right: var(--space-1); }
+.thinking-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+.thinking-option.chip-primary { border-color: transparent; }
+.thinking-option:disabled { opacity: 0.5; cursor: default; }
