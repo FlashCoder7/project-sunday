@@ -265,10 +265,14 @@ async def run_agent_loop(
         await insert_reply(text, model_used)
         return True
 
+    # A message the thinking rules call "minimal" (short chit-chat, /quick) runs
+    # the whole turn on Flash-Lite: faster, and it saves Flash for real work.
+    fast = choose_thinking_level(message, 0, "low") == "minimal"
     while step < MAX_TOOL_ITERS:
         # GEMINI_THINKING_LEVEL="" turns thinking control off entirely.
         level = choose_thinking_level(message, step, GEMINI_THINKING_LEVEL) if GEMINI_THINKING_LEVEL else ""
-        turn = await route_turn(client, contents, user_id, gemini_api_key, thinking_level=level)
+        turn = await route_turn(client, contents, user_id, gemini_api_key,
+                                thinking_level=level, prefer_lite=fast)
         status = turn.get("status")
 
         # ── Budget gone, or only non-tool-calling providers left ───────────

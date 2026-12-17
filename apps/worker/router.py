@@ -434,7 +434,7 @@ def build_contents(history: list[dict], message: str, thread_summary: str = "") 
 
 
 async def route_turn(client: Client, contents: list, user_id: str, gemini_api_key: str,
-                     thinking_level: str | None = None) -> dict:
+                     thinking_level: str | None = None, prefer_lite: bool = False) -> dict:
     """One think step: the budget gate, then the Gemini tier cascade over `contents`.
 
     Returns exactly one of:
@@ -448,7 +448,7 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
     This is the loop's only path to a model, so the budget gate runs on every
     call: check_and_increment fires once per round, not once per user turn.
     """
-    budget_model = await pick_model(client, user_id)
+    budget_model = await pick_model(client, user_id, prefer_lite=prefer_lite)
     if budget_model == "EXHAUSTED":
         print("[router] All LLMs exhausted for user.")
         return {"status": "exhausted"}

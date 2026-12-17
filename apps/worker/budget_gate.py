@@ -162,7 +162,8 @@ def _reset_nvidia_rpm() -> None:
     _nvidia_calls.clear()
 
 
-async def pick_model(client: Client, user_id: str, allow_flash: bool = True) -> str:
+async def pick_model(client: Client, user_id: str, allow_flash: bool = True,
+                     prefer_lite: bool = False) -> str:
     """Return the best available model for this user right now.
 
     Cascade (highest quality first):
@@ -172,8 +173,14 @@ async def pick_model(client: Client, user_id: str, allow_flash: bool = True) -> 
     or when its daily ledger is at the cap — all three are ordinary states, not
     errors. Ollama is last because it does not call tools here.
 
+    `prefer_lite` (short chit-chat, owner's choice 2026-12-17): try Flash-Lite
+    first because it answers faster and spares Flash's budget; if Lite is spent
+    the normal cascade runs, so a quick message never skips a free Flash.
+
     Does NOT increment — caller must call check_and_increment() after choosing.
     """
+    if prefer_lite and await get_usage(client, user_id, TIER_LITE) < DAILY_LITE_LIMIT:
+        return GEMINI_LITE_MODEL
     if allow_flash:
         if await get_usage(client, user_id, TIER_FLASH) < DAILY_FLASH_LIMIT:
             return GEMINI_MODEL
