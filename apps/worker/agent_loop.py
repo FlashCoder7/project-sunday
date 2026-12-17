@@ -44,6 +44,8 @@ from supabase import Client
 
 from config import MAX_TOOL_ITERS, TOOL_TIER_MAP
 from router import build_contents, route_special, route_turn
+from thinking import choose_thinking_level
+from config import GEMINI_THINKING_LEVEL
 
 # ── Truncation before re-injection (design §5) ─────────────────────────────
 # Full output is always persisted to agent_turns; only what goes back into the
@@ -264,7 +266,9 @@ async def run_agent_loop(
         return True
 
     while step < MAX_TOOL_ITERS:
-        turn = await route_turn(client, contents, user_id, gemini_api_key)
+        # GEMINI_THINKING_LEVEL="" turns thinking control off entirely.
+        level = choose_thinking_level(message, step, GEMINI_THINKING_LEVEL) if GEMINI_THINKING_LEVEL else ""
+        turn = await route_turn(client, contents, user_id, gemini_api_key, thinking_level=level)
         status = turn.get("status")
 
         # ── Budget gone, or only non-tool-calling providers left ───────────

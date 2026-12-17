@@ -101,7 +101,7 @@ class Harness:
         self.contents_seen = []
         self.degraded_calls = []
 
-    async def _route_turn(self, client, contents, user_id, key):
+    async def _route_turn(self, client, contents, user_id, key, thinking_level=None):
         self.calls_made += 1
         # Snapshot how many turns the model is being shown each round.
         self.contents_seen.append(len(contents))
