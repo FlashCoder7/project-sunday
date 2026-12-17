@@ -14,6 +14,8 @@ import CommandPalette from "./CommandPalette";
 import ThreadSheet from "./ThreadSheet";
 import { LiveSteps, StepChip, useLiveSteps } from "./LiveSteps";
 import VoiceButton from "./VoiceButton";
+import ThinkingChip from "./ThinkingChip";
+import { withThinkingPrefix, type ThinkingLevel } from "./thinking";
 import { ChatSkeleton } from "./ChatSkeleton";
 import MessageSheet from "./MessageSheet";
 import { isNearBottom, nextPill } from "./scroll";
@@ -142,6 +144,7 @@ export default function ChatPage() {
     rows: [],
   });
   const [input, setInput] = useState("");
+  const [thinking, setThinking] = useState<ThinkingLevel>("auto");
   const [loading, setLoading] = useState(false);
   // The thread a reply is awaited in. Derived with the last message below, so it
   // clears itself when the reply lands or the thread changes; no effect needed.
@@ -496,7 +499,7 @@ export default function ChatPage() {
     const load = async () => {
       let query = supabase
         .from("action_queue")
-        .select("id,action_type,payload,status,tier,error,created_at,approved_at,executed_at,thread_id")
+        .select("id,action_type,payload,status,tier,error,created_at,approved_at,executed_at,revised_at,thread_id")
         .neq("tier", "auto")
         .order("created_at", { ascending: false })
         .limit(60);
@@ -575,6 +578,7 @@ export default function ChatPage() {
     atBottomRef.current = true;
     setPill({ threadId: null, shown: false });
     setActionMsgId(null);
+    setThinking("auto");
   };
 
   const closeMessageSheet = useCallback(() => setActionMsgId(null), []);
@@ -588,8 +592,9 @@ export default function ChatPage() {
   }, [input]);
 
   const send = async (override?: string) => {
-    const text = (override ?? input).trim();
-    if (!text || loading || voiceListening) return;
+    const raw = (override ?? input).trim();
+    if (!raw || loading || voiceListening) return;
+    const text = withThinkingPrefix(raw, thinking);
     if (override === undefined) setInput("");
     setLoading(true);
     setError(null);
@@ -605,6 +610,8 @@ export default function ChatPage() {
         .single();
 
       if (insertErr) throw insertErr;
+      // The chip applies to this message only; the next one starts on Auto.
+      setThinking("auto");
       // Show the user message immediately; worker reply arrives via Realtime.
       if (data && isMessage(data)) {
         atBottomRef.current = true;
@@ -627,13 +634,13 @@ export default function ChatPage() {
         threads.find((t) => t.id === activeThreadId)?.summary ?? "",
         ...messages.slice(-3).map((m) => m.content),
       ];
-      setDrift(topicDrift(text, context).drifting);
+      setDrift(topicDrift(raw, context).drifting);
 
       setAwaitingThread(activeThreadId);
       offlineTimerRef.current = setTimeout(() => setWorkerOffline(true), 12000);
     } catch (e) {
       // The text was cleared on the way in; a failed send must not eat it.
-      if (override === undefined) setInput(text);
+      if (override === undefined) setInput(raw);
       const msg = e instanceof Error ? e.message : "unknown error";
       setError(`Send failed: ${msg}`);
     } finally {
@@ -1084,7 +1091,13 @@ export default function ChatPage() {
       )}
 
       {/* Composer: 16px text so phones do not zoom in, 44px mic and send buttons */}
-      <div className="chat-composer">
+      <div className="chat-composer-wrap">
+        <ThinkingChip
+          value={thinking}
+          onChange={setThinking}
+          disabled={voiceListening || !activeThreadId}
+        />
+        <div className="chat-composer">
         <textarea
           className="chat-input"
           ref={textareaRef}
@@ -1113,6 +1126,7 @@ export default function ChatPage() {
         <button className="chat-send" onClick={() => { void send(); }} disabled={!canSend} aria-label="Send message">
           <Icon name="send" size={20} />
         </button>
+        </div>
       </div>
     </div>
   );

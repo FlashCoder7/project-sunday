@@ -4,7 +4,8 @@
    page uses, so there is a single state (the action_queue row). */
 import { useEffect, useState } from "react";
 import { APPROVAL_HOLD_SECONDS } from "@/lib/constants";
-import { outcome, summarise, type Action } from "@/lib/approvals";
+import { isAction, outcome, summarise, type Action } from "@/lib/approvals";
+import { buildEditPatch, editFields, initialEditValues } from "@/lib/approval-form";
 import Icon, { type IconName } from "./Icon";
 import "./ApprovalCard.css";
 
@@ -19,23 +20,84 @@ const KICKER_ICON: Record<string, IconName> = {
 };
 
 export default function ApprovalCard({ action, onChanged }: { action: Action; onChanged?: () => void }) {
-  const [busy, setBusy] = useState<"approve" | "deny" | null>(null);
+  const [busy, setBusy] = useState<"approve" | "deny" | "revise" | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Hold-tier actions get a short window to change your mind before they run.
   const [armedUntil, setArmedUntil] = useState<number | null>(null);
   const [now, setNow] = useState(0);
+  // The revise route returns the updated row; show it at once while the parent
+  // reload catches up. A new parent row (or a status change) always wins.
+  const [revised, setRevised] = useState<{ base: Action; action: Action } | null>(null);
+  const current =
+    revised && revised.base === action && revised.action.id === action.id && revised.action.status === action.status
+      ? revised.action
+      : action;
+  const [editing, setEditing] = useState(false);
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    initialEditValues(action.action_type, action.payload),
+  );
+  const [denyOpen, setDenyOpen] = useState(false);
+  const [note, setNote] = useState("");
 
-  const decide = async (kind: "approve" | "deny") => {
+  const decide = async (kind: "approve" | "deny", denyNote = "") => {
     setBusy(kind);
     setError(null);
     try {
-      const res = await fetch(`/api/actions/${action.id}/${kind}`, { method: "POST" });
+      const res = await fetch(`/api/actions/${current.id}/${kind}`, {
+        method: "POST",
+        ...(kind === "deny"
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ note: denyNote.trim() }),
+            }
+          : {}),
+      });
       if (!res.ok) {
-        const body = await res.json().catch(() => ({ error: "request failed" }));
-        setError(`${kind === "approve" ? "Approve" : "Deny"} failed: ${body.error ?? "request failed"}`);
+        const body: { error?: unknown } | null = await res.json().catch(() => null);
+        const msg = body && typeof body.error === "string" ? body.error : "request failed";
+        setError(`${kind === "approve" ? "Approve" : "Deny"} failed: ${msg}`);
+        // The row may already be resolved; ask again so the card can catch up.
+        onChanged?.();
+        return;
+      }
+      if (kind === "deny") {
+        setDenyOpen(false);
+        setNote("");
       }
       // The row's new status arrives through the thread's realtime channel; asking
       // again here makes the card change at once rather than on the next event.
+      onChanged?.();
+    } catch {
+      setError("Could not reach the server. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const revise = async () => {
+    const built = buildEditPatch(current.action_type, current.payload, values);
+    if (!built.ok) {
+      setError(built.error);
+      return;
+    }
+    setBusy("revise");
+    setError(null);
+    try {
+      const res = await fetch(`/api/actions/${current.id}/revise`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patch: built.patch }),
+      });
+      const body: { error?: unknown; action?: unknown } | null = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = body && typeof body.error === "string" ? body.error : "request failed";
+        setError(`Edit failed: ${msg}`);
+        // The row may already be resolved; ask again so the card can catch up.
+        onChanged?.();
+        return;
+      }
+      if (body && isAction(body.action)) setRevised({ base: action, action: body.action });
+      setEditing(false);
       onChanged?.();
     } catch {
       setError("Could not reach the server. Try again.");
@@ -56,11 +118,11 @@ export default function ApprovalCard({ action, onChanged }: { action: Action; on
       }
     }, 100);
     return () => clearInterval(id);
-    // `decide` is recreated each render but only reads `action.id`.
+    // `decide` is recreated each render but only reads `current.id`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [armedUntil]);
 
-  const done = outcome(action);
+  const done = outcome(current);
   if (done) {
     const icon: IconName = done.tone === "ok" ? "check" : done.tone === "bad" ? "alert" : done.tone === "busy" ? "clock" : "x";
     return (
@@ -71,8 +133,11 @@ export default function ApprovalCard({ action, onChanged }: { action: Action; on
     );
   }
 
-  const s = summarise(action);
-  const hold = action.tier === "hold";
+  const s = summarise(current);
+  const fields = editFields(current.action_type);
+  const canEdit = fields.length > 0;
+  const edited = Boolean(current.revised_at);
+  const hold = current.tier === "hold";
   const armed = armedUntil !== null;
   const seconds = armed ? Math.max(0, Math.ceil((armedUntil - now) / 1000)) : 0;
 
@@ -81,6 +146,7 @@ export default function ApprovalCard({ action, onChanged }: { action: Action; on
       <div className="appr-kicker">
         <Icon name={KICKER_ICON[s.kicker] ?? "approvals"} size={16} />
         {s.kicker}
+        {edited && <span className="chip chip-primary appr-edited">Edited</span>}
       </div>
       <div className="appr-title">{s.title}</div>
       {s.rows.length > 0 && (
@@ -100,26 +166,134 @@ export default function ApprovalCard({ action, onChanged }: { action: Action; on
           <pre>{s.detail}</pre>
         </details>
       )}
-      {error && <div className="error-bar" role="alert" style={{ marginTop: "var(--space-3)" }}>{error}</div>}
-      <div className="appr-actions">
-        {armed ? (
-          <button className="btn btn-primary" onClick={() => setArmedUntil(null)}>Undo ({seconds})</button>
-        ) : (
+      {error && <div className="error-bar appr-error" role="alert">{error}</div>}
+      {editing ? (
+        <form
+          className="appr-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void revise();
+          }}
+        >
+          {fields.map((field) => (
+            <label key={field.key} className="appr-field">
+              <span className="label">{field.label}</span>
+              {field.multiline ? (
+                <textarea
+                  className="field appr-textarea"
+                  rows={3}
+                  value={values[field.key] ?? ""}
+                  onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
+                  disabled={busy !== null}
+                />
+              ) : (
+                <input
+                  className="field"
+                  type="text"
+                  value={values[field.key] ?? ""}
+                  onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
+                  disabled={busy !== null}
+                />
+              )}
+            </label>
+          ))}
+          <div className="appr-actions">
+            <button type="submit" className="btn btn-primary" disabled={busy !== null}>
+              {busy === "revise" ? "Saving…" : "Save changes"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy !== null}
+              onClick={() => {
+                setEditing(false);
+                setError(null);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : denyOpen ? (
+        <form
+          className="appr-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void decide("deny", note);
+          }}
+        >
+          <label className="appr-field">
+            <span className="label">Note for Sunday (optional)</span>
+            <textarea
+              className="field appr-textarea"
+              rows={2}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Say what to change instead"
+              disabled={busy !== null}
+            />
+          </label>
+          <div className="appr-actions">
+            <button type="submit" className="btn" disabled={busy !== null}>
+              {busy === "deny" ? "Denying…" : "Deny"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy !== null}
+              onClick={() => {
+                setDenyOpen(false);
+                setNote("");
+                setError(null);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="appr-actions">
+          {armed ? (
+            <button className="btn btn-primary" onClick={() => setArmedUntil(null)}>Undo ({seconds})</button>
+          ) : (
+            <button
+              className="btn btn-primary"
+              disabled={busy !== null}
+              onClick={() => {
+                if (hold) { const t = Date.now(); setNow(t); setArmedUntil(t + APPROVAL_HOLD_SECONDS * 1000); }
+                else void decide("approve");
+              }}
+            >
+              {busy === "approve" ? "Approving…" : "Approve"}
+            </button>
+          )}
           <button
-            className="btn btn-primary"
-            disabled={busy !== null}
+            className="btn"
+            disabled={busy !== null || armed}
             onClick={() => {
-              if (hold) { const t = Date.now(); setNow(t); setArmedUntil(t + APPROVAL_HOLD_SECONDS * 1000); }
-              else void decide("approve");
+              setDenyOpen(true);
+              setEditing(false);
+              setError(null);
             }}
           >
-            {busy === "approve" ? "Approving…" : "Approve"}
+            Deny
           </button>
-        )}
-        <button className="btn" disabled={busy !== null || armed} onClick={() => { void decide("deny"); }}>
-          {busy === "deny" ? "Denying…" : "Deny"}
-        </button>
-      </div>
+          {canEdit && (
+            <button
+              className="btn"
+              disabled={busy !== null || armed}
+              onClick={() => {
+                setValues(initialEditValues(current.action_type, current.payload));
+                setEditing(true);
+                setDenyOpen(false);
+                setError(null);
+              }}
+            >
+              Edit
+            </button>
+          )}
+        </div>
+      )}
       {hold && !armed && <div className="appr-hold">This one waits {APPROVAL_HOLD_SECONDS} seconds after you tap, so you can undo.</div>}
     </article>
   );

@@ -17,6 +17,7 @@ export type Action = {
   created_at: string;
   approved_at: string | null;
   executed_at: string | null;
+  revised_at?: string | null;
   thread_id?: string | null;
 };
 

@@ -36,6 +36,10 @@ export type Task = {
   category: string | null;
   is_archived: boolean;
   created_at: string;
+  progress_pct?: number;
+  next_step?: string | null;
+  last_reviewed_at?: string | null;
+  updated_at?: string | null;
 };
 
 /**
@@ -58,7 +62,12 @@ export function isTask(x: unknown): x is Task {
     (o.due_date === null || typeof o.due_date === "string") &&
     (o.category === null || typeof o.category === "string") &&
     typeof o.is_archived === "boolean" &&
-    typeof o.created_at === "string"
+    typeof o.created_at === "string" &&
+    (o.progress_pct === undefined ||
+      (typeof o.progress_pct === "number" && o.progress_pct >= 0 && o.progress_pct <= 100)) &&
+    (o.next_step === undefined || o.next_step === null || typeof o.next_step === "string") &&
+    (o.last_reviewed_at === undefined || o.last_reviewed_at === null || typeof o.last_reviewed_at === "string") &&
+    (o.updated_at === undefined || o.updated_at === null || typeof o.updated_at === "string")
   );
 }
 

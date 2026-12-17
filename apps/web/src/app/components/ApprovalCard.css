@@ -17,6 +17,7 @@
   color: var(--color-text-muted);
 }
 .appr-kicker svg { color: var(--color-primary); }
+.appr-edited { margin-left: auto; }
 .appr-title { margin-top: var(--space-2); font-size: var(--text-md); font-weight: 600; overflow-wrap: anywhere; }
 .appr-rows {
   display: grid;
@@ -37,6 +38,11 @@
 .appr-actions .btn { min-height: 48px; }
 .appr-actions .btn-primary { flex: 3; }
 .appr-actions .btn:not(.btn-primary) { flex: 2; }
+.appr-error { margin-top: var(--space-3); }
+.appr-form { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+.appr-form .appr-actions { margin-top: 0; }
+.appr-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.appr-textarea { min-height: 88px; resize: vertical; line-height: 1.5; }
 .appr-hold { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); }
 
 /* After a decision the card shrinks to one line. */
