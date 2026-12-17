@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
-from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, GEMINI_THINKING_LEVEL, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
+from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, GEMINI_CALL_TIMEOUT, GEMINI_THINKING_LEVEL, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
 from utils import generate_with_retry
 from context.loader import get_profile, get_directives, get_task_digest
 from ollama_prompt import build_messages, chat_options
@@ -480,7 +480,7 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
         try:
             print(f"[router] Attempting generation with {model_id} (thinking={level or 'default'})...")
             _t0 = time.monotonic()
-            response = await generate_with_retry(
+            response = await asyncio.wait_for(generate_with_retry(
                 # m=model_id binds per iteration — a bare closure over the loop
                 # variable is the bug this project already fixed once in the
                 # brain-dump path.
@@ -495,7 +495,7 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
                         thinking_config=(types.ThinkingConfig(thinking_level=level) if level else None),
                     )
                 )
-            )
+            ), timeout=GEMINI_CALL_TIMEOUT)
             print(f"[router] {model_id} replied in {int((time.monotonic() - _t0) * 1000)}ms", flush=True)
             await check_and_increment(client, user_id, model_id)
 
@@ -544,6 +544,12 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
                 "model_used": model_id,
             }
 
+        except asyncio.TimeoutError:
+            # The thread cannot be cancelled, so the request may still complete
+            # and spend quota: count it, so the ledger never under-reports.
+            print(f"[router] {model_id} gave no reply in {GEMINI_CALL_TIMEOUT:.0f}s. Cascading to next model...", flush=True)
+            await check_and_increment(client, user_id, model_id)
+            continue
         except APIError as e:
             if e.code in [429, 503]:
                 print(f"[router] {model_id} exhausted or unavailable (Error {e.code}). Cascading to next model...")

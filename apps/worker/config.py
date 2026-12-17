@@ -22,6 +22,9 @@ GEMINI_LITE_MODEL = os.getenv("GEMINI_LITE_MODEL", "gemini-3.5-flash-lite")
 # tokens, so a higher ceiling costs nothing against the 250/day cap.
 GEMINI_MAX_TOKENS = 8192
 GEMINI_TEMPERATURE = 0.3
+# One model round may wait this long before the next tier is tried (measured
+# 2026-12-17: a Flash round took 79 s on a calendar question).
+GEMINI_CALL_TIMEOUT = float(os.getenv("GEMINI_CALL_TIMEOUT", "30"))
 # Gemini 3 thinks for a long time by default (60 to 85 s before the first tool call
 # was measured on 2026-12-17). "low" keeps chat snappy; set GEMINI_THINKING_LEVEL=""
 # to leave the model default.
