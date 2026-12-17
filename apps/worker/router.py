@@ -9,7 +9,7 @@ from google.genai import types
 from google.genai.errors import APIError
 from config import GEMINI_MODEL, GEMINI_LITE_MODEL, GEMINI_MAX_TOKENS, GEMINI_TEMPERATURE, GEMINI_THINKING_LEVEL, TOOL_TIER_MAP, OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, GROQ_API_KEY, GROQ_MODEL, USER_TIMEZONE, NVIDIA_BASE_URL, NVIDIA_API_KEY, NVIDIA_MODEL
 from utils import generate_with_retry
-from context.loader import get_profile, get_directives
+from context.loader import get_profile, get_directives, get_task_digest
 from ollama_prompt import build_messages, chat_options
 from executors.brain_ops import render_directives
 from tools.registry import TOOLS
@@ -88,6 +88,9 @@ def build_system_prompt() -> str:
     learned = render_directives(get_directives())
     if learned:
         base += f"\n\n{learned}\n"
+    tasks = get_task_digest()
+    if tasks:
+        base += f"\n\n{tasks}\n"
 
     return base
 async def _ask_ollama(message: str, history: list[dict]) -> dict:

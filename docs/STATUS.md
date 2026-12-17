@@ -20,9 +20,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\smoke-chat
 `deploy.ps1` exits 0 only when the heartbeat matches main HEAD. `smoke-chat.ps1` sends "hi" and a calendar question into the latest thread and prints reply times. Paste both outputs to the lead.
 
 ## Open
-- No open PRs after #155 and this PR.
+- #156–#158 merged via #160 (approval edit, task progress, thinking chip; web, live on Vercel).
 - Freebuff next: PS-79 (edit an approval), PS-80 (task progress), PS-78 (thinking chip).
-- Lead next: PS-81 task digest, PS-82 speed pack (needs the smoke timings).
+- Lead next: PS-82 speed pack (needs the smoke timings). PS-81 task digest merged; needs the deploy to go live.
 
 ## Not verified yet
 - **#149** refresh after approval: not yet seen against the real calendar.
