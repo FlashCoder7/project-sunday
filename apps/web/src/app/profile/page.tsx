@@ -18,30 +18,33 @@ export default async function ProfilePage() {
   ]);
 
   return (
-    <div className="max-w-[390px] mx-auto p-4 pt-8 flex flex-col gap-10">
-      <section>
-        <h1 className="text-xl font-semibold mb-2 text-zinc-100">
-          What Sunday knows about me
-        </h1>
-        <p className="text-sm text-zinc-400 mb-6">
-          Facts, read on every request, so they have a size limit. Edit or delete anything here; learned rules are below.
-        </p>
+    <div className="page">
+      <div className="col profile-body">
+        <section>
+          <h1 className="page-title profile-title">
+            What Sunday knows about me
+          </h1>
+          <p className="t-sm muted profile-sub">
+            Facts, read on every request, so they have a size limit. Edit or
+            delete anything here; learned rules are below.
+          </p>
 
-        <div className="interview-section">
-          <InterviewView state={interview} />
-        </div>
+          <div className="interview-section">
+            <InterviewView state={interview} />
+          </div>
 
-        <div id="profile-facts" className="scroll-mt-6">
-          <ProfileEditor initialContent={content} />
-        </div>
-      </section>
+          <div id="profile-facts" className="profile-anchor">
+            <ProfileEditor initialContent={content} />
+          </div>
+        </section>
 
-      <section id="learned-rules" className="scroll-mt-6 border-t border-zinc-800 pt-8">
-        <BrainPanel
-          initialDirectives={directives}
-          maxDirectives={BRAIN_MAX_DIRECTIVES}
-        />
-      </section>
+        <section id="learned-rules" className="profile-rules">
+          <BrainPanel
+            initialDirectives={directives}
+            maxDirectives={BRAIN_MAX_DIRECTIVES}
+          />
+        </section>
+      </div>
     </div>
   );
 }

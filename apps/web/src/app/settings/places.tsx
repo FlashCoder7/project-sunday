@@ -10,11 +10,14 @@
  * Addresses are stored as text and geocoded by Google when a route is planned;
  * lat/lng stay null unless something else fills them in. One less API key in
  * the browser, and a typo shows up as a wrong route rather than a silent null.
+ *
+ * Styling comes from globals.css and settings.css; this file carries none.
  */
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Icon from "../components/Icon";
+import "./settings.css";
 
 type Place = {
   id: string;
@@ -140,101 +143,47 @@ export default function SavedPlaces() {
 
   return (
     <section>
-      <h2 style={{ fontSize: "0.8125rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-faint)", marginBottom: "var(--space-3)" }}>
-        Places
-      </h2>
+      <div className="section-head">
+        <h2 className="t-xs muted settings-section-title">Places</h2>
+      </div>
 
-      <div style={{
-        background: "var(--color-surface)",
-        border: "1px solid var(--color-border)",
-        borderRadius: "var(--radius-lg)",
-        padding: "var(--space-4) var(--space-5)",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-4)",
-      }}>
-        <p style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", margin: 0, lineHeight: 1.5 }}>
+      <div className="card col gap-4">
+        <p className="t-sm muted places-intro">
           Where Sunday starts a journey from when you don&apos;t say. Your live
           position is used instead while it&apos;s recent; otherwise it falls
           back to the default below.
         </p>
 
         {places.length > 0 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+          <div className="col gap-2">
             {places.map((p) => (
-              <div
-                key={p.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "var(--space-3)",
-                  padding: "var(--space-3)",
-                  background: "var(--color-surface-2)",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "var(--radius-md)",
-                }}
-              >
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-                    <span style={{ fontSize: "0.9375rem", fontWeight: 500, textTransform: "capitalize" }}>
-                      {p.label}
-                    </span>
+              <div key={p.id} className="places-row">
+                <div className="places-body">
+                  <div className="places-title">
+                    <span className="places-label">{p.label}</span>
                     {p.is_default && (
-                      <span style={{
-                        fontSize: "0.625rem",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.04em",
-                        padding: "2px 6px",
-                        borderRadius: "var(--radius-sm)",
-                        background: "var(--color-primary-faint)",
-                        color: "var(--color-primary)",
-                        fontWeight: 600,
-                      }}>
-                        Default
-                      </span>
+                      <span className="chip chip-primary">Default</span>
                     )}
                   </div>
-                  <div style={{
-                    fontSize: "0.8125rem",
-                    color: "var(--color-text-muted)",
-                    marginTop: 2,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}>
-                    {p.address}
-                  </div>
+                  <div className="t-xs muted places-address">{p.address}</div>
                 </div>
 
                 {!p.is_default && (
                   <button
+                    type="button"
                     onClick={() => void makeDefault(p.id)}
                     disabled={busy}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      color: "var(--color-primary)",
-                      fontSize: "0.75rem",
-                      cursor: busy ? "not-allowed" : "pointer",
-                      flexShrink: 0,
-                      padding: "var(--space-1)",
-                    }}
+                    className="link-btn places-action"
                   >
                     Make default
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => void remove(p.id)}
                   disabled={busy}
                   aria-label={`Delete ${p.label}`}
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    color: "var(--color-text-faint)",
-                    cursor: busy ? "not-allowed" : "pointer",
-                    flexShrink: 0,
-                    padding: "var(--space-1)",
-                  }}
+                  className="icon-btn places-remove"
                 >
                   <Icon name="x" size={16} />
                 </button>
@@ -243,42 +192,35 @@ export default function SavedPlaces() {
           </div>
         )}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+        <div className="places-form">
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             placeholder="Label — home, work, gym"
+            aria-label="Place label"
             className="field"
           />
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Address — 1 Example St, Sydney NSW 2000"
+            aria-label="Place address"
             className="field"
           />
           <button
+            type="button"
             onClick={() => void add()}
             disabled={busy || !label.trim() || !address.trim()}
-            style={{
-              alignSelf: "flex-start",
-              padding: "var(--space-2) var(--space-4)",
-              background: busy || !label.trim() || !address.trim()
-                ? "var(--color-surface-2)" : "var(--color-primary)",
-              border: "1px solid var(--color-border)",
-              borderRadius: "var(--radius-md)",
-              fontSize: "0.875rem",
-              color: busy || !label.trim() || !address.trim()
-                ? "var(--color-text-faint)" : "#fff",
-              fontWeight: 500,
-              cursor: busy || !label.trim() || !address.trim() ? "not-allowed" : "pointer",
-            }}
+            className="btn btn-primary places-add"
           >
             {places.length === 0 ? "Add and use as default" : "Add place"}
           </button>
         </div>
 
         {error && (
-          <div style={{ fontSize: "0.8125rem", color: "var(--color-danger)" }}>{error}</div>
+          <p className="error-bar" role="alert">
+            {error}
+          </p>
         )}
       </div>
     </section>

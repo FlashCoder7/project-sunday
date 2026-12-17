@@ -6,6 +6,14 @@ import { useRouter } from "next/navigation";
 import Icon from "../components/Icon";
 import { createClient } from "@/lib/supabase/client";
 import SavedPlaces from "./places";
+import "./settings.css";
+
+/* Tools live here rather than in the More menu: More is for things that are
+   waiting on you, Settings is for the machinery. */
+const TOOLS = [
+  { href: "/health", label: "Health log", desc: "Water, meals, sleep", icon: "droplet" },
+  { href: "/traces", label: "Traces", desc: "How Sunday reached its answers", icon: "activity" },
+] as const;
 
 export default function SettingsPage() {
   const supabase = useMemo(() => createClient(), []);
@@ -41,7 +49,7 @@ export default function SettingsPage() {
         .from("messages")
         .update({ is_deleted: true })
         .eq("user_id", user.id);
-      
+
       setCleared(true);
       setShowConfirm(false);
     }
@@ -49,68 +57,48 @@ export default function SettingsPage() {
   };
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "var(--space-8) var(--space-6)" }}>
-      <h1 style={{ fontSize: "1.125rem", fontWeight: 600, marginBottom: "var(--space-8)" }}>
-        Settings
-      </h1>
+    <div className="page">
+      <header className="page-header">
+        <h1 className="page-title">Settings</h1>
+      </header>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
-        
-        {/* Account Section */}
+      <div className="col settings-body">
         <section>
-          <h2 style={{ fontSize: "0.8125rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-faint)", marginBottom: "var(--space-3)" }}>
-            Account
-          </h2>
-          <div style={{ 
-            background: "var(--color-surface)", 
-            border: "1px solid var(--color-border)", 
-            borderRadius: "var(--radius-lg)", 
-            padding: "var(--space-4) var(--space-5)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--space-4)"
-          }}>
+          <div className="section-head">
+            <h2 className="t-xs muted settings-section-title">Account</h2>
+          </div>
+          <div className="card col gap-3">
             <div>
-              <div style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginBottom: "2px" }}>Signed in as</div>
-              <div style={{ fontSize: "0.9375rem", color: "var(--color-text)", fontWeight: 500 }}>
-                {email || "Loading..."}
-              </div>
+              <div className="label settings-account-label">Signed in as</div>
+              <div className="t-md settings-email">{email || "Loading…"}</div>
             </div>
-            <button 
+            <button
+              type="button"
               onClick={() => void handleSignOut()}
-              style={{
-                alignSelf: "flex-start",
-                padding: "var(--space-2) var(--space-4)",
-                background: "var(--color-surface-2)",
-                border: "1px solid var(--color-border)",
-                borderRadius: "var(--radius-md)",
-                fontSize: "0.875rem",
-                color: "var(--color-text)",
-                fontWeight: 500
-              }}
+              className="btn settings-signout"
             >
               Sign out
             </button>
           </div>
         </section>
 
-        {/* Tools: moved here from the More menu (owner, 2026-11-30). */}
         <section>
-          <h2 style={{ fontSize: "0.8125rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-muted)", marginBottom: "var(--space-3)" }}>
-            Tools
-          </h2>
+          <div className="section-head">
+            <h2 className="t-xs muted settings-section-title">Tools</h2>
+          </div>
           <div className="grouped-list">
-            {[
-              { href: "/health", label: "Health log", desc: "Water, meals, sleep", icon: "droplet" as const },
-              { href: "/traces", label: "Traces", desc: "How Sunday reached its answers", icon: "activity" as const },
-            ].map((t) => (
-              <Link key={t.href} href={t.href} className="grouped-list-item tappable" style={{ minHeight: 56, textDecoration: "none", color: "var(--color-text)" }}>
-                <span style={{ color: "var(--color-primary)", display: "flex" }}><Icon name={t.icon} size={20} /></span>
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: "var(--text-md)", fontWeight: 500 }}>{t.label}</span>
+            {TOOLS.map((t) => (
+              <Link key={t.href} href={t.href} className="grouped-list-item tappable settings-tool">
+                <span className="settings-tool-icon">
+                  <Icon name={t.icon} size={20} />
+                </span>
+                <span className="settings-tool-body">
+                  <span className="t-md settings-tool-label">{t.label}</span>
                   <span className="t-sm muted">{t.desc}</span>
                 </span>
-                <span style={{ color: "var(--color-text-muted)", display: "flex" }}><Icon name="chevron-right" size={18} /></span>
+                <span className="settings-chevron">
+                  <Icon name="chevron-right" size={18} />
+                </span>
               </Link>
             ))}
           </div>
@@ -118,102 +106,59 @@ export default function SettingsPage() {
 
         <SavedPlaces />
 
-        {/* Worker Section */}
         <section>
-          <h2 style={{ fontSize: "0.8125rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-faint)", marginBottom: "var(--space-3)" }}>
-            Worker
-          </h2>
-          <div style={{ 
-            background: "var(--color-surface)", 
-            border: "1px solid var(--color-border)", 
-            borderRadius: "var(--radius-lg)", 
-            padding: "var(--space-4) var(--space-5)",
-          }}>
-            <p style={{ fontSize: "0.9375rem", color: "var(--color-text)" }}>
-              The worker runs in Docker on your Windows laptop and restarts itself. If Sunday stops answering, check that the laptop is on and Docker is running.
+          <div className="section-head">
+            <h2 className="t-xs muted settings-section-title">Worker</h2>
+          </div>
+          <div className="card">
+            <p className="t-sm muted">
+              The worker runs in Docker on your Windows laptop and restarts
+              itself. If Sunday stops answering, check that the laptop is on and
+              Docker is running.
             </p>
           </div>
         </section>
 
-        {/* Danger Zone */}
         <section>
-          <h2 style={{ fontSize: "0.8125rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-danger)", marginBottom: "var(--space-3)" }}>
-            Danger Zone
-          </h2>
-          <div style={{ 
-            background: "var(--color-surface)", 
-            border: "1px solid var(--color-danger)", 
-            borderRadius: "var(--radius-lg)", 
-            padding: "var(--space-4) var(--space-5)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--space-4)"
-          }}>
+          <div className="section-head">
+            <h2 className="t-xs settings-section-title settings-danger-title">Danger zone</h2>
+          </div>
+          <div className="card settings-danger-card">
             {cleared ? (
-              <div style={{ fontSize: "0.9375rem", color: "var(--color-success)", fontWeight: 500 }}>
-                Chat history cleared.
-              </div>
+              <p className="t-sm settings-ok">Chat history cleared.</p>
             ) : showConfirm ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                <div style={{ fontSize: "0.9375rem", color: "var(--color-text)" }}>
-                  Are you sure? This cannot be undone.
-                </div>
-                <div style={{ display: "flex", gap: "var(--space-3)" }}>
-                  <button 
+              <div className="col gap-3">
+                <p className="t-md">Are you sure? This cannot be undone.</p>
+                <div className="row gap-3">
+                  <button
+                    type="button"
                     onClick={() => void handleClearHistory()}
                     disabled={loading}
-                    style={{
-                      padding: "var(--space-2) var(--space-4)",
-                      background: "var(--color-danger)",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: "var(--radius-md)",
-                      fontSize: "0.875rem",
-                      fontWeight: 600,
-                      opacity: loading ? 0.5 : 1
-                    }}
+                    className="btn btn-danger"
                   >
                     Confirm
                   </button>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => setShowConfirm(false)}
                     disabled={loading}
-                    style={{
-                      padding: "var(--space-2) var(--space-4)",
-                      background: "transparent",
-                      border: "1px solid var(--color-border)",
-                      color: "var(--color-text)",
-                      borderRadius: "var(--radius-md)",
-                      fontSize: "0.875rem",
-                      fontWeight: 500,
-                      opacity: loading ? 0.5 : 1
-                    }}
+                    className="btn"
                   >
                     Cancel
                   </button>
                 </div>
               </div>
             ) : (
-              <div>
-                <button 
-                  onClick={() => setShowConfirm(true)}
-                  style={{
-                    padding: "var(--space-2) var(--space-4)",
-                    background: "rgba(196, 77, 77, 0.1)",
-                    border: "1px solid var(--color-danger)",
-                    color: "var(--color-danger)",
-                    borderRadius: "var(--radius-md)",
-                    fontSize: "0.875rem",
-                    fontWeight: 600
-                  }}
-                >
-                  Clear chat history
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowConfirm(true)}
+                className="btn settings-danger-btn"
+              >
+                Clear chat history
+              </button>
             )}
           </div>
         </section>
-
       </div>
     </div>
   );

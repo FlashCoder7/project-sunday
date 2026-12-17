@@ -23,22 +23,26 @@ export default function ProfileEditor({ initialContent }: { initialContent: stri
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="col gap-4">
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        className="w-full h-[400px] bg-zinc-900 text-zinc-100 border border-zinc-700 rounded-lg p-3 font-mono text-sm resize-y focus:outline-none focus:border-zinc-500"
+        aria-label="Profile facts"
+        className="field profile-textarea"
       />
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-zinc-400">
+      <div className="profile-save-row">
+        <span
+          className={`t-xs profile-save-note${message.startsWith("Error") ? " profile-save-note-error" : ""}`}
+        >
           {message || `${content.length.toLocaleString()} / ${PROFILE_MAX_CHARS.toLocaleString()} characters`}
         </span>
         <button
-          onClick={handleSave}
+          type="button"
+          onClick={() => void handleSave()}
           disabled={saving || content.length > PROFILE_MAX_CHARS}
-          className="bg-white text-black px-4 py-2 rounded font-medium disabled:opacity-50"
+          className="btn btn-primary"
         >
-          {saving ? "Saving..." : "Save Profile"}
+          {saving ? "Saving…" : "Save Profile"}
         </button>
       </div>
     </div>

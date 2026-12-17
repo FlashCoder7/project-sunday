@@ -1,0 +1,84 @@
+/* PS-45: Settings and Saved places. Only what the shared classes in
+   globals.css do not already say. Tokens only. */
+
+.settings-body { gap: var(--space-8); }
+.settings-section-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.settings-account-label { margin-bottom: 2px; }
+.settings-email { overflow-wrap: anywhere; }
+.settings-signout { align-self: flex-start; }
+
+/* ── Tools ─────────────────────────────────────────────────── */
+.settings-tool {
+  min-height: 56px;
+  text-decoration: none;
+  color: var(--color-text);
+}
+.settings-tool-icon { display: flex; flex-shrink: 0; color: var(--color-primary); }
+.settings-tool-body { flex: 1; min-width: 0; }
+.settings-tool-label { display: block; font-weight: 500; }
+.settings-chevron { display: flex; flex-shrink: 0; color: var(--color-text-muted); }
+
+/* ── Danger zone ───────────────────────────────────────────── */
+.settings-danger-title { color: var(--color-danger-text); }
+.settings-danger-card { border-color: var(--color-danger); }
+/* Outlined rather than filled: this asks, it does not act. The red TEXT token
+   is the one that passes on a card; --color-danger does not. */
+.settings-danger-btn {
+  align-self: flex-start;
+  background: var(--color-danger-faint);
+  border-color: var(--color-danger);
+  color: var(--color-danger-text);
+}
+.settings-danger-btn:hover:not(:disabled) { background: var(--color-danger-faint); }
+.settings-ok { color: var(--color-success); font-weight: 500; }
+
+/* ── Saved places ──────────────────────────────────────────── */
+.places-intro { margin: 0; }
+.places-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.places-body { flex: 1; min-width: 0; }
+.places-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.places-label {
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-transform: capitalize;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The address is the thing that tells two places apart, so it ellipsises
+   rather than wrapping into the row's controls. */
+.places-address {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A link that is a real control on a phone. */
+.places-action {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+}
+.places-remove { color: var(--color-text-faint); }
+.places-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.places-add { align-self: flex-start; }
