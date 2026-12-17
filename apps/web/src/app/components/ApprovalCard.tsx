@@ -26,9 +26,12 @@ export default function ApprovalCard({ action, onChanged }: { action: Action; on
   const [armedUntil, setArmedUntil] = useState<number | null>(null);
   const [now, setNow] = useState(0);
   // The revise route returns the updated row; show it at once while the parent
-  // reload catches up. A status change (approve/deny) always wins over this copy.
-  const [revised, setRevised] = useState<Action | null>(null);
-  const current = revised && revised.id === action.id && revised.status === action.status ? revised : action;
+  // reload catches up. A new parent row (or a status change) always wins.
+  const [revised, setRevised] = useState<{ base: Action; action: Action } | null>(null);
+  const current =
+    revised && revised.base === action && revised.action.id === action.id && revised.action.status === action.status
+      ? revised.action
+      : action;
   const [editing, setEditing] = useState(false);
   const [values, setValues] = useState<Record<string, string>>(() =>
     initialEditValues(action.action_type, action.payload),
@@ -89,9 +92,11 @@ export default function ApprovalCard({ action, onChanged }: { action: Action; on
       if (!res.ok) {
         const msg = body && typeof body.error === "string" ? body.error : "request failed";
         setError(`Edit failed: ${msg}`);
+        // The row may already be resolved; ask again so the card can catch up.
+        onChanged?.();
         return;
       }
-      if (body && isAction(body.action)) setRevised(body.action);
+      if (body && isAction(body.action)) setRevised({ base: action, action: body.action });
       setEditing(false);
       onChanged?.();
     } catch {
