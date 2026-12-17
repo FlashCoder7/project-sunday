@@ -57,8 +57,19 @@ async def task_update(client: Client, user_id: str, **kwargs) -> str:
     task_id = args.get("id", args.get("task_id", "")).strip()
     if not task_id:
         return "Error: task id is required."
-    allowed = ("status", "title", "due_date", "category", "description", "is_archived")
+    allowed = ("status", "title", "due_date", "category", "description", "is_archived", "next_step")
     updates = {k: v for k, v in args.items() if k in allowed and v is not None}
+    if "next_step" in updates:
+        updates["next_step"] = str(updates["next_step"]).strip()[:200]
+    if args.get("progress_pct") is not None:
+        try:
+            updates["progress_pct"] = max(0, min(100, int(args["progress_pct"])))
+        except (TypeError, ValueError):
+            return "Error: progress_pct must be a number from 0 to 100."
+        if updates["progress_pct"] == 100 and "status" not in updates:
+            updates["status"] = "done"
+    if updates.keys() & {"progress_pct", "next_step", "status"}:
+        updates["last_reviewed_at"] = datetime.now(timezone.utc).isoformat()
     # Convert priority string to int if provided
     if "priority" in args and args["priority"] is not None:
         priority_map = {"low": 1, "normal": 2, "high": 3}
