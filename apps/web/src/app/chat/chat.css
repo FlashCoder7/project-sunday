@@ -113,6 +113,18 @@
 .starter:active { background: var(--color-surface-hover); }
 
 .chat-notice { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+/* PS-73: a turn that hit a problem points at Traces; one line, 44px target. */
+.chat-problem {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: calc(var(--space-3) * -1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chat-problem:hover { color: var(--color-primary); }
 
 .chat-composer {
   display: flex;
