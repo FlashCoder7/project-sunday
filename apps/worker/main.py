@@ -172,6 +172,16 @@ async def execute_action(client: Client, action: dict):
             result = await registry[tool](**args)
 
         await set_status(client, action_id, "executed")
+        if tool in ("calendar_create", "calendar_update"):
+            # Schedule and Travel read the calendar_events cache, which the
+            # 15-minute job refreshes; without this an approved event was
+            # invisible there for up to 15 minutes. A failed refresh only
+            # delays it until that job, so it never fails the action.
+            try:
+                from executors.calendar_ops import sync_calendar_events
+                print(f"[execute] {await sync_calendar_events(client)}")
+            except Exception as e:
+                print(f"[execute] calendar refresh after {tool} failed: {e}")
         confirmation_msg = _action_result_message(tool, args, result)
         await asyncio.to_thread(
             lambda: client.table("messages").insert({
