@@ -16,7 +16,9 @@ export function showFailedReply(hasReply: boolean, loopBreak: boolean): boolean 
   return hasReply && loopBreak;
 }
 
-/** Rows from `agent_turns` end a turn with a problem when any is a loop_break. */
-export function hasLoopBreak(rows: readonly { type: string }[]): boolean {
-  return rows.some((row) => row.type === "loop_break");
+/** Rows from `agent_turns` end a turn with a problem when any is a loop_break.
+ *  A write-tier halt is also a loop_break, but it is the normal "waiting for your
+ *  approval" stop, not a problem. */
+export function hasLoopBreak(rows: readonly { type: string; error?: string | null }[]): boolean {
+  return rows.some((row) => row.type === "loop_break" && row.error !== "write-tier-halt");
 }

@@ -31,6 +31,8 @@ test("loop_break rows are detected and ordinary rows are not", () => {
   assert.equal(hasLoopBreak([{ type: "thought" }, { type: "tool_call" }, { type: "final" }]), false);
   assert.equal(hasLoopBreak([{ type: "thought" }, { type: "loop_break" }]), true);
   assert.equal(hasLoopBreak([]), false);
+  assert.equal(hasLoopBreak([{ type: "loop_break", error: "write-tier-halt" }]), false);
+  assert.equal(hasLoopBreak([{ type: "loop_break", error: "cap-hit" }]), true);
 });
 
 test("every row type other than loop_break is ignored", () => {

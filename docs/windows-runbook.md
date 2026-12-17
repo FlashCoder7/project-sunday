@@ -319,6 +319,11 @@ laptop holds is the container, its logs and `./data`.
 
 ## 9. Local hub scripts
 
+> **Not yet.** These are for after the database moves to the laptop
+> (`docs/design/local-hub.md`). Today the worker uses the hosted database, so
+> rebuild it with `docker compose up -d --build` only and do not run
+> `start-hub.ps1` (it starts a local database nothing reads).
+
 Three scripts in `scripts/windows/` run the local hub on Windows. None of them
 contains a password, token, URL or clone path. Run them from the repo folder in
 PowerShell. If you schedule them, use the full path of your clone; the task
