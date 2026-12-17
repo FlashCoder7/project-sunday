@@ -60,3 +60,30 @@
   overflow-wrap: anywhere;
 }
 .health-log-time { flex-shrink: 0; }
+
+/* Worker build and heartbeat age (PS-74). */
+.health-worker-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.health-worker-stale {
+  border-color: var(--color-danger);
+}
+.health-worker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.health-worker-build {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.health-worker-stale .health-worker-build { color: var(--color-danger-text); }
+.health-worker-seen { margin-top: 2px; }
+.health-worker-skel {
+  display: block;
+  height: 5.25rem;
+  border-radius: var(--radius-lg);
+}
