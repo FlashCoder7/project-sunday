@@ -1,0 +1,38 @@
+/* Board page additions (PS-59): pull to refresh. Tokens only. */
+.board-page {
+  padding: var(--space-4) var(--space-5);
+  overscroll-behavior-y: contain;
+}
+
+.board-head-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.board-pull {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.board-pull[data-phase="ready"] { color: var(--color-primary); }
+
+.board-pull-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  animation: board-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes board-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .board-pull-spin { animation: none; }
+}
