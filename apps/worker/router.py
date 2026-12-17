@@ -432,7 +432,8 @@ def build_contents(history: list[dict], message: str, thread_summary: str = "") 
     return contents
 
 
-async def route_turn(client: Client, contents: list, user_id: str, gemini_api_key: str) -> dict:
+async def route_turn(client: Client, contents: list, user_id: str, gemini_api_key: str,
+                     thinking_level: str | None = None) -> dict:
     """One think step: the budget gate, then the Gemini tier cascade over `contents`.
 
     Returns exactly one of:
@@ -466,6 +467,7 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
 
     # Start the cascade from whatever tier pick_model said was available.
     GEMINI_TIER_ORDER = [GEMINI_MODEL, GEMINI_LITE_MODEL]
+    level = GEMINI_THINKING_LEVEL if thinking_level is None else thinking_level
     start = (GEMINI_TIER_ORDER.index(budget_model)
              if budget_model in GEMINI_TIER_ORDER else len(GEMINI_TIER_ORDER))
     models_to_try = GEMINI_TIER_ORDER[start:]
@@ -485,8 +487,7 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
                         tools=gemini_tools,
                         max_output_tokens=GEMINI_MAX_TOKENS,
                         temperature=GEMINI_TEMPERATURE,
-                        thinking_config=(types.ThinkingConfig(thinking_level=GEMINI_THINKING_LEVEL)
-                                         if GEMINI_THINKING_LEVEL else None),
+                        thinking_config=(types.ThinkingConfig(thinking_level=level) if level else None),
                     )
                 )
             )
