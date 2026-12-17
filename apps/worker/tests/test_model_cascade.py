@@ -103,6 +103,12 @@ async def run():
     reset(flash=DAILY_FLASH_LIMIT, lite=DAILY_LITE_LIMIT, nvidia=DAILY_NVIDIA_LIMIT, ollama=False)
     check("nothing left → EXHAUSTED", await pick(), "EXHAUSTED")
 
+    print("\n── quick messages prefer Flash-Lite ──────────────────")
+    reset()
+    check("prefer_lite with Lite free → Flash-Lite", await pick_model(CLIENT, "user-a", prefer_lite=True), GEMINI_LITE_MODEL)
+    reset(lite=DAILY_LITE_LIMIT)
+    check("prefer_lite but Lite spent → still Flash", await pick_model(CLIENT, "user-a", prefer_lite=True), GEMINI_MODEL)
+
     print("\n── an unset NVIDIA key skips the tier, not the turn ──")
     reset(flash=DAILY_FLASH_LIMIT, lite=DAILY_LITE_LIMIT, nvidia_key="", groq_key="g")
     check("no NVIDIA key → straight to Groq", await pick(), GROQ_MODEL)

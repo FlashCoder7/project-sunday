@@ -169,7 +169,7 @@ async def run():
                turn.get("provider") in ("groq", "ollama"), turn.get("provider"))
 
     print("\n── route_turn hands an exhausted Gemini day to NVIDIA ─")
-    async def picks_nvidia(client, user_id, allow_flash=True):
+    async def picks_nvidia(client, user_id, allow_flash=True, prefer_lite=False):
         return NVIDIA_MODEL
 
     original_pick, original_turn = router.pick_model, router._nvidia_turn

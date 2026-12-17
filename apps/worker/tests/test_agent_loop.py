@@ -87,7 +87,8 @@ class Harness:
     """Runs the real loop against a scripted sequence of model responses."""
 
     def __init__(self, script, registry=None, tiers=None, max_iters=None, degraded=None,
-                 thread_id=None):
+                 thread_id=None, message="test message"):
+        self.message = message
         self.script = list(script)
         self.registry = registry or {}
         self.tiers = tiers or {}
@@ -101,7 +102,8 @@ class Harness:
         self.contents_seen = []
         self.degraded_calls = []
 
-    async def _route_turn(self, client, contents, user_id, key, thinking_level=None):
+    async def _route_turn(self, client, contents, user_id, key, thinking_level=None, prefer_lite=False):
+        self.prefer_lite_seen = prefer_lite
         self.calls_made += 1
         # Snapshot how many turns the model is being shown each round.
         self.contents_seen.append(len(contents))
@@ -130,7 +132,7 @@ class Harness:
         try:
             return asyncio.run(run_agent_loop(
                 self.client,
-                message="test message",
+                message=self.message,
                 history=[],
                 user_id="11111111-1111-1111-1111-111111111111",
                 message_id="22222222-2222-2222-2222-222222222222",
@@ -575,6 +577,14 @@ check("a thread with no summary yields empty", asyncio.run(
     fetch_thread_summary(SummaryClient([{"summary": ""}]), "T1")), "")
 check("a failing read never fails the turn", asyncio.run(
     fetch_thread_summary(SummaryClient(boom=True), "T1")), "")
+
+print("\n── quick messages take the fast model ──────────────────")
+h = Harness([model_says_text("Hi!")], message="hi")
+h.run()
+check("'hi' asks the router for Flash-Lite", h.prefer_lite_seen, True)
+h = Harness([model_says_text("Here is a plan.")], message="plan my week around the dentist and gym")
+h.run()
+check("a planning request keeps the full model", h.prefer_lite_seen, False)
 
 print()
 if failures:
