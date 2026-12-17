@@ -18,7 +18,8 @@ function Read-SundayEnv([string]$Path) {
 
 function Invoke-SundayRest($Env, [string]$Method, [string]$PathAndQuery, $Body = $null) {
     $h = @{ apikey = $Env.SUPABASE_SERVICE_ROLE_KEY; Authorization = "Bearer $($Env.SUPABASE_SERVICE_ROLE_KEY)"; Prefer = "return=representation" }
-    $p = @{ Method = $Method; Uri = "$($Env.SUPABASE_URL.TrimEnd('/'))/rest/v1/$PathAndQuery"; Headers = $h; TimeoutSec = 20 }
+    $p = @{ Method = $Method; Uri = "$($Env.SUPABASE_URL.TrimEnd('/'))/rest/v1/$PathAndQuery"; Headers = $h; TimeoutSec = 20; UserAgent = "sunday-deploy" }
+    # PowerShell's default Mozilla User-Agent made Supabase refuse the secret key ("Forbidden use of secret API key in browser").
     if ($null -ne $Body) { $p.Body = ($Body | ConvertTo-Json -Compress); $p.ContentType = "application/json" }
     Invoke-RestMethod @p
 }

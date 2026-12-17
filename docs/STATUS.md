@@ -6,11 +6,14 @@ Updated 2026-12-17 by the lead.
 ## Live
 - **Web (Vercel):** builds from `main` on every merge.
 - **Database (Supabase, hosted):** migrations up to `20261217140000_overdue_push` applied.
-- **Worker (Windows laptop, Docker):** heartbeat `3afc224` (#141). **Behind main.**
+- **Worker (Windows laptop, Docker):** heartbeat `eb296f4` (deployed 2026-12-18 with deploy.ps1).
 
-## Merged but not running until the worker is redeployed
-#142 fast model for short messages · #147 overdue push · #148 chat slow/failed line, Health worker card · #149 calendar refresh after approval · #153 hub-script stderr fix · #155 Health errors, Board thumbs, QA sweep, scope-chip contrast.
-Web-only changes in these are live already; the worker parts are not.
+## Measured (smoke-chat.ps1, 2026-12-18, worker eb296f4)
+| Message | Reply | Model | Model rounds |
+|---|---|---|---|
+| hi | 6.3 s | Flash-Lite | 1 round, 2.5 s |
+| What is on my calendar tomorrow? | 100.1 s | Flash | 2 rounds: 17.4 s + 79.0 s |
+The 79 s round is a single slow Gemini call (retries add at most 6 s). PS-82 step 1 caps a round at 30 s and falls to Flash-Lite. Re-measure after the next deploy.
 
 ## How to deploy (laptop, PowerShell, repo folder)
 ```powershell
@@ -26,7 +29,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\smoke-chat
 
 ## Not verified yet
 - **#149** refresh after approval: not yet seen against the real calendar.
-- **#142** reply times: no real measurement yet; record them from `smoke-chat.ps1` here.
 - **#147** overdue push: first real run is the next 08:45 Sydney; the phone has no ntfy app, so it shows in the bell only.
 - **Budget test** (`test_budget_gate.py`): needs the live database; not run in CI.
 - **Windows PowerShell 5.1:** scripts are tested on PowerShell 7.4 (Linux) only.
