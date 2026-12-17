@@ -17,18 +17,18 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-39 | Convert **Approvals** (`approvals/page.tsx`): see spec below | F | PR #116 |
 | PS-40 | Convert **Tasks** (`tasks/page.tsx`): see spec below | F | PR #117 |
 | PS-41 | Convert **Schedule** (lives under Today): primitives, 44px targets, loading/empty/error, pure date helpers with tests | F | PR #120 |
-| PS-42a | Convert **Travel** page: primitives, 44px targets, token-only CSS, loading/empty/warning/error states | F | PR #122 |
-| PS-42b | Convert **Travel** OptionCard and Services to the primitives | F | todo |
+| PS-42a | Convert **Travel** page: primitives, 44px targets, token-only CSS, loading/empty/warning/error states | F | merged |
+| PS-42b | Convert **Travel** OptionCard and Services to the primitives | F | merged |
 | PS-43 | Traces into Settings (row in Settings, gone from More), then convert it to the primitives | F | merged |
-| PS-44 | Convert **Health** to the primitives; no emoji icons | F | PR #127 |
-| PS-45 | Convert **Settings** and Saved places; Profile off Tailwind zinc onto tokens | F | PR #128 |
+| PS-44 | Convert **Health** to the primitives; no emoji icons | F | merged |
+| PS-45 | Convert **Settings** and Saved places; Profile off Tailwind zinc onto tokens | F | merged |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | merged |
 | PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | PR #132 |
 | PS-65 | Chat actions made visible: approval cards read as what they are (calendar day/time/place/people, email preview, tasks, reminders); two new chat starters | F | PR #121 |
 | PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | merged |
 | PS-62 | **Local fallback speed pack** from PS-61: explicit `num_ctx` 8192, temperature 0.2, `think:false`, windowed messages, `qwen3.5:4b` default (all env-overridable) | F | merged |
 | PS-63 | **GPU runbook**: Device Manager code 31 repair (repeatable), the measured context/VRAM ladder and what fits in 8 GB | F | PR #111 |
-| PS-72 | **Traces show why a run failed**: on the Traces page every `loop_break` and every step with `error` shows its error text (plain text, cut to 300 characters, tap to expand), not only a verdict chip. Web only. Tests for the cutting helper | F | PR #136 |
+| PS-72 | **Traces show why a run failed**: on the Traces page every `loop_break` and every step with `error` shows its error text (plain text, cut to 300 characters, tap to expand), not only a verdict chip. Web only. Tests for the cutting helper | F | merged |
 | PS-73 | **Chat says when it is slow or failed**: after 20 s without a reply show "Still working, this is taking longer than usual"; if the turn ends with a `loop_break`, show one plain line under the reply ("I hit a problem on the way; details are in Traces", link). Small hook-in on `chat/page.tsx`, logic in a pure `.ts` with tests | F | todo |
 | PS-74 | **Health shows the worker's build and age**: version from `mac_heartbeat`, "last seen n min ago", and a red state when older than 3 minutes. Web only | F | todo |
 | PS-75 | **Review fixes after #125 to #128**: #125 `aria-controls` points at a list that is not rendered when collapsed; #127 the Timeline must hide on a failed *read* only, not on a failed write; #128 restore the per-scope coloured chips, use an explicit error state instead of `message.startsWith("Error")`, and use `min-height` for the profile textarea at 390px. One PR per page | F | todo |
