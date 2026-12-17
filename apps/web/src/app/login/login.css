@@ -1,0 +1,29 @@
+/* Login page. Layout and labels only; shared classes carry the controls. */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - var(--nav-top-total));
+  padding: var(--space-6);
+}
+.login-form {
+  width: 100%;
+  max-width: 340px;
+}
+.login-head { margin-bottom: var(--space-2); }
+.login-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
+}
+.login-label { font-weight: 500; }
+.login-submit {
+  width: 100%;
+  font-size: var(--text-md);
+}
+/* --color-primary-hover with dark text is 4.40:1; keep the checked fill. */
+.login-form .login-submit:hover:not(:disabled) {
+  background: var(--color-primary);
+}

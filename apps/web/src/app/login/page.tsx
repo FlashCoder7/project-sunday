@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import "./login.css";
 
 function LoginPageInner() {
   const router = useRouter();
@@ -35,70 +36,54 @@ function LoginPageInner() {
   };
 
   return (
-    <div style={{
-      display: "flex", alignItems: "center", justifyContent: "center",
-      minHeight: "calc(100dvh - var(--nav-top-total))", padding: "var(--space-6)",
-    }}>
-      <div style={{
-        width: "100%", maxWidth: "340px",
-        display: "flex", flexDirection: "column", gap: "var(--space-4)",
-      }}>
-        <div style={{ marginBottom: "var(--space-2)" }}>
-          <h1 style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "1rem", fontWeight: 500, color: "var(--color-primary)",
-            marginBottom: "var(--space-1)",
-          }}>
-            Project Sunday
-          </h1>
-          <p style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
-            Sign in to continue.
-          </p>
+    <div className="login-page">
+      <div className="login-form col gap-4">
+        <div className="login-head">
+          <h1 className="login-title">Project Sunday</h1>
+          <p className="t-sm muted">Sign in to continue.</p>
         </div>
 
-        <input
-          type="email"
-          autoComplete="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="field"
-        />
-        <input
-          type="password"
-          autoComplete="current-password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") handleSubmit();
-          }}
-          className="field"
-        />
+        <div className="col gap-1">
+          <label htmlFor="login-email" className="login-label t-sm muted">
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="field"
+          />
+        </div>
+        <div className="col gap-1">
+          <label htmlFor="login-password" className="login-label t-sm muted">
+            Password
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSubmit();
+            }}
+            className="field"
+          />
+        </div>
 
         {error && (
-          <div style={{
-            fontSize: "0.8125rem",
-            color: "var(--color-danger)",
-            background: "rgba(196, 77, 77, 0.08)",
-            padding: "var(--space-3) var(--space-4)",
-            borderRadius: "var(--radius-md)",
-          }}>
+          <div className="error-bar" role="alert">
             {error}
           </div>
         )}
 
         <button
+          type="button"
           onClick={handleSubmit}
           disabled={loading || !email || !password}
-          style={{
-            background: "var(--color-primary)", color: "#fff", border: "none",
-            borderRadius: "var(--radius-lg)", padding: "var(--space-3) var(--space-4)",
-            fontSize: "0.9375rem", fontWeight: 500,
-            cursor: loading || !email || !password ? "not-allowed" : "pointer",
-            opacity: loading || !email || !password ? 0.5 : 1,
-            transition: "opacity 150ms",
-          }}
+          className="btn btn-primary login-submit"
         >
           {loading ? "Signing in…" : "Sign in"}
         </button>
