@@ -60,7 +60,7 @@
 /* 16px, not the code-sized 14px: an input under 16px makes iOS zoom the page
    on focus, and the facts are read far more often than they are typed. */
 .profile-textarea {
-  height: 400px;
+  min-height: 400px;
   padding: var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--text-md);
@@ -114,9 +114,28 @@
   gap: var(--space-2);
   flex-wrap: wrap;
 }
-/* One neutral chip for every scope: the warm palette has no seven hues, and a
-   rule's scope is a word to read, not a colour to decode. */
-.rules-meta .chip { text-transform: uppercase; letter-spacing: 0.04em; }
+/* Per-scope coloured chips (PS-75). Every colour is derived from a token in
+   globals.css with color-mix; no new palette colours are introduced. */
+.rules-meta .chip {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--color-text-muted);
+}
+.rules-meta .chip[data-scope="general"] { color: var(--color-text-muted); }
+.rules-meta .chip[data-scope="code"] { color: var(--color-primary); }
+.rules-meta .chip[data-scope="calendar"] {
+  color: color-mix(in srgb, var(--color-primary) 45%, var(--color-danger-text));
+}
+.rules-meta .chip[data-scope="email"] { color: var(--color-warning); }
+.rules-meta .chip[data-scope="tasks"] { color: var(--color-success); }
+.rules-meta .chip[data-scope="news"] {
+  color: color-mix(in srgb, var(--color-primary) 55%, var(--color-text));
+}
+.rules-meta .chip[data-scope="health"] { color: var(--color-danger-text); }
+.rules-meta .chip[data-scope="travel"] {
+  color: color-mix(in srgb, var(--color-success) 55%, var(--color-primary));
+}
 .rules-source,
 .rules-weight {
   font-size: var(--text-2xs);

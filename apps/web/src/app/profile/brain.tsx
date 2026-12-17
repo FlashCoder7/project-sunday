@@ -70,7 +70,7 @@ export default function BrainPanel({
               <p className="rules-text">{d.directive}</p>
 
               <div className="rules-meta">
-                <span className="chip">{d.scope}</span>
+                <span className="chip" data-scope={d.scope}>{d.scope}</span>
                 <span className="rules-source">
                   {d.source === "inferred" ? "inferred" : "you asked"}
                 </span>
