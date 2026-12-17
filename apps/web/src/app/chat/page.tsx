@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/client";
@@ -13,6 +13,9 @@ import CommandPalette from "./CommandPalette";
 import ThreadSheet from "./ThreadSheet";
 import { LiveSteps, StepChip, useLiveSteps } from "./LiveSteps";
 import VoiceButton from "./VoiceButton";
+import { ChatSkeleton } from "./ChatSkeleton";
+import MessageSheet from "./MessageSheet";
+import { isNearBottom, nextPill } from "./scroll";
 import "./chat.css";
 import { topicDrift } from "./drift";
 import {
@@ -47,6 +50,10 @@ function isMessage(x: unknown): x is Message {
   );
 }
 
+// Stable empty list: an inline `[]` in the derived messages below would give
+// the timeline memo a new dependency on every render.
+const EMPTY_MESSAGES: Message[] = [];
+
 /* ── Timestamp formatter ────────────────────────────────── */
 function formatTime(iso: string): string {
   try {
@@ -69,11 +76,20 @@ function Typing() {
 /* ── Message ───────────────────────────────────────────────
    You: a bubble on the right. Sunday: plain text, full width. The time is always
    visible under the message (it used to hide behind an invisible tap). */
-function MessageRow({ msg }: { msg: Message }) {
+function MessageRow({ msg, onOpenActions }: { msg: Message; onOpenActions: () => void }) {
   const isUser = msg.role === "user";
   const model = !isUser && msg.model_used && msg.model_used !== "system" ? ` · ${msg.model_used}` : "";
+  const preview = msg.content.replace(/\s+/g, " ").trim().slice(0, 40);
+  // PS-59: tapping the message opens Copy / Make a task. Links still open,
+  // and selecting text does not count as a tap.
+  const onTap = (e: MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("a, button")) return;
+    if (window.getSelection()?.toString()) return;
+    onOpenActions();
+  };
   return (
-    <div className={`msg ${isUser ? "msg-user" : "msg-assistant"}`}>
+    <div className={`msg ${isUser ? "msg-user" : "msg-assistant"}`} onClick={onTap}>
       <div className={isUser ? "msg-bubble" : "msg-text"}>
         <div className="markdown-body">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
@@ -82,6 +98,15 @@ function MessageRow({ msg }: { msg: Message }) {
       {/* Server and browser format a local time differently; the time is right on first paint. */}
       <div className="msg-meta">
         <span suppressHydrationWarning>{formatTime(msg.created_at)}</span>{model}
+        <button
+          type="button"
+          className="msg-actions-btn"
+          aria-label={preview ? `Message actions: ${preview}` : "Message actions"}
+          aria-haspopup="dialog"
+          onClick={(e) => { e.stopPropagation(); onOpenActions(); }}
+        >
+          <Icon name="more" size={16} />
+        </button>
       </div>
     </div>
   );
@@ -100,7 +125,13 @@ export default function ChatPage() {
   // Stable client instance — avoids reconstructing on every render.
   const supabase = useMemo(() => createClient(), []);
 
-  const [messages, setMessages] = useState<Message[]>([]);
+  // Messages are stamped with the thread they belong to. The open thread is
+  // derived (pinning can change the default), so an unstamped array could show
+  // one thread's messages under another thread's header.
+  const [messagesState, setMessagesState] = useState<{ threadId: string | null; rows: Message[] }>({
+    threadId: null,
+    rows: [],
+  });
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   // The thread a reply is awaited in. Derived with the last message below, so it
@@ -117,6 +148,8 @@ export default function ChatPage() {
   const [workerOffline, setWorkerOffline] = useState(false);
   const [connStatus, setConnStatus] = useState<"connected" | "reconnecting" | "error">("reconnecting");
   const [threads, setThreads] = useState<Thread[]>([]);
+  // PS-59: until the thread list lands, the empty state would flash "Hey there".
+  const [threadsLoaded, setThreadsLoaded] = useState(false);
   // Which thread the user picked. The open one is derived below rather than
   // stored, so archiving or deleting the open thread falls back by itself.
   const [pickedThreadId, setPickedThreadId] = useState<string | null>(null);
@@ -140,6 +173,14 @@ export default function ChatPage() {
   // PS-60: while the mic is listening the composer is shown as text arrives and
   // stays read-only, so a send cannot race the dictation.
   const [voiceListening, setVoiceListening] = useState(false);
+  // PS-59: the "New message" pill, history loading, and the open message sheet.
+  // The pill is stamped with its thread so a thread change cannot carry it over.
+  const [pill, setPill] = useState<{ threadId: string | null; shown: boolean }>({
+    threadId: null,
+    shown: false,
+  });
+  const [loadedThreadId, setLoadedThreadId] = useState<string | null>(null);
+  const [actionMsgId, setActionMsgId] = useState<string | null>(null);
   const searchSeq = useRef(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The polling fallback below runs inside an interval created once, so it
@@ -193,9 +234,11 @@ export default function ChatPage() {
       if (cancelled) return;
       if (loadErr) {
         setSheetError(threadErrorMessage(loadErr.message));
+        setThreadsLoaded(true);
         return;
       }
       setThreads((data ?? []).filter(isThread));
+      setThreadsLoaded(true);
     })();
     return () => {
       cancelled = true;
@@ -259,27 +302,33 @@ export default function ChatPage() {
     pickedThreadId && activeThreads.some((t) => t.id === pickedThreadId)
       ? pickedThreadId
       : (defaultThread(activeThreads)?.id ?? null);
+  const messages = activeThreadId && messagesState.threadId === activeThreadId ? messagesState.rows : EMPTY_MESSAGES;
+  const showNewMessage = activeThreadId !== null && pill.threadId === activeThreadId && pill.shown;
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const streamRef = useRef<HTMLDivElement>(null);
+  const atBottomRef = useRef(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const threadId = activeThreadId;
 
   useEffect(() => {
     if (!threadId) return;
+    atBottomRef.current = true;
     let cancelled = false;
     const seen = new Set<string>();
 
     const mergeMessages = (rows: Message[]) => {
-      setMessages((prev) => {
+      setMessagesState((prev) => {
+        const base = prev.threadId === threadId ? prev.rows : [];
         const byId = new Map<string, Message>();
-        for (const m of prev) byId.set(m.id, m);
+        for (const m of base) byId.set(m.id, m);
 
         // Return `prev` untouched when the poll brought nothing new. Building a
         // fresh array every 4 seconds gave `messages` a new identity on every
         // poll, which re-ran the scroll effect and yanked the view back to the
         // bottom — making it impossible to read anything but the last message.
-        let changed = false;
+        let changed = prev.threadId !== threadId;
         for (const m of rows) {
           seen.add(m.id);
           const known = byId.get(m.id);
@@ -290,9 +339,12 @@ export default function ChatPage() {
         }
         if (!changed) return prev;
 
-        return Array.from(byId.values()).sort((a, b) =>
-          a.created_at.localeCompare(b.created_at)
-        );
+        return {
+          threadId,
+          rows: Array.from(byId.values()).sort((a, b) =>
+            a.created_at.localeCompare(b.created_at)
+          ),
+        };
       });
     };
 
@@ -304,7 +356,11 @@ export default function ChatPage() {
 
     const loadHistory = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user || cancelled) return;
+      if (cancelled) return;
+      if (!user) {
+        setLoadedThreadId(threadId);
+        return;
+      }
       const { data, error: loadErr } = await supabase
         .from("messages")
         .select("*")
@@ -322,6 +378,7 @@ export default function ChatPage() {
       if (cancelled) return;
       if (loadErr) {
         setError(`Failed to load history: ${loadErr.message}`);
+        setLoadedThreadId(threadId);
         return;
       }
       if (data) {
@@ -331,6 +388,7 @@ export default function ChatPage() {
           clearOfflineTimer();
         }
       }
+      setLoadedThreadId(threadId);
     };
 
     // RLS-filtered Realtime requires the user JWT on the socket.
@@ -471,9 +529,43 @@ export default function ChatPage() {
   // history also drags you to the bottom.
   const lastItem = timeline.length ? timeline[timeline.length - 1] : null;
   const lastItemId = lastItem ? (lastItem.kind === "message" ? lastItem.msg.id : lastItem.action.id) : null;
+  // PS-59: a new item scrolls only when the reader is near the bottom. Otherwise
+  // it raises the "New message" pill instead of yanking them away from what
+  // they were reading.
   useEffect(() => {
+    if (!lastItemId) return;
+    const near = atBottomRef.current;
+    setPill((prev) => ({
+      threadId,
+      shown: nextPill(prev.threadId === threadId ? prev.shown : false, "item", near),
+    }));
+    if (near) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [lastItemId, threadId]);
+
+  const onStreamScroll = () => {
+    const el = streamRef.current;
+    if (!el) return;
+    const near = isNearBottom(el.scrollTop, el.clientHeight, el.scrollHeight);
+    atBottomRef.current = near;
+    setPill((prev) => ({
+      threadId,
+      shown: prev.threadId === threadId ? nextPill(prev.shown, "scroll", near) : false,
+    }));
+  };
+
+  const jumpToLatest = () => {
+    atBottomRef.current = true;
+    setPill({ threadId, shown: false });
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [lastItemId]);
+  };
+
+  const resetChatView = () => {
+    atBottomRef.current = true;
+    setPill({ threadId: null, shown: false });
+    setActionMsgId(null);
+  };
+
+  const closeMessageSheet = useCallback(() => setActionMsgId(null), []);
 
   /* Auto-resize textarea */
   useEffect(() => {
@@ -503,12 +595,18 @@ export default function ChatPage() {
       if (insertErr) throw insertErr;
       // Show the user message immediately; worker reply arrives via Realtime.
       if (data && isMessage(data)) {
+        atBottomRef.current = true;
+        setPill({ threadId: activeThreadId, shown: false });
         setLiveStepsFor(data.id);
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === data.id)) return prev;
-          return [...prev, data].sort((a, b) =>
-            a.created_at.localeCompare(b.created_at)
-          );
+        setMessagesState((prev) => {
+          const base = prev.threadId === activeThreadId ? prev.rows : [];
+          if (base.some((m) => m.id === data.id)) return prev;
+          return {
+            threadId: activeThreadId,
+            rows: [...base, data].sort((a, b) =>
+              a.created_at.localeCompare(b.created_at)
+            ),
+          };
         });
       }
       // Topic drift (PS-11): compare with this thread's rolling summary plus the
@@ -546,7 +644,8 @@ export default function ChatPage() {
       setError(`Could not clear the thread: ${clearErr.message}`);
       return;
     }
-    setMessages([]);
+    setMessagesState({ threadId: activeThreadId, rows: [] });
+    resetChatView();
   };
 
   const activeThread = threads.find((t) => t.id === activeThreadId) ?? null;
@@ -589,13 +688,17 @@ export default function ChatPage() {
       ...prev.map((x) => (x.id === confirmArchiveId ? ({ ...x, status: "archived" } as Thread) : x)),
     ]);
     setPickedThreadId(created.id);
-    setMessages([]);
+    setMessagesState({ threadId: created.id, rows: [] });
+    resetChatView();
     setDrift(false);
     setSheetOpen(false);
   };
 
   const selectThread = (id: string) => {
-    if (id !== activeThreadId) setMessages([]);
+    if (id !== activeThreadId) {
+      setMessagesState({ threadId: id, rows: [] });
+      resetChatView();
+    }
     setPickedThreadId(id);
     setDrift(false);
     setSheetError(null);
@@ -635,7 +738,10 @@ export default function ChatPage() {
     }
     // The open thread is derived, so archiving it falls back to the newest
     // active one by itself; only the messages need clearing.
-    if (activeThreadId === t.id) setMessages([]);
+    if (activeThreadId === t.id) {
+      setMessagesState({ threadId: null, rows: [] });
+      resetChatView();
+    }
     setThreads((prev) =>
       prev.map((x) => (x.id === t.id ? ({ ...x, status: "archived" } as Thread) : x))
     );
@@ -667,7 +773,8 @@ export default function ChatPage() {
       })
     );
     setPickedThreadId(t.id);
-    setMessages([]);
+    setMessagesState({ threadId: t.id, rows: [] });
+    resetChatView();
     setDrift(false);
     setSheetOpen(false);
   };
@@ -728,8 +835,9 @@ export default function ChatPage() {
       return;
     }
     if (activeThreadId === t.id) {
-      setMessages([]);
+      setMessagesState({ threadId: null, rows: [] });
       setPickedThreadId(null);
+      resetChatView();
     }
     setThreads((prev) => prev.filter((x) => x.id !== t.id));
   };
@@ -743,6 +851,8 @@ export default function ChatPage() {
   const connLabel = connStatus === "connected" ? "Connected" : connStatus === "reconnecting" ? "Reconnecting" : "Offline";
   const connClass = connStatus === "connected" ? "conn-ok" : connStatus === "reconnecting" ? "conn-wait" : "conn-bad";
   const canSend = !loading && !voiceListening && !!input.trim() && !!activeThreadId;
+  const historyLoading = !threadsLoaded || (!!threadId && loadedThreadId !== threadId);
+  const actionMsg = actionMsgId ? (messages.find((m) => m.id === actionMsgId) ?? null) : null;
 
   return (
     <div className="chat">
@@ -812,55 +922,69 @@ export default function ChatPage() {
       </header>
 
       {/* Message stream */}
-      <div className="chat-stream">
-        {timeline.length === 0 && !error && (
-          <div className="chat-empty">
-            <h2>{userName ? `Hey, ${userName}.` : "Hey there."}</h2>
-            <p className="t-sm muted" style={{ marginTop: "var(--space-2)" }}>What are we working on?</p>
-            {activeThreadId && (
-              <div className="starters">
-                {STARTERS.map((st) => (
-                  <button key={st.label} className="starter" onClick={() => { void send(st.text); }} disabled={loading || voiceListening}>
-                    <Icon name={st.icon} size={20} />
-                    <span>{st.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+      <div className="chat-stream-wrap">
+        <div className="chat-stream" ref={streamRef} onScroll={onStreamScroll}>
+          {historyLoading ? (
+            <ChatSkeleton />
+          ) : (
+            <>
+              {timeline.length === 0 && !error && (
+                <div className="chat-empty">
+                  <h2>{userName ? `Hey, ${userName}.` : "Hey there."}</h2>
+                  <p className="t-sm muted" style={{ marginTop: "var(--space-2)" }}>What are we working on?</p>
+                  {activeThreadId && (
+                    <div className="starters">
+                      {STARTERS.map((st) => (
+                        <button key={st.label} className="starter" onClick={() => { void send(st.text); }} disabled={loading || voiceListening}>
+                          <Icon name={st.icon} size={20} />
+                          <span>{st.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {timeline.map((item) => {
+                if (item.kind === "action") {
+                  return (
+                    <ApprovalCard
+                      key={item.action.id}
+                      action={item.action}
+                      onChanged={() => reloadActionsRef.current()}
+                    />
+                  );
+                }
+                const msg = item.msg;
+                return (
+                  <Fragment key={msg.id}>
+                    <MessageRow msg={msg} onOpenActions={() => setActionMsgId(msg.id)} />
+                    {/* PS-49: the steps while this message has no reply yet, then a
+                        chip into Traces once the answer has landed. */}
+                    {msg.id === liveStepsFor && !liveReply && <LiveSteps lines={liveSteps} />}
+                    {liveReply?.id === msg.id && <StepChip count={liveSteps.length} />}
+                  </Fragment>
+                );
+              })}
+
+              {waiting && liveSteps.length === 0 && <Typing />}
+            </>
+          )}
+
+          {workerOffline && (
+            <div className="chat-notice" role="status">
+              Sunday&apos;s worker looks offline. Your message is saved and will be answered when it reconnects.
+            </div>
+          )}
+
+          <div ref={bottomRef} />
+        </div>
+        {showNewMessage && !historyLoading && timeline.length > 0 && (
+          <button type="button" className="new-msg-pill" onClick={jumpToLatest}>
+            <Icon name="arrow-down" size={16} />
+            New message
+          </button>
         )}
-
-        {timeline.map((item) => {
-          if (item.kind === "action") {
-            return (
-              <ApprovalCard
-                key={item.action.id}
-                action={item.action}
-                onChanged={() => reloadActionsRef.current()}
-              />
-            );
-          }
-          const msg = item.msg;
-          return (
-            <Fragment key={msg.id}>
-              <MessageRow msg={msg} />
-              {/* PS-49: the steps while this message has no reply yet, then a
-                  chip into Traces once the answer has landed. */}
-              {msg.id === liveStepsFor && !liveReply && <LiveSteps lines={liveSteps} />}
-              {liveReply?.id === msg.id && <StepChip count={liveSteps.length} />}
-            </Fragment>
-          );
-        })}
-
-        {waiting && liveSteps.length === 0 && <Typing />}
-
-        {workerOffline && (
-          <div className="chat-notice" role="status">
-            Sunday&apos;s worker looks offline. Your message is saved and will be answered when it reconnects.
-          </div>
-        )}
-
-        <div ref={bottomRef} />
       </div>
 
       {error && (
@@ -900,6 +1024,15 @@ export default function ChatPage() {
         <DriftPrompt
           onDismiss={() => setDrift(false)}
           onNewThread={() => { setDrift(false); void createThread(); }}
+        />
+      )}
+
+      {actionMsg && (
+        <MessageSheet
+          key={actionMsg.id}
+          content={actionMsg.content}
+          supabase={supabase}
+          onClose={closeMessageSheet}
         />
       )}
 

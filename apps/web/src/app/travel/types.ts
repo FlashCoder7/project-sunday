@@ -167,6 +167,22 @@ export function isDriven(option: Option): boolean {
   return DRIVE_STRATEGIES.has(option.strategy ?? "");
 }
 
+/**
+ * Which tone a leg gets.
+ *
+ * Three, not one per mode: the dot beside a leg only has to say whether you
+ * are walking, sitting in a car, or on transit, and "Coach" and "Metro" do
+ * not need to be told apart by colour. A name rather than a colour keeps the
+ * palette in CSS, where every other colour lives.
+ */
+export type LegTone = "walk" | "car" | "transit";
+
+export function legTone(mode: string): LegTone {
+  if (mode === "Walk") return "walk";
+  if (mode === "Drive" || mode === "Dropped off") return "car";
+  return "transit";
+}
+
 /** "7:23 PM" in the user's own timezone, from an ISO string. */
 export function clock(iso: string | null | undefined): string {
   if (!iso) return "";
