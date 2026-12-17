@@ -1,0 +1,17 @@
+/* PS-72: raw error text on Traces. Tokens only. */
+.error-clamp {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--color-danger-text);
+}
+/* A link that is a real control on a phone. */
+.error-clamp-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-1);
+}
