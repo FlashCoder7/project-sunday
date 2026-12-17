@@ -13,25 +13,25 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-13 | Interview card UI (payload `{group,title,facts:[{section,content}],rules:[{directive,scope}]}`) | F | merged |
 | PS-24 | Command palette | F | merged |
 | PS-37 | Replace emoji/glyphs with `Icon`, `aria-label` on icon buttons (skip More and NavBar) | F | merged |
-| PS-38 | Convert **Today** (`app/page.tsx`): see spec below | F | PR #113 |
-| PS-39 | Convert **Approvals** (`approvals/page.tsx`): see spec below | F | PR #116 |
-| PS-40 | Convert **Tasks** (`tasks/page.tsx`): see spec below | F | PR #117 |
-| PS-41 | Convert **Schedule** (lives under Today): primitives, 44px targets, loading/empty/error, pure date helpers with tests | F | PR #120 |
+| PS-38 | Convert **Today** (`app/page.tsx`): see spec below | F | merged |
+| PS-39 | Convert **Approvals** (`approvals/page.tsx`): see spec below | F | merged |
+| PS-40 | Convert **Tasks** (`tasks/page.tsx`): see spec below | F | merged |
+| PS-41 | Convert **Schedule** (lives under Today): primitives, 44px targets, loading/empty/error, pure date helpers with tests | F | merged |
 | PS-42a | Convert **Travel** page: primitives, 44px targets, token-only CSS, loading/empty/warning/error states | F | merged |
 | PS-42b | Convert **Travel** OptionCard and Services to the primitives | F | merged |
 | PS-43 | Traces into Settings (row in Settings, gone from More), then convert it to the primitives | F | merged |
 | PS-44 | Convert **Health** to the primitives; no emoji icons | F | merged |
 | PS-45 | Convert **Settings** and Saved places; Profile off Tailwind zinc onto tokens | F | merged |
 | PS-59 | Chat/Board polish: "New message" pill instead of forced scroll, tap a message for Copy / Make a task, pull to refresh on Board, skeletons | F | merged |
-| PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | PR #132 |
-| PS-65 | Chat actions made visible: approval cards read as what they are (calendar day/time/place/people, email preview, tasks, reminders); two new chat starters | F | PR #121 |
+| PS-60 | Voice memo in: mic button using the browser's speech recognition, text lands in the composer (nothing auto-sent); small `chat/page.tsx` edit, new `VoiceButton.tsx` | F | merged |
+| PS-65 | Chat actions made visible: approval cards read as what they are (calendar day/time/place/people, email preview, tasks, reminders); two new chat starters | F | merged |
 | PS-61 | **Local model research and benchmark** (Freebuff, on the laptop, no code merged except a results note): see below | F | merged |
 | PS-62 | **Local fallback speed pack** from PS-61: explicit `num_ctx` 8192, temperature 0.2, `think:false`, windowed messages, `qwen3.5:4b` default (all env-overridable) | F | merged |
-| PS-63 | **GPU runbook**: Device Manager code 31 repair (repeatable), the measured context/VRAM ladder and what fits in 8 GB | F | PR #111 |
+| PS-63 | **GPU runbook**: Device Manager code 31 repair (repeatable), the measured context/VRAM ladder and what fits in 8 GB | F | merged |
 | PS-72 | **Traces show why a run failed**: on the Traces page every `loop_break` and every step with `error` shows its error text (plain text, cut to 300 characters, tap to expand), not only a verdict chip. Web only. Tests for the cutting helper | F | merged |
 | PS-73 | **Chat says when it is slow or failed**: after 20 s without a reply show "Still working, this is taking longer than usual"; if the turn ends with a `loop_break`, show one plain line under the reply ("I hit a problem on the way; details are in Traces", link). Small hook-in on `chat/page.tsx`, logic in a pure `.ts` with tests | F | todo |
 | PS-74 | **Health shows the worker's build and age**: version from `mac_heartbeat`, "last seen n min ago", and a red state when older than 3 minutes. Web only | F | todo |
-| PS-75 | **Review fixes after #125 to #128**: #125 `aria-controls` points at a list that is not rendered when collapsed; #127 the Timeline must hide on a failed *read* only, not on a failed write; #128 restore the per-scope coloured chips, use an explicit error state instead of `message.startsWith("Error")`, and use `min-height` for the profile textarea at 390px. One PR per page | F | todo |
+| PS-75 | **Review fixes after #125 to #128**: ~~#125 `aria-controls` points at a list that is not rendered when collapsed;~~ (done in #139); #127 the Timeline must hide on a failed *read* only, not on a failed write; #128 restore the per-scope coloured chips, use an explicit error state instead of `message.startsWith("Error")`, and use `min-height` for the profile textarea at 390px. One PR per page | F | todo |
 | PS-76 | **Local hub scripts** (see `docs/design/local-hub.md`): `scripts/windows/backup-db.ps1` (nightly `pg_dump`, 14 days kept, no password in the file: read it from an environment variable), `scripts/windows/start-hub.ps1` (start Docker Desktop, wait for the engine, start the stack and the worker), `scripts/windows/ping-healthcheck.ps1` (one HTTPS ping, URL from `.env`), and runbook steps in `docs/windows-runbook.md`. No hostnames, tokens or paths of the owner in the repo | F | todo |
 | PS-77 | Gemini thought-signature fix and `GEMINI_THINKING_LEVEL` (google-genai 1.75.0): tool-using answers failed on round 2 and the first call took 60 to 85 s | C | PR |
 | PS-78 | **Thinking-level chip in chat**: a small control by the composer (Auto, Quick, Deep) that prepends `/quick` or `/deep` to the next message only; default Auto sends nothing. Web only; the worker already understands `/think <level>`, `/quick`, `/deep` (apps/worker/thinking.py) | F | todo |
@@ -39,11 +39,11 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-80 | **Tasks show progress** (web only): Tasks page rows show `progress_pct` as a thin bar, `next_step` as one line, and a "Needs attention" group at the top (overdue, or open and not touched for 7 days via `last_reviewed_at`/`updated_at`); tapping a row lets the owner set progress (0/25/50/75/100) and edit next step through the existing task update path. Pure grouping helper with tests | F | todo, after PS-83 merged and applied |
 | PS-81 | **Task memory in the prompt, no model call**: a compact digest of open tasks (top 8 by due date and staleness, about 400 characters, cached 30 s) in the system prompt, and a deterministic review job (no model) that flags stale or overdue tasks | C | todo |
 | PS-82 | **Speed pack**: measure per-round latency from the new `[router] ... replied in N ms` lines first; then (a) a no-model fast path for high-confidence commands ("add task ...", "show my tasks"), (b) send only the tool declarations the message can need, (c) run several read-only tool calls in one round, (d) Flash-Lite for simple rounds | C | todo, after the latency data |
-| PS-83 | Edit-before-approve backend: migration (`action_queue.revised_at/original_payload`, `tasks.progress_pct/next_step/last_reviewed_at`), `POST /api/actions/[id]/revise`, note on deny, task_update fields | C | PR |
+| PS-83 | Edit-before-approve backend: migration (`action_queue.revised_at/original_payload`, `tasks.progress_pct/next_step/last_reviewed_at`), `POST /api/actions/[id]/revise`, note on deny, task_update fields | C | merged (#140, migration applied) |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | PR (profile cap + page wording; page already existed) |
-| PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | PR #119 |
+| PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | merged |
 | PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | todo |
 | PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo |
 | PS-52 | Thumbs up/down: table `board_item_feedback` + RLS + SQL tests (migration `20261201120000`) | C | applied |
@@ -53,7 +53,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-55 | Private/free mode: Ollama model picker and badge, 0 of 250 requests; through `budget_gate.py` | C | todo |
 | PS-56 | Sunday writes its own skills: approve-tier only, never from fetched content; **last** | C | todo |
 | PS-57 | Currency trend lines (needs stored daily rates; decide after PS-22) | C | todo |
-| PS-66 | Add `docs/design/local-ai-conductor.md` to the repo, its six rows here, a pointer in `AGENTS.md`. Docs only | F | PR #129 |
+| PS-66 | Add `docs/design/local-ai-conductor.md` to the repo, its six rows here, a pointer in `AGENTS.md`. Docs only | F | merged |
 | PS-67 | Local tool calling: `_ask_ollama` gains an OpenAI-tools path (reuse `_nvidia_tools` / `_nvidia_messages`, `OLLAMA_HOST/v1`) behind `LOCAL_TOOLS=1`; `router.py` only | C | doing (`claude/ps-68-local-first`) |
 | PS-68 | Local-first cascade: `LOCAL_FIRST=1` puts Ollama first in `pick_model` when `_probe_ollama()` is true; `budget_gate.py` | C | doing (`claude/ps-68-local-first`) |
 | PS-69 | `delegate` tool: declaration, `auto` tier, executor that returns `{"delegate": brief}`; the loop runs the next round with `allow_local=False`; `agent_loop.py` | C | doing (`claude/ps-68-local-first`) |
