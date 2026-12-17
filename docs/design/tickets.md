@@ -40,6 +40,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-81 | **Task memory in the prompt, no model call**: a compact digest of open tasks (top 8 by due date and staleness, about 400 characters, cached 30 s) in the system prompt, and a deterministic review job (no model) that flags stale or overdue tasks | C | todo |
 | PS-82 | **Speed pack**: measure per-round latency from the new `[router] ... replied in N ms` lines first; then (a) a no-model fast path for high-confidence commands ("add task ...", "show my tasks"), (b) send only the tool declarations the message can need, (c) run several read-only tool calls in one round, (d) Flash-Lite for simple rounds | C | todo, after the latency data |
 | PS-83 | Edit-before-approve backend: migration (`action_queue.revised_at/original_payload`, `tasks.progress_pct/next_step/last_reviewed_at`), `POST /api/actions/[id]/revise`, note on deny, task_update fields | C | merged (#140, migration applied) |
+| PS-84 | **Push when a task goes overdue** (owner's choice): daily 08:45 job `overdue_check`, no model call; bell row lists titles, push is a doorbell (public topic); once per due date via `tasks.overdue_alerted_for` | C | merged |
 | PS-14 | Planning-context audit | C | todo |
 | PS-22 | Batched board summary | C | todo |
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | PR (profile cap + page wording; page already existed) |

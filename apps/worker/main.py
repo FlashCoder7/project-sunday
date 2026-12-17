@@ -26,7 +26,7 @@ from scheduler import Scheduler
 # The board's scheduled job is in its own package: board/ holds the fetcher
 # contract and must never import the brain. test_board_isolation.py guards that.
 from board import run_board_job
-from jobs import morning_briefing, email_scan, meal_checkin, nightly_maintenance, calendar_prep, task_tracker, cold_storage_archive, send_daily_brief_job, send_daily_brief, sync_calendar_job, travel_watch, travel_preview, travel_learn, refresh_nearby_services
+from jobs import morning_briefing, email_scan, meal_checkin, nightly_maintenance, calendar_prep, task_tracker, overdue_check, cold_storage_archive, send_daily_brief_job, send_daily_brief, sync_calendar_job, travel_watch, travel_preview, travel_learn, refresh_nearby_services
 from executors.base import set_status
 from executors.notify_ops import push_approval, push
 from executors.file_ops import file_read, file_list, file_write
@@ -694,6 +694,7 @@ async def main():
     sched.register_handler("nightly_maintenance", nightly_maintenance)
     sched.register_handler("calendar_prep", calendar_prep)
     sched.register_handler("task_tracker", task_tracker)
+    sched.register_handler("overdue_check", overdue_check)
     sched.register_handler("cold_storage_archive", cold_storage_archive)
     sched.register_handler("daily_brief", send_daily_brief_job)
     sched.register_handler("sync_calendar", sync_calendar_job)

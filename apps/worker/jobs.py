@@ -540,6 +540,49 @@ Write a very short, casual 1-sentence nudge for the chat interface. Be friendly.
         except Exception as e:
             print(f"[task_tracker] failed for user {uid}: {e}")
 
+async def overdue_check(client: Client, gemini_api_key: str) -> None:
+    """Bell + push for tasks that went overdue. No model call.
+
+    The bell row carries the titles (private); the push is only a doorbell,
+    because the ntfy topic is public (see notify_ops).
+    """
+    from executors.notify_ops import notify
+    from overdue import pick_overdue, bell_body
+
+    loc = await asyncio.to_thread(
+        lambda: client.table("user_location").select("user_id, timezone").execute())
+    tz_of = {r["user_id"]: r["timezone"] for r in (loc.data or []) if r.get("user_id") and r.get("timezone")}
+
+    res = await asyncio.to_thread(
+        lambda: client.table("tasks")
+        .select("id, user_id, title, status, due_date, is_archived, overdue_alerted_for")
+        .in_("status", ["open", "in_progress"])
+        .eq("is_archived", False)
+        .not_.is_("due_date", "null")
+        .execute())
+    by_user: dict[str, list] = {}
+    for t in res.data or []:
+        if t.get("user_id"):
+            by_user.setdefault(t["user_id"], []).append(t)
+
+    for uid, tasks in by_user.items():
+        try:
+            today = datetime.now(ZoneInfo(tz_of.get(uid, "Australia/Sydney"))).date()
+        except Exception:
+            today = datetime.now(ZoneInfo("Australia/Sydney")).date()
+        due = pick_overdue(tasks, today)
+        if not due:
+            continue
+        title = "1 task is overdue" if len(due) == 1 else f"{len(due)} tasks are overdue"
+        if not await notify(client, uid, f"⏰ {title}", bell_body(due), also_push=True, priority="high"):
+            continue   # not recorded → not marked, so the next run retries
+        for t in due:
+            await asyncio.to_thread(
+                lambda t=t: client.table("tasks")
+                .update({"overdue_alerted_for": t["due_date"]}).eq("id", t["id"]).execute())
+        print(f"[overdue_check] alerted user {uid} about {len(due)} task(s)")
+
+
 async def cold_storage_archive(client: Client, gemini_api_key: str) -> None:
     print("[cold_storage_archive] starting")
     now_utc = datetime.now(timezone.utc)
