@@ -30,7 +30,17 @@ Last updated: **2026-11-30** (refreshed with the owner; PS-4)
 
 ---
 
-## Priorities (owner, 2026-11-30)
+## Priorities (owner, 2026-12-18) — current
+
+Sunday is the owner's **personal AI for time**: it records what he says, stays on top of calendar, schedule and travel, remembers birthdays, contacts, networking events and small tasks, knows his routine and preferences, and helps prioritise. Everything the chat would record is validated before the app accepts it.
+
+- **Accuracy over free.** Answers short and to the point, but correct, with better context. A local model is opt-in (private/free), never the silent default.
+- **Check-ins:** morning briefing, evening wrap-up, a before-sleep update, and before/after activities. Rule check first; no model call when there is nothing to say.
+- **Procedures:** Sunday learns the owner's way of doing things (first: his transit method), owner-approved, and works well on first use too.
+
+Order: PS-86 prefetch + PS-87 tool subsetting (speed and accuracy) → PS-51 check-ins → PS-88 model picker + local tools + reasoning switch → PS-89 recall → PS-90 chat validation → PS-91 procedures. Freebuff in parallel: PS-54 export, PS-53 UI, QA fixes, PS-71 (low). Cut or folded: PS-14, PS-22, PS-50, PS-55, PS-57, PS-67–70. Database move and Android app come after this list. Live status: `docs/STATUS.md`.
+
+## Priorities (owner, 2026-11-30) — superseded
 
 The test the owner set: **Sunday should take work off the owner's plate and make things easier.** Travel, the news feed and chat are the three that matter most. Nothing here is pushed to the owner; the board is something he opens when he likes.
 

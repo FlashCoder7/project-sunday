@@ -33,33 +33,40 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-74 | **Health shows the worker's build and age**: version from `mac_heartbeat`, "last seen n min ago", and a red state when older than 3 minutes. Web only | F | merged |
 | PS-75 | **Review fixes after #125 to #128**: ~~#125 `aria-controls` points at a list that is not rendered when collapsed;~~ (done in #139); #127 the Timeline must hide on a failed *read* only, not on a failed write; #128 restore the per-scope coloured chips, use an explicit error state instead of `message.startsWith("Error")`, and use `min-height` for the profile textarea at 390px. One PR per page | F | merged |
 | PS-76 | **Local hub scripts** (see `docs/design/local-hub.md`): `scripts/windows/backup-db.ps1` (nightly `pg_dump`, 14 days kept, no password in the file: read it from an environment variable), `scripts/windows/start-hub.ps1` (start Docker Desktop, wait for the engine, start the stack and the worker), `scripts/windows/ping-healthcheck.ps1` (one HTTPS ping, URL from `.env`), and runbook steps in `docs/windows-runbook.md`. No hostnames, tokens or paths of the owner in the repo | F | merged |
-| PS-77 | Gemini thought-signature fix and `GEMINI_THINKING_LEVEL` (google-genai 1.75.0): tool-using answers failed on round 2 and the first call took 60 to 85 s | C | PR |
+| PS-77 | Gemini thought-signature fix and `GEMINI_THINKING_LEVEL` (google-genai 1.75.0): tool-using answers failed on round 2 and the first call took 60 to 85 s | C | merged |
 | PS-78 | **Thinking-level chip in chat**: a small control by the composer (Auto, Quick, Deep) that prepends `/quick` or `/deep` to the next message only; default Auto sends nothing. Web only; the worker already understands `/think <level>`, `/quick`, `/deep` (apps/worker/thinking.py) | F | merged |
 | PS-79 | **Edit an approval, then approve again** (web only, UI part): on `ApprovalCard` an "Edit" button opens a form with ONLY the fields in `lib/approval-edit.ts` (`EDITABLE[action_type]`), posts `{patch}` to `POST /api/actions/[id]/revise` (built, see PS-83), shows the updated card with "Edited" and the same Approve/Deny buttons; errors from the route shown as plain text. "Deny" gets an optional note field posted as `{note}` to the existing deny route (it sends the note to the thread so Sunday proposes a correction). 44px targets, 16px inputs, tests for any pure helper. Do not change the API routes or `lib/approval-edit.ts` (Needs owner if a field is missing) | F | merged |
 | PS-80 | **Tasks show progress** (web only): Tasks page rows show `progress_pct` as a thin bar, `next_step` as one line, and a "Needs attention" group at the top (overdue, or open and not touched for 7 days via `last_reviewed_at`/`updated_at`); tapping a row lets the owner set progress (0/25/50/75/100) and edit next step through the existing task update path. Pure grouping helper with tests | F | merged |
 | PS-81 | **Task memory in the prompt, no model call**: a compact digest of open tasks (top 8 by due date and staleness, about 400 characters, cached 30 s) in the system prompt, and a deterministic review job (no model) that flags stale or overdue tasks | C | merged (review job = PS-84 overdue_check) |
-| PS-82 | **Speed pack**: measure per-round latency from the new `[router] ... replied in N ms` lines first; then (a) a no-model fast path for high-confidence commands ("add task ...", "show my tasks"), (b) send only the tool declarations the message can need, (c) run several read-only tool calls in one round, (d) Flash-Lite for simple rounds | C | todo, after the latency data |
+| PS-82 | **Speed pack**: measure per-round latency from the new `[router] ... replied in N ms` lines first; then (a) a no-model fast path for high-confidence commands ("add task ...", "show my tasks"), (b) send only the tool declarations the message can need, (c) run several read-only tool calls in one round, (d) Flash-Lite for simple rounds | C | steps 1–2 merged (#163, #164); prefetch + tool subsetting = PS-86, PS-87 |
 | PS-83 | Edit-before-approve backend: migration (`action_queue.revised_at/original_payload`, `tasks.progress_pct/next_step/last_reviewed_at`), `POST /api/actions/[id]/revise`, note on deny, task_update fields | C | merged (#140, migration applied) |
 | PS-84 | **Push when a task goes overdue** (owner's choice): daily 08:45 job `overdue_check`, no model call; bell row lists titles, push is a doorbell (public topic); once per due date via `tasks.overdue_alerted_for` | C | merged |
-| PS-14 | Planning-context audit | C | todo |
-| PS-22 | Batched board summary | C | todo |
-| PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | PR (profile cap + page wording; page already existed) |
+| PS-14 | Planning-context audit | C | closed (folded into the speed work, PS-82/86/87) |
+| PS-22 | Batched board summary | C | closed (folded into PS-51 check-ins) |
+| PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | merged |
 | PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | merged |
-| PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | todo |
-| PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo |
-| PS-52 | Thumbs up/down: table `board_item_feedback` + RLS + SQL tests (migration `20261201120000`) | C | applied |
+| PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | closed (replaced by PS-51 check-in schedule) |
+| PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo — next after PS-86/87; schedule per owner 2026-12-18 |
+| PS-52 | Thumbs up/down: table `board_item_feedback` + RLS + SQL tests (migration `20261201120000`) | C | merged |
 | PS-52b | Thumbs up/down UI on Board item rows and the detail sheet: 44px up and down buttons (`Icon`), tap again clears, optimistic with rollback on error; read the owner's votes with one select per box; `.ts` helper with tests for toggle logic. Web only; reads/writes `board_item_feedback` through the user session (never service role). No ranking or model use. Start only after the migration is applied (board row says `applied`) | F | merged |
 | PS-53 | Scheduling preferences (plain text in profile, used when suggesting events) | C | todo |
-| PS-54 | Export all my data (user-session client only, never service role) | C | todo |
-| PS-55 | Private/free mode: Ollama model picker and badge, 0 of 250 requests; through `budget_gate.py` | C | todo |
-| PS-56 | Sunday writes its own skills: approve-tier only, never from fetched content; **last** | C | todo |
-| PS-57 | Currency trend lines (needs stored daily rates; decide after PS-22) | C | todo |
+| PS-54 | Export all my data (user-session client only, never service role) | C | todo (Freebuff) |
+| PS-55 | Private/free mode: Ollama model picker and badge, 0 of 250 requests; through `budget_gate.py` | C | merged into PS-88 |
+| PS-56 | Sunday writes its own skills: approve-tier only, never from fetched content; **last** | C | deferred — see PS-91 |
+| PS-57 | Currency trend lines (needs stored daily rates; decide after PS-22) | C | replaced by PS-92 (accurate live rates; lines dropped) |
 | PS-66 | Add `docs/design/local-ai-conductor.md` to the repo, its six rows here, a pointer in `AGENTS.md`. Docs only | F | merged |
-| PS-67 | Local tool calling: `_ask_ollama` gains an OpenAI-tools path (reuse `_nvidia_tools` / `_nvidia_messages`, `OLLAMA_HOST/v1`) behind `LOCAL_TOOLS=1`; `router.py` only | C | doing (`claude/ps-68-local-first`) |
-| PS-68 | Local-first cascade: `LOCAL_FIRST=1` puts Ollama first in `pick_model` when `_probe_ollama()` is true; `budget_gate.py` | C | doing (`claude/ps-68-local-first`) |
-| PS-69 | `delegate` tool: declaration, `auto` tier, executor that returns `{"delegate": brief}`; the loop runs the next round with `allow_local=False`; `agent_loop.py` | C | doing (`claude/ps-68-local-first`) |
-| PS-70 | Jobs: `job_open`, `job_note`, `job_list` over `tasks` (`category='job'`) plus `/data/jobs/<id>.md`, 4 KB cap per file, oldest lines dropped. Default `OLLAMA_MODEL` to `gemma4:e4b`. Tests in `tests/` | F | todo, after PS-67 |
-| PS-71 | Watchdog into the repo: `scripts/windows/gpu-watchdog.ps1` (reads `NTFY_TOPIC` from `.env`, never prints it), scheduled-task install and removal steps in `docs/windows-runbook.md` | F | todo |
+| PS-67 | Local tool calling: `_ask_ollama` gains an OpenAI-tools path (reuse `_nvidia_tools` / `_nvidia_messages`, `OLLAMA_HOST/v1`) behind `LOCAL_TOOLS=1`; `router.py` only | C | merged into PS-88 (stale branch claude/ps-68-local-first, 22ac007, deleted) |
+| PS-68 | Local-first cascade: `LOCAL_FIRST=1` puts Ollama first in `pick_model` when `_probe_ollama()` is true; `budget_gate.py` | C | merged into PS-88 |
+| PS-69 | `delegate` tool: declaration, `auto` tier, executor that returns `{"delegate": brief}`; the loop runs the next round with `allow_local=False`; `agent_loop.py` | C | merged into PS-88 |
+| PS-70 | Jobs: `job_open`, `job_note`, `job_list` over `tasks` (`category='job'`) plus `/data/jobs/<id>.md`, 4 KB cap per file, oldest lines dropped. Default `OLLAMA_MODEL` to `gemma4:e4b`. Tests in `tests/` | F | cut (task progress + next step cover it) |
+| PS-71 | Watchdog into the repo: `scripts/windows/gpu-watchdog.ps1` (reads `NTFY_TOPIC` from `.env`, never prints it), scheduled-task install and removal steps in `docs/windows-runbook.md` | F | todo (Freebuff; low priority) |
+| PS-86 | **Prefetch obvious lookups**: before the first model round, a rule (no model) spots calendar / tasks / next-trip / weather questions, runs that read tool and hands the model the result, so those answers take 1 round instead of 2. Read-tier tools only | C | todo |
+| PS-87 | **Send only relevant tools**: pick 4–8 tool declarations per message by rule (always-on core + matches), not all ~24; approvals unchanged because each call is still a named tool | C | todo |
+| PS-88 | **Model picker + reasoning switch** (absorbs PS-55, PS-67/68/69): Auto / Gemini / Local (Ollama, e.g. Nemotron Nano on the RTX 4070) with tool calling on local; per-message reasoning on/off; all through `budget_gate.py`. Owner wants accuracy first: Local is opt-in (private/free), never the silent default | C | todo |
+| PS-89 | **Recall past chats**: `recall` read tool over Postgres full-text search of the owner's messages; no model call; returns short dated snippets | C | todo |
+| PS-90 | **Chat-to-app validation**: anything the chat would record (task, contact, birthday, habit, event) is shown as a card to confirm or edit before it is saved | C | todo — design with owner |
+| PS-91 | **Procedures ("skills")**: owner-approved step lists loaded only when a message matches (e.g. the owner's transit method: direct route, then stops near origin and destination, mixed bus/train options, compare waits and realtime). First one written from the owner's example; Sunday may *propose* new ones, approve-tier, never from fetched content | C | todo — after PS-89 |
+| PS-92 | **Accurate live currency rates**: verify source freshness and show the rate's timestamp; trend lines dropped | C | todo |
 | PS-26 to PS-31 | Team phase | C/F | todo, last |
 
 Send questions or blockers in the PR description under "Needs owner", not in chat; Claude reads the board and open PRs on every session.
