@@ -12,6 +12,8 @@ export type EditField = {
 
 const FIELD_LABELS: Record<string, string> = {
   summary: "Title",
+  title: "Task",
+  due_date: "Due date (YYYY-MM-DD)",
   start: "Start",
   end: "End",
   location: "Location",

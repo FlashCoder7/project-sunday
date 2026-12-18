@@ -12,7 +12,8 @@ These are project rules, not preferences. Do not relax them without asking:
   through `pick_model` / `check_and_increment`. The free tier is ~250
   requests/day and every code path shares it.
 - **No autonomous writes.** Write-tier tools queue to `action_queue` and wait
-  for approval in the UI. `auto` tier is for reads plus task create/update.
+  for approval in the UI. `auto` tier is for reads plus task update; `task_create` is approve-tier
+  (owner, 2026-12-18: everything the chat records is confirmed first, PS-90).
 - **Email is drafted, never sent.** Calendar events are suggested, never booked
   unattended.
 - **Soft-delete only** for tasks and messages.

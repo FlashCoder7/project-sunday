@@ -11,9 +11,10 @@ export const EDITABLE: Record<string, readonly string[]> = {
   gmail_draft: ["to", "subject", "body"],
   schedule_reminder: ["message", "remind_at_iso"],
   save_place: ["label", "address"],
+  task_create: ["title", "due_date", "description"],
 };
 
-const TIME_FIELDS = new Set(["start", "end", "remind_at_iso"]);
+const TIME_FIELDS = new Set(["start", "end", "remind_at_iso", "due_date"]);
 const MAX_LEN = 4000;
 const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/;
 

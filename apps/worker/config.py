@@ -183,7 +183,7 @@ TOOL_TIER_MAP = {
     "gmail_draft":          "approve",
     "gmail_send":           "hold",
     # Tasks
-    "task_create":          "auto",
+    "task_create":          "approve",   # owner 2026-12-18: everything the chat records is confirmed first (PS-90)
     "task_update":          "auto",
     "task_list":            "auto",
     # Web
