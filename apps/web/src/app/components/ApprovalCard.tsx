@@ -10,6 +10,7 @@ import Icon, { type IconName } from "./Icon";
 import "./ApprovalCard.css";
 
 const KICKER_ICON: Record<string, IconName> = {
+  Task: "tasks",
   Calendar: "calendar",
   "Email draft": "edit",
   "Remember a rule": "pin",

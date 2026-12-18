@@ -161,13 +161,15 @@ export function summarise(a: Pick<Action, "action_type" | "payload">, locale?: s
       };
     }
     case "task_create":
+      // The editable fields are the task itself: title becomes the card title,
+      // due date and notes are the only rows. Category and priority are still
+      // carried in the payload for the worker, but they are not what the owner
+      // is being asked to confirm here.
       return {
         kicker: "Task",
         title: str(p.title) || "New task",
         rows: rows(
           ["Due", day(p.due_date, locale)],
-          ["Category", str(p.category)],
-          ["Priority", str(p.priority)],
           ["Notes", str(p.description)],
         ),
       };

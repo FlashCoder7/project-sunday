@@ -86,13 +86,28 @@ test("firstLines drops blank lines and clips a long line", () => {
 
 /* ── Tasks ────────────────────────────────────────────────── */
 
-test("a new task shows its title, due day, category and priority", () => {
-  const s = summarise(act("task_create", { title: "Send the form", due_date: "2026-12-03", category: "personal", priority: "high" }), "en-AU");
+test("a new task shows its title as the card title with due date and notes rows", () => {
+  const s = summarise(act("task_create", {
+    title: "Send the form",
+    due_date: "2026-12-03",
+    description: "Attach the signed copy",
+    category: "personal",
+    priority: "high",
+  }), "en-AU");
   assert.equal(s.kicker, "Task");
   assert.equal(s.title, "Send the form");
-  assert.equal(s.rows.find((r) => r.label === "Category")!.value, "personal");
-  assert.equal(s.rows.find((r) => r.label === "Priority")!.value, "high");
+  assert.deepEqual(s.rows.map((r) => r.label), ["Due", "Notes"]);
   assert.match(s.rows.find((r) => r.label === "Due")!.value, /3 Dec/);
+  assert.equal(s.rows.find((r) => r.label === "Notes")!.value, "Attach the signed copy");
+  assert.ok(!JSON.stringify(s).includes("category"), "payload extras are not promoted onto the card");
+});
+
+test("a new task without a due date or notes still reads as a task", () => {
+  const s = summarise(act("task_create", { title: "Call the dentist" }), "en-AU");
+  assert.equal(s.kicker, "Task");
+  assert.equal(s.title, "Call the dentist");
+  assert.deepEqual(s.rows, []);
+  assert.equal(summarise(act("task_create", {})).title, "New task");
 });
 
 test("a task change lists only the fields that change", () => {
