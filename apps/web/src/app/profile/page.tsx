@@ -11,7 +11,7 @@ import "./profile.css";
 const BRAIN_MAX_DIRECTIVES = 40;
 
 export default async function ProfilePage() {
-  const [content, directives, interview] = await Promise.all([
+  const [profile, rules, interview] = await Promise.all([
     getProfileContent(),
     getDirectives(),
     getInterviewState(),
@@ -30,17 +30,26 @@ export default async function ProfilePage() {
           </p>
 
           <div className="interview-section">
-            <InterviewView state={interview} />
+            {interview.error ? (
+              <p className="error-bar" role="alert">{interview.error}</p>
+            ) : (
+              <InterviewView state={interview.data} />
+            )}
           </div>
 
           <div id="profile-facts" className="profile-anchor">
-            <ProfileEditor initialContent={content} />
+            {profile.error ? (
+              <p className="error-bar" role="alert">{profile.error}</p>
+            ) : (
+              <ProfileEditor initialContent={profile.data} />
+            )}
           </div>
         </section>
 
         <section id="learned-rules" className="profile-rules">
           <BrainPanel
-            initialDirectives={directives}
+            initialDirectives={rules.data}
+            readError={rules.error}
             maxDirectives={BRAIN_MAX_DIRECTIVES}
           />
         </section>

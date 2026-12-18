@@ -8,6 +8,7 @@
 // headline, so a title cannot disguise where it points.
 
 import { useEffect } from "react";
+import Icon from "../components/Icon";
 import {
   freshness,
   hostOf,
@@ -33,44 +34,19 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
 
   return (
     <button
-      className="card tappable"
+      type="button"
+      className="card tappable board-tile"
       onClick={onOpen}
       aria-label={`${tile.box.title} — ${fresh.label}`}
-      style={{
-        textAlign: "left",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-2)",
-        minHeight: 140,
-        padding: "var(--space-3)",
-      }}
     >
-      <span className="row" style={{ gap: "var(--space-2)", alignItems: "flex-start" }}>
-        <span
-          style={{
-            flex: 1,
-            minWidth: 0,
-            fontSize: "var(--text-2xs)",
-            fontWeight: 600,
-            letterSpacing: "0.04em",
-            textTransform: "uppercase",
-            color: "var(--color-text-muted)",
-          }}
-        >
-          {tile.box.title}
-        </span>
+      <span className="row board-tile-head">
+        <span className="board-tile-title">{tile.box.title}</span>
         {tile.box.last_error && (
           <span
             title="The last fetch failed"
             aria-label="The last fetch failed"
-            style={{
-              width: 6,
-              height: 6,
-              marginTop: 4,
-              borderRadius: "50%",
-              background: "var(--color-danger)",
-              flexShrink: 0,
-            }}
+            role="img"
+            className="board-tile-dot"
           />
         )}
       </span>
@@ -78,30 +54,18 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
       {fxRates ? (
         <FxTileBody rates={fxRates} />
       ) : (
-        <span
-          style={{
-            fontSize: "var(--text-sm)",
-            lineHeight: 1.45,
-            color: lead ? "var(--color-text)" : "var(--color-text-faint)",
-            display: "-webkit-box",
-            WebkitLineClamp: 4,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
-          }}
-        >
+        <span className={`board-tile-lead${lead ? "" : " board-tile-lead-empty"}`}>
           {lead || "Waiting for the first update"}
         </span>
       )}
 
-      <span className="row" style={{ marginTop: "auto", gap: "var(--space-2)", flexWrap: "wrap" }}>
+      <span className="row board-tile-foot">
         <span className="label">{fresh.label}</span>
         {fresh.stale && <span className="chip chip-warning">Stale</span>}
       </span>
 
       {isWatchlist(tile.box) && (
-        <span className="label" style={{ lineHeight: 1.3 }}>
-          {NOT_ADVICE}
-        </span>
+        <span className="label board-tile-note">{NOT_ADVICE}</span>
       )}
     </button>
   );
@@ -133,67 +97,24 @@ export function Detail({
   }, [onClose]);
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 100,
-        background: "rgba(0, 0, 0, 0.5)",
-        display: "flex",
-        alignItems: "flex-end",
-      }}
-    >
+    <div className="scrim board-detail-scrim">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={tile.box.title}
-        style={{
-          width: "100%",
-          maxHeight: "88dvh",
-          overflowY: "auto",
-          background: "var(--color-surface)",
-          borderTop: "1px solid var(--color-border)",
-          borderTopLeftRadius: "var(--radius-xl)",
-          borderTopRightRadius: "var(--radius-xl)",
-          boxShadow: "var(--shadow-lg)",
-          paddingBottom: "calc(var(--space-6) + var(--safe-area-bottom))",
-        }}
+        className="board-detail"
       >
-        <div
-          style={{
-            position: "sticky",
-            top: 0,
-            display: "flex",
-            alignItems: "center",
-            gap: "var(--space-3)",
-            padding: "var(--space-3) var(--space-4)",
-            background: "var(--color-surface)",
-            borderBottom: "1px solid var(--color-border)",
-          }}
-        >
+        <div className="board-detail-head">
           <button
-            className="tap"
+            type="button"
+            className="icon-btn"
             onClick={onClose}
             aria-label="Close"
-            style={{ color: "var(--color-text-muted)" }}
           >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <Icon name="x" size={18} />
           </button>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: "var(--text-md)", fontWeight: 600 }}>{tile.box.title}</div>
+          <div className="board-detail-title-wrap">
+            <div className="board-detail-title">{tile.box.title}</div>
             <div className="label">
               {fresh.label}
               {fresh.stale ? " · stale" : ""}
@@ -201,18 +122,9 @@ export function Detail({
           </div>
         </div>
 
-        <div style={{ padding: "var(--space-4) var(--space-5)" }}>
+        <div className="board-detail-body">
           {tile.box.last_error && (
-            <div
-              style={{
-                padding: "var(--space-2) var(--space-3)",
-                marginBottom: "var(--space-3)",
-                borderRadius: "var(--radius-md)",
-                background: "var(--color-danger-faint)",
-                color: "var(--color-danger)",
-                fontSize: "var(--text-sm)",
-              }}
-            >
+            <div className="error-bar board-detail-error" role="alert">
               Last fetch failed: {tile.box.last_error}
             </div>
           )}
@@ -226,37 +138,26 @@ export function Detail({
           {fxRates ? (
             <FxDetail rates={fxRates} items={tile.items} />
           ) : summary ? (
-            <p style={{ fontSize: "var(--text-md)", lineHeight: 1.65, whiteSpace: "pre-wrap" }}>
-              {summary}
-            </p>
+            <p className="board-summary">{summary}</p>
           ) : tile.items.length === 0 ? (
             // Only when there is nothing at all. With items but no summary yet,
             // the source list below is the box's content, not an empty state.
-            <p className="faint" style={{ fontSize: "var(--text-sm)", lineHeight: 1.6 }}>
+            <p className="faint board-detail-empty">
               Waiting for the first update. This box fills itself on a schedule; nothing to do here.
             </p>
           ) : null}
 
           {!fxRates && tile.items.length > 0 && (
             <>
-              <div
-                className="label"
-                style={{
-                  marginTop: "var(--space-5)",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                }}
-              >
-                Sources
-              </div>
-              <ul style={{ listStyle: "none", marginTop: "var(--space-1)" }}>
+              <div className="label board-sources-label">Sources</div>
+              <ul className="board-sources">
                 {tile.items.map((item: Item) => {
                   const href = safeHttps(item.url);
                   return (
                     <li key={item.id} className="board-item-row">
                       <div className="board-item-body">
-                        <div style={{ fontSize: "var(--text-sm)", lineHeight: 1.45 }}>{item.title}</div>
-                        <div className="label" style={{ marginTop: 3 }}>
+                        <div className="board-source-title">{item.title}</div>
+                        <div className="label board-source-meta">
                           {item.source}
                           {item.published_at ? ` · ${shortAge(item.published_at)}` : ""}
                           {href && (
@@ -266,7 +167,7 @@ export function Detail({
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style={{ color: "var(--color-primary)" }}
+                                className="board-source-link"
                               >
                                 {hostOf(href)}
                               </a>
@@ -288,9 +189,7 @@ export function Detail({
           )}
 
           {isWatchlist(tile.box) && (
-            <p className="label" style={{ marginTop: "var(--space-4)" }}>
-              {NOT_ADVICE}
-            </p>
+            <p className="label board-detail-watch">{NOT_ADVICE}</p>
           )}
         </div>
       </div>

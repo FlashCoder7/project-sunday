@@ -45,7 +45,7 @@ export function FxDetail({ rates, items }: { rates: Rates; items: Item[] }) {
     <div className="fx">
       {anchors.length > 0 && (
         <section aria-label={`What 1 unit of each currency is worth in ${anchors.join(" and ")}`}>
-          <div className="label" style={{ marginBottom: "var(--space-2)" }}>
+          <div className="label fx-label-gap">
             What 1 unit is worth in {anchors.join(" and ")}
           </div>
           <table className="fx-ref">
@@ -75,7 +75,7 @@ export function FxDetail({ rates, items }: { rates: Rates; items: Item[] }) {
       )}
 
       <div>
-        <div className="label" style={{ marginBottom: "var(--space-2)" }}>Convert from</div>
+        <div className="label fx-label-gap">Convert from</div>
         <div className="fx-chips" role="radiogroup" aria-label="Convert from">
           {CURRENCIES.map((c) => (
             <button
@@ -149,13 +149,13 @@ export function FxDetail({ rates, items }: { rates: Rates; items: Item[] }) {
         </div>
       </details>
 
-      <p className="label" style={{ lineHeight: 1.5 }}>
+      <p className="label fx-rates-note">
         Rates against the US dollar from {String(meta.provider ?? "the provider")}
         {meta.date ? `, dated ${String(meta.date)}` : ""}
         {href && (
           <>
             {" ("}
-            <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-primary)" }}>
+            <a href={href} target="_blank" rel="noopener noreferrer" className="fx-source-link">
               {hostOf(href)}
             </a>
             {")"}
