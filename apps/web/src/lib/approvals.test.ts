@@ -110,6 +110,21 @@ test("a new task without a due date or notes still reads as a task", () => {
   assert.equal(summarise(act("task_create", {})).title, "New task");
 });
 
+test("a task note keeps short line breaks and shows long notes in full behind the disclosure", () => {
+  const short = "Bring the signed form.\nAsk for Dr Lee.";
+  const shortCard = summarise(act("task_create", { title: "Visit", description: short }));
+  assert.equal(shortCard.rows.find((r) => r.label === "Notes")!.value, short);
+  assert.equal(shortCard.detail, undefined);
+
+  const long = ("First line of a longer note.\nSecond line with the detail.\n" + "More text ".repeat(20)).trim();
+  const longCard = summarise(act("task_create", { title: "Send the form", description: long }));
+  const row = longCard.rows.find((r) => r.label === "Notes")!;
+  assert.ok(row.value.endsWith("…"), "the row is shortened for the card");
+  assert.match(row.value, /^First line/);
+  assert.equal(longCard.detail, long, "the full queued note is not hidden");
+  assert.equal(longCard.detailLabel, "Show full notes");
+});
+
 test("a task change lists only the fields that change", () => {
   const s = summarise(act("task_update", { task_id: "t-1", status: "done" }));
   assert.equal(s.kicker, "Task");
