@@ -46,11 +46,11 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | merged |
 | PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | merged |
 | PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | closed (replaced by PS-51 check-in schedule) |
-| PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo — owner 2026-12-18: 07:30 briefing, 18:00 wrap-up, 22:00 before-sleep (Sydney); before each event: prep + leave time; after: quick capture. Rule check first, no model call when nothing to say |
+| PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo — owner 2026-12-18: 07:30 briefing, 18:00 wrap-up, 22:00 before-sleep (Sydney); before each event: prep + leave time; after: quick capture. Before each event, re-check it in Google Calendar first and say if it is cancelled, moved or as planned (a cancelled event sends no leave alert). Rule check first, no model call when nothing to say |
 | PS-52 | Thumbs up/down: table `board_item_feedback` + RLS + SQL tests (migration `20261201120000`) | C | merged |
 | PS-52b | Thumbs up/down UI on Board item rows and the detail sheet: 44px up and down buttons (`Icon`), tap again clears, optimistic with rollback on error; read the owner's votes with one select per box; `.ts` helper with tests for toggle logic. Web only; reads/writes `board_item_feedback` through the user session (never service role). No ranking or model use. Start only after the migration is applied (board row says `applied`) | F | merged |
 | PS-53 | Scheduling preferences (plain text in profile, used when suggesting events) | C | todo |
-| PS-54 | Export all my data (user-session client only, never service role) | C | todo (Freebuff) |
+| PS-54 | Export all my data (user-session client only, never service role) | C | merged |
 | PS-55 | Private/free mode: Ollama model picker and badge, 0 of 250 requests; through `budget_gate.py` | C | merged into PS-88 |
 | PS-56 | Sunday writes its own skills: approve-tier only, never from fetched content; **last** | C | deferred — see PS-91 |
 | PS-57 | Currency trend lines (needs stored daily rates; decide after PS-22) | C | replaced by PS-92 (accurate live rates; lines dropped) |
@@ -59,7 +59,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-68 | Local-first cascade: `LOCAL_FIRST=1` puts Ollama first in `pick_model` when `_probe_ollama()` is true; `budget_gate.py` | C | merged into PS-88 |
 | PS-69 | `delegate` tool: declaration, `auto` tier, executor that returns `{"delegate": brief}`; the loop runs the next round with `allow_local=False`; `agent_loop.py` | C | merged into PS-88 |
 | PS-70 | Jobs: `job_open`, `job_note`, `job_list` over `tasks` (`category='job'`) plus `/data/jobs/<id>.md`, 4 KB cap per file, oldest lines dropped. Default `OLLAMA_MODEL` to `gemma4:e4b`. Tests in `tests/` | F | cut (task progress + next step cover it) |
-| PS-71 | Watchdog into the repo: `scripts/windows/gpu-watchdog.ps1` (reads `NTFY_TOPIC` from `.env`, never prints it), scheduled-task install and removal steps in `docs/windows-runbook.md` | F | todo (Freebuff; low priority) |
+| PS-71 | Watchdog into the repo: `scripts/windows/gpu-watchdog.ps1` (reads `NTFY_TOPIC` from `.env`, never prints it), scheduled-task install and removal steps in `docs/windows-runbook.md` | F | merged |
 | PS-86 | **Prefetch obvious lookups**: before the first model round, a rule (no model) spots calendar / tasks / next-trip / weather questions, runs that read tool and hands the model the result, so those answers take 1 round instead of 2. Read-tier tools only | C | merged |
 | PS-87 | **Send only relevant tools**: pick 4–8 tool declarations per message by rule (always-on core + matches), not all ~24; approvals unchanged because each call is still a named tool | C | todo |
 | PS-88 | **Model picker + reasoning switch** (absorbs PS-55, PS-67/68/69): Auto / Gemini / Local (Ollama, e.g. Nemotron Nano on the RTX 4070) with tool calling on local; per-message reasoning on/off; all through `budget_gate.py`. Owner wants accuracy first: Local is opt-in (private/free), never the silent default | C | todo |
@@ -67,6 +67,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-90 | **Chat-to-app validation**: anything the chat would record (task, contact, birthday, habit, event) is shown as a card to confirm or edit before it is saved | C | step 1 merged: task_create is approve-tier and editable on the card. Next: contacts, birthdays, habits as approve-tier tools |
 | PS-91 | **Procedures ("skills")**: owner-approved step lists loaded only when a message matches (e.g. the owner's transit method: direct route, then stops near origin and destination, mixed bus/train options, compare waits and realtime). First one written from the owner's example; Sunday may *propose* new ones, approve-tier, never from fetched content | C | todo — after PS-89 |
 | PS-92 | **Accurate live currency rates**: verify source freshness and show the rate's timestamp; trend lines dropped | C | todo |
+| PS-93 | Remaining 390px QA fixes from `docs/design/qa-390.md` (web only) | F | merged |
 | PS-26 to PS-31 | Team phase | C/F | todo, last |
 
 Send questions or blockers in the PR description under "Needs owner", not in chat; Claude reads the board and open PRs on every session.

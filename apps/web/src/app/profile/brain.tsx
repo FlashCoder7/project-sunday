@@ -8,9 +8,11 @@ import "./profile.css";
 export default function BrainPanel({
   initialDirectives,
   maxDirectives,
+  readError = null,
 }: {
   initialDirectives: Directive[];
   maxDirectives: number;
+  readError?: string | null;
 }) {
   const [directives, setDirectives] = useState(initialDirectives);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -39,7 +41,9 @@ export default function BrainPanel({
       <div className="rules-head">
         <h2 className="rules-title">Learned rules</h2>
         <span className="rules-count nums">
-          {directives.length}/{maxDirectives} · {chars.toLocaleString()} chars
+          {readError
+            ? "Unavailable"
+            : `${directives.length}/${maxDirectives} · ${chars.toLocaleString()} chars`}
         </span>
       </div>
 
@@ -55,7 +59,9 @@ export default function BrainPanel({
         </p>
       )}
 
-      {directives.length === 0 ? (
+      {readError ? (
+        <p className="error-bar" role="alert">{readError}</p>
+      ) : directives.length === 0 ? (
         <div className="rules-empty">
           <p className="t-sm muted">Nothing learned yet.</p>
           <p className="t-xs faint rules-empty-hint">

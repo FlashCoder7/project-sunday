@@ -20,16 +20,26 @@ export default function SettingsPage() {
   const router = useRouter();
 
   const [email, setEmail] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [cleared, setCleared] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     const fetchUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!cancelled && user?.email) {
-        setEmail(user.email);
+      try {
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (cancelled) return;
+        if (error || !user) {
+          setEmailError("Could not load your email.");
+          return;
+        }
+        setEmailError(null);
+        setEmail(user.email ?? "");
+      } catch {
+        if (!cancelled) setEmailError("Could not load your email.");
       }
     };
     void fetchUser();
@@ -43,17 +53,32 @@ export default function SettingsPage() {
 
   const handleClearHistory = async () => {
     setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      await supabase
+    setClearError(null);
+    try {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        setClearError("Could not clear chat history: not signed in.");
+        return;
+      }
+      const { error } = await supabase
         .from("messages")
         .update({ is_deleted: true })
         .eq("user_id", user.id);
-
+      if (error) {
+        setClearError(`Could not clear chat history: ${error.message}`);
+        return;
+      }
       setCleared(true);
       setShowConfirm(false);
+    } catch (e) {
+      setClearError(
+        e instanceof Error
+          ? `Could not clear chat history: ${e.message}`
+          : "Could not clear chat history.",
+      );
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
@@ -70,7 +95,13 @@ export default function SettingsPage() {
           <div className="card col gap-3">
             <div>
               <div className="label settings-account-label">Signed in as</div>
-              <div className="t-md settings-email">{email || "Loading…"}</div>
+              {emailError ? (
+                <p className="error-bar" role="alert">{emailError}</p>
+              ) : (
+                <div className="t-md settings-email">
+                  {email === null ? "Loading…" : email || "No email on this account"}
+                </div>
+              )}
             </div>
             <button
               type="button"
@@ -123,7 +154,10 @@ export default function SettingsPage() {
           <div className="section-head">
             <h2 className="t-xs settings-section-title settings-danger-title">Danger zone</h2>
           </div>
-          <div className="card settings-danger-card">
+          <div className="card settings-danger-card col gap-3">
+            {clearError && (
+              <p className="error-bar" role="alert">{clearError}</p>
+            )}
             {cleared ? (
               <p className="t-sm settings-ok">Chat history cleared.</p>
             ) : showConfirm ? (
@@ -140,7 +174,7 @@ export default function SettingsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowConfirm(false)}
+                    onClick={() => { setClearError(null); setShowConfirm(false); }}
                     disabled={loading}
                     className="btn"
                   >
@@ -151,7 +185,7 @@ export default function SettingsPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => setShowConfirm(true)}
+                onClick={() => { setClearError(null); setShowConfirm(true); }}
                 className="btn settings-danger-btn"
               >
                 Clear chat history

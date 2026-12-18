@@ -324,10 +324,10 @@ laptop holds is the container, its logs and `./data`.
 > rebuild it with `docker compose up -d --build` only and do not run
 > `start-hub.ps1` (it starts a local database nothing reads).
 
-Three scripts in `scripts/windows/` run the local hub on Windows. None of them
-contains a password, token, URL or clone path. Run them from the repo folder in
-PowerShell. If you schedule them, use the full path of your clone; the task
-keeps that path on Windows, not in git.
+These scripts in `scripts/windows/` run the local hub and its watchdog on
+Windows. None of them contains a password, token, URL or clone path. Run them
+from the repo folder in PowerShell. If you schedule them, use the full path of
+your clone; the task keeps that path on Windows, not in git.
 
 ### Start the hub
 
@@ -418,3 +418,36 @@ Register-ScheduledTask -TaskName "Sunday healthcheck ping" -Action $action -Trig
 
 The script exits 0 on a 2xx response and 1 on any failure. If the URL is
 missing or is not `https`, it exits with an error and sends nothing.
+
+### GPU watchdog
+
+`gpu-watchdog.ps1` checks for five problems and sends an ntfy alert for each
+one: the NVIDIA display device is missing or failed (Device Manager code 31),
+Ollama is not answering on its local API, a loaded Ollama model is on CPU
+(`size_vram` is 0), the worker container is not running and healthy, or the C:
+drive has less than 5 GB free. It reads `NTFY_TOPIC` from `apps/worker/.env`
+and never prints the topic. One alert is sent per problem per 6 hours; the
+last-sent times are kept in `%LOCALAPPDATA%\Sunday\gpu-watchdog-state.json`,
+outside the repo. Add `-DryRun` to print what it would send without calling
+ntfy or changing the state file.
+
+Run it once by hand, then schedule it every 5 minutes:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\gpu-watchdog.ps1
+
+$repo = (Get-Location).Path
+$action = New-ScheduledTaskAction -Execute "powershell.exe" `
+  -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$repo\scripts\windows\gpu-watchdog.ps1`""
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) `
+  -RepetitionInterval (New-TimeSpan -Minutes 5) `
+  -RepetitionDuration (New-TimeSpan -Days 3650)
+Register-ScheduledTask -TaskName "Sunday GPU watchdog" -Action $action -Trigger $trigger
+```
+
+To remove the scheduled task and its alert history:
+
+```powershell
+Unregister-ScheduledTask -TaskName "Sunday GPU watchdog" -Confirm:$false
+Remove-Item -LiteralPath (Join-Path $env:LOCALAPPDATA "Sunday\gpu-watchdog-state.json") -ErrorAction SilentlyContinue
+```
