@@ -586,6 +586,25 @@ h = Harness([model_says_text("Here is a plan.")], message="plan my week around t
 h.run()
 check("a planning request keeps the full model", h.prefer_lite_seen, False)
 
+print("\n── PS-86 prefetch ──────────────────────────────────────")
+seen = []
+async def _tasks(**kw):
+    seen.append(kw); return "[OPEN] Pay rent"
+h = Harness([model_says_text("You have one task: Pay rent.")],
+            registry={"task_list": _tasks}, tiers={"task_list": "auto"}, message="show my tasks")
+h.run()
+check("prefetch ran task_list once", seen, [{"status": "open"}])
+check("answered in one model round", h.calls_made, 1)
+check_true("prefetch logged as a tool_call", any(r.get("model") == "prefetch" for r in h.rows_of("tool_call")))
+async def _boom_tasks(**kw):
+    raise RuntimeError("db down")
+h = Harness([model_says_text("I could not read tasks.")],
+            registry={"task_list": _boom_tasks}, tiers={"task_list": "auto"}, message="show my tasks")
+check_true("a failing prefetch never fails the turn", h.run())
+h = Harness([model_says_text("ok")], registry={"task_list": _tasks}, tiers={"task_list": "approve"}, message="show my tasks")
+seen.clear(); h.run()
+check("a non-auto tool is never prefetched", seen, [])
+
 print()
 if failures:
     print(f"✗ {len(failures)} failure(s):\n")
