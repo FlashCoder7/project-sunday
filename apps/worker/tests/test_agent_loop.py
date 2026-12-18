@@ -102,7 +102,8 @@ class Harness:
         self.contents_seen = []
         self.degraded_calls = []
 
-    async def _route_turn(self, client, contents, user_id, key, thinking_level=None, prefer_lite=False):
+    async def _route_turn(self, client, contents, user_id, key, thinking_level=None, prefer_lite=False, tool_names=None):
+        self.tool_names_seen = tool_names
         self.prefer_lite_seen = prefer_lite
         self.calls_made += 1
         # Snapshot how many turns the model is being shown each round.
@@ -604,6 +605,11 @@ check_true("a failing prefetch never fails the turn", h.run())
 h = Harness([model_says_text("ok")], registry={"task_list": _tasks}, tiers={"task_list": "approve"}, message="show my tasks")
 seen.clear(); h.run()
 check("a non-auto tool is never prefetched", seen, [])
+
+print("\n── PS-87 tool subset ───────────────────────────────────")
+h = Harness([model_says_text("Nothing tomorrow.")], message="What is on my calendar tomorrow?")
+h.run()
+check_true("calendar question sends calendar tools only", "calendar_create" in h.tool_names_seen and "trip_plan" not in h.tool_names_seen)
 
 print()
 if failures:
