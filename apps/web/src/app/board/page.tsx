@@ -238,7 +238,7 @@ export default function BoardPage() {
       onTouchCancel={cancelPull}
     >
       <div className="section-head">
-        <h1 style={{ fontSize: "var(--text-md)", fontWeight: 600 }}>Board</h1>
+        <h1 className="board-title">Board</h1>
         <div className="board-head-right">
           <span className="label">Fills itself</span>
           <button
@@ -261,33 +261,24 @@ export default function BoardPage() {
       )}
 
       {error && (
-        <div
-          style={{
-            padding: "var(--space-2) var(--space-3)",
-            marginBottom: "var(--space-3)",
-            borderRadius: "var(--radius-md)",
-            background: "var(--color-danger-faint)",
-            color: "var(--color-danger)",
-            fontSize: "var(--text-sm)",
-          }}
-        >
+        <div className="error-bar board-error" role="alert">
           Could not read the board: {error}
         </div>
       )}
 
       {loading && tiles.length === 0 ? (
         <div
+          className="board-grid"
           role="status"
           aria-label="Loading the board"
           aria-busy="true"
-          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)" }}
         >
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton" style={{ height: 140 }} />
+            <div key={i} className="skeleton board-skel" />
           ))}
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)" }}>
+        <div className="board-grid">
           {tiles.map((tile) => (
             <TileCard key={tile.box.id} tile={tile} onOpen={() => setOpenId(tile.box.id)} />
           ))}
@@ -295,12 +286,7 @@ export default function BoardPage() {
       )}
 
       {!loading && tiles.length === 0 && !error && (
-        <p
-          className="faint"
-          style={{ fontSize: "var(--text-sm)", textAlign: "center", paddingTop: "var(--space-8)" }}
-        >
-          No boxes are set up yet.
-        </p>
+        <p className="empty">No boxes are set up yet.</p>
       )}
 
       {openTile && (

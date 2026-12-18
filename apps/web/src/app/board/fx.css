@@ -54,3 +54,8 @@
 .fx-table tbody th { position: sticky; left: 0; background: var(--color-surface); text-align: left; font-weight: 600; }
 .fx-table td.fx-self { color: var(--color-text-faint); }
 .fx-table tr.fx-from th, .fx-table tr.fx-from td { background: var(--color-primary-faint); }
+
+/* PS-86: classes for the four inline styles that were here. */
+.fx-label-gap { margin-bottom: var(--space-2); }
+.fx-rates-note { line-height: 1.5; }
+.fx-source-link { color: var(--color-primary); }

@@ -6,10 +6,14 @@ import { revalidatePath } from "next/cache";
 import { PROFILE_MAX_CHARS } from "./limits";
 import { isInterviewState, type InterviewState } from "./interview";
 
-export async function getProfileContent(): Promise<string> {
+export type ReadResult<T> = { data: T; error: string | null };
+
+export async function getProfileContent(): Promise<ReadResult<string>> {
   const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return "";
+  const { data: userData, error: authError } = await supabase.auth.getUser();
+  if (authError || !userData.user) {
+    return { data: "", error: "Could not read your profile facts: not signed in." };
+  }
 
   const { data, error } = await supabase
     .from("user_profile")
@@ -17,17 +21,22 @@ export async function getProfileContent(): Promise<string> {
     .eq("user_id", userData.user.id)
     .maybeSingle();
 
-  if (error || !data) return "";
-  return data.content;
+  if (error) {
+    return { data: "", error: `Could not read your profile facts: ${error.message}` };
+  }
+  if (!data) return { data: "", error: null };
+  return { data: data.content ?? "", error: null };
 }
 
 /** Where the owner is in the scripted interview, or null if it was never
  *  started. The web app may only read this table (PS-12's policy), so the card
  *  links to chat rather than writing a pause itself. */
-export async function getInterviewState(): Promise<InterviewState | null> {
+export async function getInterviewState(): Promise<ReadResult<InterviewState | null>> {
   const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return null;
+  const { data: userData, error: authError } = await supabase.auth.getUser();
+  if (authError || !userData.user) {
+    return { data: null, error: "Could not read your interview progress: not signed in." };
+  }
 
   const { data, error } = await supabase
     .from("interview_state")
@@ -35,8 +44,11 @@ export async function getInterviewState(): Promise<InterviewState | null> {
     .eq("user_id", userData.user.id)
     .maybeSingle();
 
-  if (error || !data || !isInterviewState(data)) return null;
-  return data;
+  if (error) {
+    return { data: null, error: `Could not read your interview progress: ${error.message}` };
+  }
+  if (!data || !isInterviewState(data)) return { data: null, error: null };
+  return { data, error: null };
 }
 
 export type Directive = {
@@ -50,10 +62,12 @@ export type Directive = {
 
 /** Active learned directives, strongest first — the same order the worker
  *  renders them into the system prompt. */
-export async function getDirectives(): Promise<Directive[]> {
+export async function getDirectives(): Promise<ReadResult<Directive[]>> {
   const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return [];
+  const { data: userData, error: authError } = await supabase.auth.getUser();
+  if (authError || !userData.user) {
+    return { data: [], error: "Could not read your learned rules: not signed in." };
+  }
 
   const { data, error } = await supabase
     .from("brain_directives")
@@ -63,8 +77,10 @@ export async function getDirectives(): Promise<Directive[]> {
     .order("weight", { ascending: false })
     .order("created_at", { ascending: true });
 
-  if (error || !data) return [];
-  return data as Directive[];
+  if (error) {
+    return { data: [], error: `Could not read your learned rules: ${error.message}` };
+  }
+  return { data: (data ?? []) as Directive[], error: null };
 }
 
 /** Retire a directive. Soft-delete: the row stays for audit, matching the
