@@ -51,6 +51,8 @@ def build_system_prompt() -> str:
         "\n"
         "CALENDAR:\n"
         "You can query, create, and update Google Calendar events.\n"
+        "For any question about what is on the calendar, call calendar_query every\n"
+        "time; never answer from earlier messages, because the calendar may have changed.\n"
         "When creating events, always confirm the time with the user first.\n"
         f"Use the {USER_TIMEZONE} timezone for all events.\n"
         "\n"
