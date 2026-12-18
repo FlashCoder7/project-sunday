@@ -282,9 +282,12 @@ async def run_agent_loop(
         await insert_reply(text, model_used)
         return True
 
-    # A message the thinking rules call "minimal" (short chit-chat, /quick) runs
-    # the whole turn on Flash-Lite: faster, and it saves Flash for real work.
-    fast = choose_thinking_level(message, 0, "low") == "minimal"
+    # Owner, 2026-12-18: Flash-Lite by default, Flash only for hard questions.
+    # Measured that day: Flash took 17-79 s (or timed out at 30 s) on tool
+    # questions while Flash-Lite answered in 1-4 s. "Hard" is what the thinking
+    # rules already rate medium/high: planning, comparing, drafting, long
+    # messages, or the Deep chip (/deep). Still gated by pick_model.
+    fast = choose_thinking_level(message, 0, "low") not in ("medium", "high")
     # PS-87: one tool set for the whole turn, from the message and recent history.
     tool_names = select_tools(message, [h.get("content", "") for h in history[-2:]])
     while step < MAX_TOOL_ITERS:

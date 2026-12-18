@@ -6,7 +6,7 @@ Updated 2026-12-17 by the lead.
 ## Live
 - **Web (Vercel):** builds from `main` on every merge.
 - **Database (Supabase, hosted):** migrations up to `20261217140000_overdue_push` applied.
-- **Worker (Windows laptop, Docker):** heartbeat `f610812` (deployed 2026-12-18 with deploy.ps1, which passed).
+- **Worker (Windows laptop, Docker):** heartbeat `73a8c41` (deployed 2026-12-18 with deploy.ps1, which passed).
 
 ## Measured (smoke-chat.ps1, 2026-12-18, worker eb296f4)
 | Message | Reply | Model | Model rounds |
@@ -16,6 +16,8 @@ Updated 2026-12-17 by the lead.
 After the 30 s cap (#163, worker 7c9a699): hi 4.3 s; calendar question 68.5 s = Flash timed out at 30 s in both rounds, Flash-Lite answered each in 1.5 s.
 After the Flash cooldown (#164, worker 91d5617): hi 6.4 s; calendar question 35.9 s (one 30 s Flash timeout on a freshly started worker, then Flash-Lite 3.8 s). Later questions within 5 minutes skip Flash.
 On 91d5617 that calendar reply used no tool (it reused an earlier answer). Fixed by #165; on f610812: hi 8.7 s; calendar 39.1 s in 2 rounds with a real calendar_query (30 s of it is the first Flash timeout on a freshly started worker; Lite rounds 1.7 s + 2.0 s).
+
+On 73a8c41 (PS-86 prefetch + PS-87 tool subset): calendar question 33.8 s in **1 round**; Flash-Lite answered in 1.3 s, the other 30 s was the first Flash timeout after restart. Owner chose Flash-Lite by default, Flash only for hard questions (planning, comparing, drafting, long messages, Deep chip).
 
 ## How to deploy (laptop, PowerShell, repo folder)
 ```powershell
