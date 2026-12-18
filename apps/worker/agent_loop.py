@@ -46,6 +46,7 @@ from config import MAX_TOOL_ITERS, TOOL_TIER_MAP
 from router import build_contents, route_special, route_turn
 from thinking import choose_thinking_level
 from prefetch import prefetch_plan, prefetch_block
+from tool_select import select_tools
 from config import GEMINI_THINKING_LEVEL
 
 # ── Truncation before re-injection (design §5) ─────────────────────────────
@@ -284,11 +285,13 @@ async def run_agent_loop(
     # A message the thinking rules call "minimal" (short chit-chat, /quick) runs
     # the whole turn on Flash-Lite: faster, and it saves Flash for real work.
     fast = choose_thinking_level(message, 0, "low") == "minimal"
+    # PS-87: one tool set for the whole turn, from the message and recent history.
+    tool_names = select_tools(message, [h.get("content", "") for h in history[-2:]])
     while step < MAX_TOOL_ITERS:
         # GEMINI_THINKING_LEVEL="" turns thinking control off entirely.
         level = choose_thinking_level(message, step, GEMINI_THINKING_LEVEL) if GEMINI_THINKING_LEVEL else ""
         turn = await route_turn(client, contents, user_id, gemini_api_key,
-                                thinking_level=level, prefer_lite=fast)
+                                thinking_level=level, prefer_lite=fast, tool_names=tool_names)
         status = turn.get("status")
 
         # ── Budget gone, or only non-tool-calling providers left ───────────

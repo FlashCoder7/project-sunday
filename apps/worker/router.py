@@ -402,15 +402,16 @@ async def route_special(client: Client, message: str, history: list[dict], gemin
     return None
 
 
-def build_gemini_tools() -> list:
-    """Tool declarations for the model, built from the registry."""
+def build_gemini_tools(names: set[str] | None = None) -> list:
+    """Tool declarations for the model, built from the registry (PS-87: only
+    `names` when given, else all)."""
     return [
         types.Tool(function_declarations=[
             types.FunctionDeclaration(
                 name=t["name"],
                 description=t["description"],
                 parameters=t["parameters"],
-            ) for t in TOOLS
+            ) for t in TOOLS if names is None or t["name"] in names
         ])
     ]
 
@@ -446,7 +447,8 @@ _flash_cooldown_until = 0.0
 
 
 async def route_turn(client: Client, contents: list, user_id: str, gemini_api_key: str,
-                     thinking_level: str | None = None, prefer_lite: bool = False) -> dict:
+                     thinking_level: str | None = None, prefer_lite: bool = False,
+                     tool_names: set[str] | None = None) -> dict:
     """One think step: the budget gate, then the Gemini tier cascade over `contents`.
 
     Returns exactly one of:
@@ -479,7 +481,7 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
         return await _nvidia_turn(client, contents, user_id)
 
     client_genai = genai.Client(api_key=gemini_api_key)
-    gemini_tools = build_gemini_tools()
+    gemini_tools = build_gemini_tools(tool_names)
 
     # Start the cascade from whatever tier pick_model said was available.
     GEMINI_TIER_ORDER = [GEMINI_MODEL, GEMINI_LITE_MODEL]
