@@ -45,6 +45,7 @@ from supabase import Client
 from config import MAX_TOOL_ITERS, TOOL_TIER_MAP
 from router import build_contents, route_special, route_turn
 from thinking import choose_thinking_level
+from prefetch import prefetch_plan, prefetch_block
 from config import GEMINI_THINKING_LEVEL
 
 # ── Truncation before re-injection (design §5) ─────────────────────────────
@@ -232,13 +233,28 @@ async def run_agent_loop(
     Returns True if the turn produced a reply.
     """
     run_id = str(uuid.uuid4())
-    contents = build_contents(history, message, await fetch_thread_summary(client, thread_id))
 
     async def _trace(step_index: int, turn_type: str, **fields) -> None:
         # Every row of a run belongs to one thread, so the thread is stated
         # here once rather than at each of the ten call sites below.
         await log_turn(client, run_id, user_id, message_id, step_index, turn_type,
                        thread_id=thread_id, **fields)
+
+    # PS-86: obvious reads run before round one, so the model can answer in a
+    # single round. Auto-tier reads only; a failing read is skipped, never raised.
+    fetched = []
+    for tool, args in prefetch_plan(message):
+        if TOOL_TIER_MAP.get(tool) != "auto" or tool not in registry:
+            continue
+        try:
+            out = truncate_for_context(tool, str(await registry[tool](**args)))
+        except Exception as e:                     # noqa: BLE001
+            print(f"[prefetch] {tool} failed: {e}", flush=True)
+            continue
+        fetched.append((tool, args, out))
+        await _trace(0, "tool_call", tool_name=tool, args=args, result=out, model="prefetch")
+    contents = build_contents(history, message + prefetch_block(fetched),
+                              await fetch_thread_summary(client, thread_id))
 
     step = 0
     last_call: tuple | None = None
