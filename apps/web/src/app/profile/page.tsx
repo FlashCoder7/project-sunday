@@ -29,6 +29,15 @@ export default async function ProfilePage() {
             delete anything here; learned rules are below.
           </p>
 
+          <div className="profile-export-row">
+            <a href="/api/export" download className="btn profile-export-btn">
+              Export my data
+            </a>
+            <span className="t-sm muted">
+              One JSON file of your messages, tasks, rules and saved data.
+            </span>
+          </div>
+
           <div className="interview-section">
             <InterviewView state={interview} />
           </div>
