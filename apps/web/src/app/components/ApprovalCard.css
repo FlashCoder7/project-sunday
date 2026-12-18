@@ -27,7 +27,7 @@
   font-size: var(--text-sm);
 }
 .appr-rows dt { color: var(--color-text-muted); }
-.appr-rows dd { color: var(--color-text); overflow-wrap: anywhere; }
+.appr-rows dd { color: var(--color-text); overflow-wrap: anywhere; white-space: pre-wrap; }
 .appr-detail { margin-top: var(--space-3); }
 .appr-detail summary { min-height: 44px; display: flex; align-items: center; font-size: var(--text-sm); color: var(--color-primary); cursor: pointer; }
 .appr-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: var(--text-sm); color: var(--color-text-muted); background: var(--color-surface-2); border-radius: var(--radius-md); padding: var(--space-3); }

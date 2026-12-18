@@ -160,17 +160,26 @@ export function summarise(a: Pick<Action, "action_type" | "payload">, locale?: s
         detailLabel: "Show full draft",
       };
     }
-    case "task_create":
+    case "task_create": {
+      // The editable fields are the task itself: title becomes the card title,
+      // due date and notes are the only rows. Category and priority are still
+      // carried in the payload for the worker, but they are not what the owner
+      // is being asked to confirm here. A long note keeps the readable start in
+      // its row and puts the whole queued text behind a disclosure, so nothing
+      // the owner is approving is hidden.
+      const notes = str(p.description);
+      const longNotes = notes.length > 140;
       return {
         kicker: "Task",
         title: str(p.title) || "New task",
         rows: rows(
           ["Due", day(p.due_date, locale)],
-          ["Category", str(p.category)],
-          ["Priority", str(p.priority)],
-          ["Notes", str(p.description)],
+          ["Notes", notes],
         ),
+        detail: longNotes ? notes : undefined,
+        detailLabel: longNotes ? "Show full notes" : undefined,
       };
+    }
     case "task_update": {
       // A task change is only understandable as the list of fields it touches.
       const changes = rows(

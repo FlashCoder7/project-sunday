@@ -14,6 +14,10 @@ test("offers only the editable fields for an action type", () => {
   assert.equal(editFields("file_write").length, 0);
   assert.equal(editFields("calendar_create").find((f) => f.key === "description")?.multiline, true);
   assert.equal(editFields("calendar_create").find((f) => f.key === "summary")?.label, "Title");
+  assert.deepEqual(
+    editFields("task_create").map((f) => [f.key, f.label]),
+    [["title", "Title"], ["due_date", "Due date (YYYY-MM-DD)"], ["description", "Notes"]],
+  );
 });
 
 test("starts with the queued payload values as strings", () => {
