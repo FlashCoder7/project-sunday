@@ -9,6 +9,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const EXPORT_PAGE = 1000;
+
 /**
  * GET /api/export — one JSON file of the signed-in user's own rows.
  *
@@ -25,12 +27,21 @@ export async function GET() {
 
   const results = await Promise.all(
     EXPORT_TABLES.map(async ({ name, orderBy }) => {
-      const { data, error } = await supabase
-        .from(name)
-        .select("*")
-        .eq("user_id", user.id)
-        .order(orderBy, { ascending: true });
-      return { table: name, data, error };
+      // PostgREST returns at most 1000 rows per request; page until a short page
+      // so a long chat history is never silently cut off.
+      const data: Record<string, unknown>[] = [];
+      for (let from = 0; ; from += EXPORT_PAGE) {
+        const { data: page, error } = await supabase
+          .from(name)
+          .select("*")
+          .eq("user_id", user.id)
+          .order(orderBy, { ascending: true })
+          .range(from, from + EXPORT_PAGE - 1);
+        if (error) return { table: name, data: null, error };
+        data.push(...((page ?? []) as Record<string, unknown>[]));
+        if (!page || page.length < EXPORT_PAGE) break;
+      }
+      return { table: name, data, error: null };
     }),
   );
 
