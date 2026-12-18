@@ -19,6 +19,25 @@
   gap: var(--space-2);
 }
 
+/* Awaiting-approval note above the filters (PS-94). */
+.tasks-approval-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-lg);
+  background: var(--color-warning-faint);
+  color: var(--color-warning-text);
+  text-decoration: none;
+}
+.tasks-approval-note > svg { flex-shrink: 0; }
+.tasks-approval-note > svg:last-child { color: var(--color-text-muted); }
+.tasks-approval-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tasks-approval-title { font-size: var(--text-sm); font-weight: 600; }
+.tasks-approval-detail { font-size: var(--text-sm); color: var(--color-text-muted); }
+
 /* Filters */
 .tasks-filters { flex-wrap: wrap; margin-bottom: var(--space-2); }
 .tasks-filter { text-decoration: none; }

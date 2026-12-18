@@ -16,6 +16,7 @@ import {
   matchesTaskFilter,
 } from "@/lib/tasks";
 import { groupTasksByAttention, nearestProgressStep, taskProgress, PROGRESS_STEPS } from "@/lib/task-progress";
+import { awaitingApprovalLabel, countAwaitingTaskCreates } from "@/lib/task-approvals";
 import "./tasks.css";
 
 /**
@@ -72,6 +73,7 @@ function TasksPageInner() {
   const filter = parseTaskFilter(search.get("filter"));
 
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [awaitingTaskApprovals, setAwaitingTaskApprovals] = useState(0);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,22 +109,33 @@ function TasksPageInner() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || cancelled) return;
 
-      const { data, error: loadErr } = await supabase
-        .from("tasks")
-        .select("*")
-        .eq("user_id", user.id)
-        .in("status", ACTIVE_STATUSES)
-        .eq("is_archived", false)
-        .order("created_at", { ascending: false });
+      const [tasksRes, approvalsRes] = await Promise.all([
+        supabase
+          .from("tasks")
+          .select("*")
+          .eq("user_id", user.id)
+          .in("status", ACTIVE_STATUSES)
+          .eq("is_archived", false)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("action_queue")
+          .select("action_type,status")
+          .eq("user_id", user.id)
+          .eq("status", "awaiting_approval")
+          .eq("action_type", "task_create"),
+      ]);
 
       if (cancelled) return;
-      if (loadErr) {
-        setError(`Failed to load tasks: ${loadErr.message}`);
+      if (!approvalsRes.error && approvalsRes.data) {
+        setAwaitingTaskApprovals(countAwaitingTaskCreates(approvalsRes.data));
+      }
+      if (tasksRes.error) {
+        setError(`Failed to load tasks: ${tasksRes.error.message}`);
         setLoaded(true);
         return;
       }
-      if (data) {
-        setTasks(data.filter(isTask));
+      if (tasksRes.data) {
+        setTasks(tasksRes.data.filter(isTask));
       }
       setLoaded(true);
     };
@@ -147,6 +160,13 @@ function TasksPageInner() {
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "tasks" },
+          () => {
+            void loadTasks();
+          }
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "action_queue" },
           () => {
             void loadTasks();
           }
@@ -319,6 +339,7 @@ function TasksPageInner() {
       : filter === "today"
         ? "Nothing due today."
         : "No active tasks.";
+  const awaitingLabel = awaitingApprovalLabel(awaitingTaskApprovals);
 
   const renderTask = (task: Task) => {
     const badge = priorityBadge(task.priority);
@@ -439,6 +460,16 @@ function TasksPageInner() {
   return (
     <div className="tasks-shell">
       <div className="tasks-list">
+        {awaitingLabel && (
+          <Link href="/approvals" className="tasks-approval-note tappable">
+            <Icon name="approvals" size={18} />
+            <span className="tasks-approval-copy">
+              <span className="tasks-approval-title">Awaiting approval</span>
+              <span className="tasks-approval-detail">{awaitingLabel}</span>
+            </span>
+            <Icon name="chevron-right" size={16} />
+          </Link>
+        )}
         <div className="row gap-2 tasks-filters">
           <FilterChip href="/tasks" label="All" count={active.length} active={filter === "all"} />
           <FilterChip
