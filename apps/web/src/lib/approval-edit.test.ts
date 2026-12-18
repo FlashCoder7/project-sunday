@@ -23,3 +23,9 @@ test("email draft is editable", () => {
   const r = applyPatch("gmail_draft", { to: "a@b.c", subject: "Hi", body: "x" }, { subject: "Running late" });
   assert.ok(r.ok);
 });
+test("a new task is editable before it is saved (PS-90)", () => {
+  const r = applyPatch("task_create", { title: "Call dentist", priority: "normal" }, { title: "Call the dentist", due_date: "2026-12-20" });
+  assert.ok(r.ok && r.payload.title === "Call the dentist" && r.payload.due_date === "2026-12-20");
+  assert.equal(applyPatch("task_create", { title: "x" }, { due_date: "next friday" }).ok, false);
+  assert.equal(applyPatch("task_create", { title: "x" }, { priority: "high" }).ok, false);
+});

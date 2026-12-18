@@ -46,7 +46,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-48 | "What Sunday knows about me" page: facts and rules, view/edit/delete (soft), profile size cap | C | merged |
 | PS-49 | Live steps under each answer. C: Realtime migration + contract (this section, PR). F: `LiveSteps.tsx` and a small hook-in on the chat page | C then F | merged |
 | PS-50 | One daily briefing, 1 model call a day from board + calendar + tasks | C | closed (replaced by PS-51 check-in schedule) |
-| PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo — next after PS-86/87; schedule per owner 2026-12-18 |
+| PS-51 | Smart check-ins: rule check first, no model call when idle | C | todo — owner 2026-12-18: 07:30 briefing, 18:00 wrap-up, 22:00 before-sleep (Sydney); before each event: prep + leave time; after: quick capture. Rule check first, no model call when nothing to say |
 | PS-52 | Thumbs up/down: table `board_item_feedback` + RLS + SQL tests (migration `20261201120000`) | C | merged |
 | PS-52b | Thumbs up/down UI on Board item rows and the detail sheet: 44px up and down buttons (`Icon`), tap again clears, optimistic with rollback on error; read the owner's votes with one select per box; `.ts` helper with tests for toggle logic. Web only; reads/writes `board_item_feedback` through the user session (never service role). No ranking or model use. Start only after the migration is applied (board row says `applied`) | F | merged |
 | PS-53 | Scheduling preferences (plain text in profile, used when suggesting events) | C | todo |
@@ -64,7 +64,7 @@ Rules: Freebuff takes the first `todo` F row in its queue whose dependencies are
 | PS-87 | **Send only relevant tools**: pick 4–8 tool declarations per message by rule (always-on core + matches), not all ~24; approvals unchanged because each call is still a named tool | C | todo |
 | PS-88 | **Model picker + reasoning switch** (absorbs PS-55, PS-67/68/69): Auto / Gemini / Local (Ollama, e.g. Nemotron Nano on the RTX 4070) with tool calling on local; per-message reasoning on/off; all through `budget_gate.py`. Owner wants accuracy first: Local is opt-in (private/free), never the silent default | C | todo |
 | PS-89 | **Recall past chats**: `recall` read tool over Postgres full-text search of the owner's messages; no model call; returns short dated snippets | C | todo |
-| PS-90 | **Chat-to-app validation**: anything the chat would record (task, contact, birthday, habit, event) is shown as a card to confirm or edit before it is saved | C | todo — design with owner |
+| PS-90 | **Chat-to-app validation**: anything the chat would record (task, contact, birthday, habit, event) is shown as a card to confirm or edit before it is saved | C | step 1 merged: task_create is approve-tier and editable on the card. Next: contacts, birthdays, habits as approve-tier tools |
 | PS-91 | **Procedures ("skills")**: owner-approved step lists loaded only when a message matches (e.g. the owner's transit method: direct route, then stops near origin and destination, mixed bus/train options, compare waits and realtime). First one written from the owner's example; Sunday may *propose* new ones, approve-tier, never from fetched content | C | todo — after PS-89 |
 | PS-92 | **Accurate live currency rates**: verify source freshness and show the rate's timestamp; trend lines dropped | C | todo |
 | PS-26 to PS-31 | Team phase | C/F | todo, last |

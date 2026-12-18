@@ -101,7 +101,7 @@ def _action_result_message(tool: str, args: dict, result) -> str:
         "calendar_create":   lambda a, r: f"✓ Added '{a.get('summary', '')}' to your calendar for {a.get('start', '')}.",
         "calendar_update":   lambda a, r: f"✓ Calendar event updated.",
         "gmail_draft":       lambda a, r: f"✓ Draft saved: '{a.get('subject', '')}' to {a.get('to', '')}.",
-        "task_create":       lambda a, r: f"✓ Task '{a.get('name', '')}' created.",
+        "task_create":       lambda a, r: f"✓ Task '{a.get('title', '')}' created.",
         "save_place":        lambda a, r: f"✓ Saved '{a.get('label', '')}' as {a.get('address', '')}.",
         "task_update":       lambda a, r: f"✓ Task updated.",
         "update_profile":    lambda a, r: f"✓ Profile updated: {a.get('section', '')}.",
