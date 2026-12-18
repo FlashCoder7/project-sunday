@@ -436,6 +436,13 @@ def build_contents(history: list[dict], message: str, thread_summary: str = "") 
     return contents
 
 
+# After a Flash round times out, later rounds start on Flash-Lite for a while:
+# measured 2026-12-18, Flash timed out at 30 s on BOTH rounds of one question
+# while Lite answered each in 1.5 s, so retrying Flash every round cost 60 s.
+FLASH_COOLDOWN_S = 300.0
+_flash_cooldown_until = 0.0
+
+
 async def route_turn(client: Client, contents: list, user_id: str, gemini_api_key: str,
                      thinking_level: str | None = None, prefer_lite: bool = False) -> dict:
     """One think step: the budget gate, then the Gemini tier cascade over `contents`.
@@ -451,6 +458,9 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
     This is the loop's only path to a model, so the budget gate runs on every
     call: check_and_increment fires once per round, not once per user turn.
     """
+    global _flash_cooldown_until
+    if time.monotonic() < _flash_cooldown_until:
+        prefer_lite = True   # still gated: pick_model returns Flash if Lite is spent
     budget_model = await pick_model(client, user_id, prefer_lite=prefer_lite)
     if budget_model == "EXHAUSTED":
         print("[router] All LLMs exhausted for user.")
@@ -548,6 +558,8 @@ async def route_turn(client: Client, contents: list, user_id: str, gemini_api_ke
             # The thread cannot be cancelled, so the request may still complete
             # and spend quota: count it, so the ledger never under-reports.
             print(f"[router] {model_id} gave no reply in {GEMINI_CALL_TIMEOUT:.0f}s. Cascading to next model...", flush=True)
+            if model_id == GEMINI_MODEL:
+                _flash_cooldown_until = time.monotonic() + FLASH_COOLDOWN_S
             await check_and_increment(client, user_id, model_id)
             continue
         except APIError as e:

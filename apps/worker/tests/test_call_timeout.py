@@ -9,14 +9,17 @@ from config import GEMINI_MODEL, GEMINI_LITE_MODEL
 
 counted = []
 
-async def fake_pick(client, user_id, **kw):
-    return GEMINI_MODEL
+async def fake_pick(client, user_id, prefer_lite=False, **kw):
+    return GEMINI_LITE_MODEL if prefer_lite else GEMINI_MODEL
+
+called = []
 
 async def fake_count(client, user_id, model):
     counted.append(model)
 
 class FakeModels:
     def generate_content(self, model, contents, config):
+        called.append(model)
         if model == GEMINI_MODEL:
             time.sleep(1.0)          # slower than the test timeout
         part = NS(text="hello from " + model, function_call=None)
@@ -30,4 +33,15 @@ router.GEMINI_CALL_TIMEOUT = 0.3
 out = asyncio.run(router.route_turn(None, [], "u", "k", thinking_level="low"))
 assert out["status"] == "ok" and out["model_used"] == GEMINI_LITE_MODEL, out
 assert counted == [GEMINI_MODEL, GEMINI_LITE_MODEL], counted   # the timed-out call is counted
+
+# The next round skips Flash entirely while the cooldown runs.
+called.clear(); counted.clear()
+out = asyncio.run(router.route_turn(None, [], "u", "k", thinking_level="low"))
+assert called == [GEMINI_LITE_MODEL] and counted == [GEMINI_LITE_MODEL], (called, counted)
+
+# Once it expires, Flash is tried first again.
+router._flash_cooldown_until = 0.0
+called.clear()
+asyncio.run(router.route_turn(None, [], "u", "k", thinking_level="low"))
+assert called[0] == GEMINI_MODEL, called
 print("✓ call timeout tests passed")
