@@ -586,6 +586,12 @@ check("'hi' asks the router for Flash-Lite", h.prefer_lite_seen, True)
 h = Harness([model_says_text("Here is a plan.")], message="plan my week around the dentist and gym")
 h.run()
 check("a planning request keeps the full model", h.prefer_lite_seen, False)
+h = Harness([model_says_text("You have 2 tasks.")], message="what tasks do I have this week")
+h.run()
+check("an everyday lookup uses Flash-Lite", h.prefer_lite_seen, True)
+h = Harness([model_says_text("ok")], message="/deep what tasks do I have")
+h.run()
+check("the Deep chip forces the full model", h.prefer_lite_seen, False)
 
 print("\n── PS-86 prefetch ──────────────────────────────────────")
 seen = []
