@@ -6,14 +6,15 @@ Updated 2026-12-17 by the lead.
 ## Live
 - **Web (Vercel):** builds from `main` on every merge.
 - **Database (Supabase, hosted):** migrations up to `20261217140000_overdue_push` applied.
-- **Worker (Windows laptop, Docker):** heartbeat `eb296f4` (deployed 2026-12-18 with deploy.ps1).
+- **Worker (Windows laptop, Docker):** heartbeat `7c9a699` (deployed 2026-12-18 with deploy.ps1).
 
 ## Measured (smoke-chat.ps1, 2026-12-18, worker eb296f4)
 | Message | Reply | Model | Model rounds |
 |---|---|---|---|
 | hi | 6.3 s | Flash-Lite | 1 round, 2.5 s |
 | What is on my calendar tomorrow? | 100.1 s | Flash | 2 rounds: 17.4 s + 79.0 s |
-The 79 s round is a single slow Gemini call (retries add at most 6 s). PS-82 step 1 caps a round at 30 s and falls to Flash-Lite. Re-measure after the next deploy.
+After the 30 s cap (#163, worker 7c9a699): hi 4.3 s; calendar question 68.5 s = Flash timed out at 30 s in both rounds, Flash-Lite answered each in 1.5 s.
+PS-82 step 2 skips Flash for 5 minutes after a timeout: expected ~33 s for the first slow question, then a few seconds. Re-measure after the next deploy.
 
 ## How to deploy (laptop, PowerShell, repo folder)
 ```powershell
