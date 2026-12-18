@@ -20,7 +20,7 @@ import {
   type Tile,
 } from "./board";
 import { FxDetail, FxTileBody } from "./FxPanels";
-import { ratesFromItems } from "./fx";
+import { fxRatesAge, ratesFromItems } from "./fx";
 import { voteOf, type Vote } from "./feedback";
 import VoteButtons from "./VoteButtons";
 
@@ -31,13 +31,17 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
   // newest headline is the most useful thing the tile can show.
   const lead = summary || tile.items[0]?.title || "";
   const fxRates = tile.box.kind === "fx" ? ratesFromItems(tile.items) : null;
+  const fxAge = fxRates ? fxRatesAge(tile.items) : null;
+  // FX has its own 24-hour rule from the stored rate timestamp, so it drives
+  // the stale chip too instead of letting the box's stale_after_minutes differ.
+  const stale = fxAge ? fxAge.stale : fresh.stale;
 
   return (
     <button
       type="button"
       className="card tappable board-tile"
       onClick={onOpen}
-      aria-label={`${tile.box.title} — ${fresh.label}`}
+      aria-label={`${tile.box.title} — ${fresh.label}${fxAge?.asOf ? `, ${fxAge.asOf}` : ""}${stale ? ", stale" : ""}`}
     >
       <span className="row board-tile-head">
         <span className="board-tile-title">{tile.box.title}</span>
@@ -51,8 +55,8 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
         )}
       </span>
 
-      {fxRates ? (
-        <FxTileBody rates={fxRates} />
+      {fxRates && fxAge ? (
+        <FxTileBody rates={fxRates} age={fxAge} />
       ) : (
         <span className={`board-tile-lead${lead ? "" : " board-tile-lead-empty"}`}>
           {lead || "Waiting for the first update"}
@@ -61,7 +65,7 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
 
       <span className="row board-tile-foot">
         <span className="label">{fresh.label}</span>
-        {fresh.stale && <span className="chip chip-warning">Stale</span>}
+        {stale && <span className="chip chip-warning">Stale</span>}
       </span>
 
       {isWatchlist(tile.box) && (
@@ -87,6 +91,8 @@ export function Detail({
   const fresh = freshness(tile.box);
   const summary = tile.summary?.summary.trim() ?? "";
   const fxRates = tile.box.kind === "fx" ? ratesFromItems(tile.items) : null;
+  const fxAge = fxRates ? fxRatesAge(tile.items) : null;
+  const stale = fxAge ? fxAge.stale : fresh.stale;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -117,7 +123,7 @@ export function Detail({
             <div className="board-detail-title">{tile.box.title}</div>
             <div className="label">
               {fresh.label}
-              {fresh.stale ? " · stale" : ""}
+              {stale ? " · stale" : ""}
             </div>
           </div>
         </div>
