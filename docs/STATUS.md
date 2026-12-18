@@ -6,7 +6,7 @@ Updated 2026-12-17 by the lead.
 ## Live
 - **Web (Vercel):** builds from `main` on every merge.
 - **Database (Supabase, hosted):** migrations up to `20261217140000_overdue_push` applied.
-- **Worker (Windows laptop, Docker):** heartbeat `91d5617` (deployed 2026-12-18 with deploy.ps1, which passed).
+- **Worker (Windows laptop, Docker):** heartbeat `f610812` (deployed 2026-12-18 with deploy.ps1, which passed).
 
 ## Measured (smoke-chat.ps1, 2026-12-18, worker eb296f4)
 | Message | Reply | Model | Model rounds |
@@ -15,7 +15,7 @@ Updated 2026-12-17 by the lead.
 | What is on my calendar tomorrow? | 100.1 s | Flash | 2 rounds: 17.4 s + 79.0 s |
 After the 30 s cap (#163, worker 7c9a699): hi 4.3 s; calendar question 68.5 s = Flash timed out at 30 s in both rounds, Flash-Lite answered each in 1.5 s.
 After the Flash cooldown (#164, worker 91d5617): hi 6.4 s; calendar question 35.9 s (one 30 s Flash timeout on a freshly started worker, then Flash-Lite 3.8 s). Later questions within 5 minutes skip Flash.
-That calendar reply used no tool: it reused the answer from earlier smoke runs in the same thread (correct by luck). The system prompt now requires calendar_query for every calendar question.
+On 91d5617 that calendar reply used no tool (it reused an earlier answer). Fixed by #165; on f610812: hi 8.7 s; calendar 39.1 s in 2 rounds with a real calendar_query (30 s of it is the first Flash timeout on a freshly started worker; Lite rounds 1.7 s + 2.0 s).
 
 ## How to deploy (laptop, PowerShell, repo folder)
 ```powershell
