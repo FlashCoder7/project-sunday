@@ -22,18 +22,77 @@ export type Rates = Partial<Record<Code, number>>;
 
 const CODES: string[] = CURRENCIES.map((c) => c.code);
 
+type Fetched = { fetched_at?: unknown; payload?: unknown };
+
+type DirectRate = { quote: Code; rate: number };
+
+/** One direct USD row, if it actually supplies a usable rate. Derived cross
+    rows are ignored on purpose: every displayed pair is built from these. */
+function directRate(item: { payload?: unknown }): DirectRate | null {
+  const p = item.payload as Record<string, unknown> | undefined;
+  if (!p || p.derived || p.base !== "USD") return null;
+  const quote = String(p.quote ?? "").toUpperCase();
+  const rate = Number(p.rate);
+  if (!CODES.includes(quote) || !Number.isFinite(rate) || rate <= 0) return null;
+  return { quote: quote as Code, rate };
+}
+
 /** The direct USD rows only; derived cross rows are ignored on purpose. */
 export function ratesFromItems(items: { payload?: unknown }[]): Rates | null {
   const rates: Rates = { USD: 1 };
   for (const item of items) {
-    const p = item.payload as Record<string, unknown> | undefined;
-    if (!p || p.derived || p.base !== "USD") continue;
-    const quote = String(p.quote ?? "").toUpperCase();
-    const rate = Number(p.rate);
-    if (CODES.includes(quote) && Number.isFinite(rate) && rate > 0) rates[quote as Code] = rate;
+    const direct = directRate(item);
+    if (direct) rates[direct.quote] = direct.rate;
   }
   // One currency besides the dollar is not a conversion table.
   return Object.keys(rates).length >= 3 ? rates : null;
+}
+
+/** Rates older than this are called stale on the tile and detail sheet. */
+export const FX_STALE_AFTER_MS = 24 * 60 * 60 * 1000;
+
+export type FxAge = {
+  /** "as of 10:42" in local time, or empty when no usable timestamp exists. */
+  asOf: string;
+  stale: boolean;
+  /** Clear warning when older than 24 hours; empty while fresh. */
+  note: string;
+};
+
+/** The oldest fetched_at among the direct rows that supply rates. Every number
+    on screen is built from those rows, so the oldest is the last time at which
+    the whole table was known to be current. */
+export function ratesFetchedAt(items: Fetched[]): string | null {
+  let oldest: { iso: string; at: number } | null = null;
+  for (const item of items) {
+    if (!directRate(item)) continue;
+    const raw = typeof item.fetched_at === "string" ? item.fetched_at.trim() : "";
+    const at = raw ? new Date(raw).getTime() : NaN;
+    if (!raw || !Number.isFinite(at)) continue;
+    if (!oldest || at < oldest.at) oldest = { iso: raw, at };
+  }
+  return oldest?.iso ?? null;
+}
+
+/** Age label and stale decision for one fetch timestamp. Missing or unreadable
+    timestamps show nothing rather than claiming the rates are fresh. */
+export function fxAge(fetchedAt: string | null | undefined, now: number = Date.now()): FxAge {
+  const raw = typeof fetchedAt === "string" ? fetchedAt.trim() : "";
+  const at = raw ? new Date(raw).getTime() : NaN;
+  if (!raw || !Number.isFinite(at)) return { asOf: "", stale: false, note: "" };
+  const d = new Date(at);
+  const clock = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const stale = now - at > FX_STALE_AFTER_MS;
+  return {
+    asOf: `as of ${clock}`,
+    stale,
+    note: stale ? "Stale: fetched over 24 hours ago" : "",
+  };
+}
+
+/** The display freshness of the rates built from these board rows. */
+export function fxRatesAge(items: Fetched[], now: number = Date.now()): FxAge {
+  return fxAge(ratesFetchedAt(items), now);
 }
 
 /** `amount` of `from`, in `to`. Null when either currency has no rate. */

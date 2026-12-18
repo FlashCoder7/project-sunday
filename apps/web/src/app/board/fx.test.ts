@@ -1,7 +1,19 @@
 // Run: node --test src/app/board/fx.test.ts   (Node 22+)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { available, convert, formatAmount, pairText, parseAmount, ratesFromItems, reference } from "./fx.ts";
+import {
+  available,
+  convert,
+  formatAmount,
+  FX_STALE_AFTER_MS,
+  fxAge,
+  fxRatesAge,
+  pairText,
+  parseAmount,
+  ratesFetchedAt,
+  ratesFromItems,
+  reference,
+} from "./fx.ts";
 
 const row = (quote: string, rate: number, extra: Record<string, unknown> = {}) => ({ payload: { base: "USD", quote, rate, ...extra } });
 const ITEMS = [row("OMR", 0.3845), row("INR", 92.66), row("AUD", 1.5039), row("AED", 3.6725), row("SGD", 1.2897),
@@ -96,4 +108,45 @@ test("typed amounts: junk never blanks the table", () => {
   assert.equal(parseAmount("abc"), 1);
   assert.equal(parseAmount("-5"), 1);
   assert.equal(parseAmount("0"), 1);
+});
+
+test("rates show the local time they were fetched, padded to HH:MM", () => {
+  const items = ITEMS.map((item) => ({ ...item, fetched_at: "2026-12-18T10:42:00" }));
+  const age = fxRatesAge(items, new Date("2026-12-18T10:45:00").getTime());
+  assert.equal(age.asOf, "as of 10:42");
+  assert.equal(age.stale, false);
+  assert.equal(age.note, "");
+  assert.equal(fxAge("2026-12-18T00:05:00", Date.now()).asOf, "as of 00:05");
+});
+
+test("rates go stale only after 24 hours", () => {
+  const fetched = "2026-12-18T10:42:00";
+  const at = new Date(fetched).getTime();
+  assert.equal(fxAge(fetched, at + FX_STALE_AFTER_MS).stale, false, "exactly 24 h is not older than 24 h");
+  const stale = fxAge(fetched, at + FX_STALE_AFTER_MS + 1);
+  assert.equal(stale.stale, true);
+  assert.equal(stale.asOf, "as of 10:42");
+  assert.match(stale.note, /Stale/);
+  assert.match(stale.note, /24 hours/);
+});
+
+test("the oldest direct rate decides the as-of time; derived rows do not count", () => {
+  const older = ITEMS.map((item) => ({ ...item, fetched_at: "2026-12-18T10:42:00" }));
+  older[1] = { ...older[1], fetched_at: "2026-12-17T09:05:00" };
+  older[5] = { ...older[5], fetched_at: "2020-01-01T01:01:00" };
+  assert.equal(ratesFetchedAt(older), "2026-12-17T09:05:00");
+  const age = fxRatesAge(older, new Date("2026-12-18T10:45:00").getTime());
+  assert.equal(age.asOf, "as of 09:05");
+  assert.equal(age.stale, true);
+});
+
+test("missing or unreadable fetch times show nothing, never an invalid date", () => {
+  assert.equal(ratesFetchedAt(ITEMS), null);
+  assert.deepEqual(fxAge(null, 0), { asOf: "", stale: false, note: "" });
+  assert.deepEqual(fxAge("not a date", 0), { asOf: "", stale: false, note: "" });
+  assert.deepEqual(fxRatesAge(ITEMS.map((item) => ({ ...item, fetched_at: "bad" })), 0), {
+    asOf: "",
+    stale: false,
+    note: "",
+  });
 });

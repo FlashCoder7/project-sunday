@@ -20,7 +20,7 @@ import {
   type Tile,
 } from "./board";
 import { FxDetail, FxTileBody } from "./FxPanels";
-import { ratesFromItems } from "./fx";
+import { fxRatesAge, ratesFromItems } from "./fx";
 import { voteOf, type Vote } from "./feedback";
 import VoteButtons from "./VoteButtons";
 
@@ -31,13 +31,14 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
   // newest headline is the most useful thing the tile can show.
   const lead = summary || tile.items[0]?.title || "";
   const fxRates = tile.box.kind === "fx" ? ratesFromItems(tile.items) : null;
+  const fxAge = fxRates ? fxRatesAge(tile.items) : null;
 
   return (
     <button
       type="button"
       className="card tappable board-tile"
       onClick={onOpen}
-      aria-label={`${tile.box.title} — ${fresh.label}`}
+      aria-label={`${tile.box.title} — ${fresh.label}${fxAge?.stale ? ", stale" : ""}`}
     >
       <span className="row board-tile-head">
         <span className="board-tile-title">{tile.box.title}</span>
@@ -51,8 +52,8 @@ export function TileCard({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
         )}
       </span>
 
-      {fxRates ? (
-        <FxTileBody rates={fxRates} />
+      {fxRates && fxAge ? (
+        <FxTileBody rates={fxRates} age={fxAge} />
       ) : (
         <span className={`board-tile-lead${lead ? "" : " board-tile-lead-empty"}`}>
           {lead || "Waiting for the first update"}

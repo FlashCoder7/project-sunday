@@ -3,14 +3,15 @@
    view built for learning the relationships between them. Everything is
    calculated from the stored USD rates (see ./fx.ts). */
 import { useState } from "react";
+import Icon from "../components/Icon";
 import { safeHttps, hostOf, type Item } from "./board";
 import {
-  ANCHORS, CURRENCIES, available, convert, formatAmount, parseAmount, reference, type Code, type Rates,
+  ANCHORS, CURRENCIES, available, convert, formatAmount, fxRatesAge, parseAmount, reference, type Code, type FxAge, type Rates,
 } from "./fx";
 import "./fx.css";
 
-/** In the tile: "1 USD =" and the other five. */
-export function FxTileBody({ rates }: { rates: Rates }) {
+/** In the tile: "1 USD =" and the other five, with when the rates were fetched. */
+export function FxTileBody({ rates, age }: { rates: Rates; age: FxAge }) {
   const base: Code = rates.INR ? "INR" : "USD";
   const others = available(rates).filter((c) => c.code !== base);
   return (
@@ -24,6 +25,8 @@ export function FxTileBody({ rates }: { rates: Rates }) {
           </span>
         ))}
       </span>
+      {age.asOf && <span className="fx-mini-age">{age.asOf}</span>}
+      {age.stale && <span className="fx-mini-stale">{age.note}</span>}
     </span>
   );
 }
@@ -38,11 +41,23 @@ export function FxDetail({ rates, items }: { rates: Rates; items: Item[] }) {
   const direct = items.find((i) => !(i.payload as Record<string, unknown> | undefined)?.derived);
   const meta = (direct?.payload ?? {}) as Record<string, unknown>;
   const href = safeHttps(direct?.url ?? null);
+  const age = fxRatesAge(items);
 
   const anchors = ANCHORS.filter((a) => rates[a] !== undefined);
 
   return (
     <div className="fx">
+      {(age.asOf || age.stale) && (
+        <div className="fx-age" data-stale={age.stale || undefined} role={age.stale ? "note" : undefined}>
+          {age.asOf && <span className="fx-age-label">{age.asOf}</span>}
+          {age.stale && (
+            <span className="fx-stale-note">
+              <Icon name="alert" size={16} />
+              {age.note}
+            </span>
+          )}
+        </div>
+      )}
       {anchors.length > 0 && (
         <section aria-label={`What 1 unit of each currency is worth in ${anchors.join(" and ")}`}>
           <div className="label fx-label-gap">
